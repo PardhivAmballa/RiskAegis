@@ -1,0 +1,1786 @@
+model,feature,mean_abs_shap,model_feature_importance,sample_rows
+adaboost,numerical__EXT_SOURCE_3,0.02156083968111696,0.5057101281959788,120
+adaboost,numerical__EXT_SOURCE_2,0.020849687483365804,0.377309505145596,120
+adaboost,numerical__EXT_SOURCE_1,0.0072900837186594125,0.07895888531997919,120
+adaboost,numerical__DAYS_EMPLOYED,0.004332916975700276,0.018541251135241223,120
+adaboost,categorical__NAME_EDUCATION_TYPE_Higher education,0.0014337191433635437,0.011456037656943618,120
+adaboost,categorical__CODE_GENDER_M,0.0004990142138986663,0.0050257766492843746,120
+adaboost,numerical__DAYS_BIRTH,0.00022676158180100526,0.0029984158969766014,120
+adaboost,numerical__FLAG_DOCUMENT_8,0.0002121947145823251,0.0,120
+adaboost,numerical__missingindicator_LIVINGAPARTMENTS_MODE,0.00018848474789122033,0.0,120
+adaboost,numerical__missingindicator_ENTRANCES_AVG,0.0001521321559403747,0.0,120
+adaboost,numerical__YEARS_BUILD_MEDI,0.00014882708124234806,0.0,120
+adaboost,numerical__missingindicator_NONLIVINGAREA_MEDI,0.00014594842038013518,0.0,120
+adaboost,numerical__HOUR_APPR_PROCESS_START,0.0001359881458050208,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Business Entity Type 2,0.00013221792816637756,0.0,120
+adaboost,categorical__OCCUPATION_TYPE_Sales staff,0.00013065964885413233,0.0,120
+adaboost,categorical__NAME_EDUCATION_TYPE_Incomplete higher,0.00011615855397111778,0.0,120
+adaboost,numerical__AMT_REQ_CREDIT_BUREAU_YEAR,0.00011425586469050822,0.0,120
+adaboost,categorical__NAME_HOUSING_TYPE_Municipal apartment,0.00011143056521447347,0.0,120
+adaboost,numerical__YEARS_BEGINEXPLUATATION_MEDI,0.00010732397250690713,0.0,120
+adaboost,numerical__FLAG_DOCUMENT_3,0.00010672919691972948,0.0,120
+adaboost,numerical__BASEMENTAREA_AVG,0.0001006569076194935,0.0,120
+adaboost,numerical__missingindicator_ENTRANCES_MEDI,9.857147482286512e-05,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_XNA,9.459905128476142e-05,0.0,120
+adaboost,categorical__OCCUPATION_TYPE_Medicine staff,9.384258457226478e-05,0.0,120
+adaboost,numerical__AMT_REQ_CREDIT_BUREAU_QRT,9.183260186715742e-05,0.0,120
+adaboost,numerical__LIVINGAPARTMENTS_MODE,9.008259018886041e-05,0.0,120
+adaboost,categorical__OCCUPATION_TYPE_Accountants,8.774555521221626e-05,0.0,120
+adaboost,numerical__APARTMENTS_MODE,8.365478516789475e-05,0.0,120
+adaboost,numerical__LIVINGAPARTMENTS_AVG,8.365437722690622e-05,0.0,120
+adaboost,numerical__missingindicator_COMMONAREA_MEDI,8.350110442750691e-05,0.0,120
+adaboost,numerical__APARTMENTS_AVG,8.260172261293613e-05,0.0,120
+adaboost,numerical__FLAG_EMAIL,8.246073069095103e-05,0.0,120
+adaboost,categorical__FLAG_OWN_CAR_N,8.199986819360669e-05,0.0,120
+adaboost,numerical__DAYS_REGISTRATION,8.117013002006237e-05,0.0,120
+adaboost,numerical__REG_CITY_NOT_WORK_CITY,8.081959634842821e-05,0.0,120
+adaboost,numerical__CNT_FAM_MEMBERS,7.959489418005334e-05,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Industry: type 3,7.895441654243655e-05,0.0,120
+adaboost,numerical__REGION_RATING_CLIENT_W_CITY,7.861574413895894e-05,0.0,120
+adaboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_MON,7.693555518645835e-05,0.0,120
+adaboost,categorical__NAME_INCOME_TYPE_Pensioner,7.564508973471946e-05,0.0,120
+adaboost,numerical__missingindicator_FLOORSMAX_MODE,7.528723045066506e-05,0.0,120
+adaboost,categorical__NAME_HOUSING_TYPE_House / apartment,7.450305878327195e-05,0.0,120
+adaboost,categorical__NAME_HOUSING_TYPE_Co-op apartment,7.379718366151663e-05,0.0,120
+adaboost,numerical__LIVINGAPARTMENTS_MEDI,7.364915993664327e-05,0.0,120
+adaboost,categorical__WALLSMATERIAL_MODE_Block,7.33461297068227e-05,0.0,120
+adaboost,numerical__NONLIVINGAREA_AVG,7.22233010356012e-05,0.0,120
+adaboost,numerical__LANDAREA_MODE,6.998920603685173e-05,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Government,6.988836701326005e-05,0.0,120
+adaboost,numerical__YEARS_BEGINEXPLUATATION_AVG,6.97863121393815e-05,0.0,120
+adaboost,numerical__FLOORSMIN_MEDI,6.943104416330324e-05,0.0,120
+adaboost,numerical__missingindicator_EXT_SOURCE_3,6.931756369567286e-05,0.0,120
+adaboost,numerical__AMT_INCOME_TOTAL,6.85923415309717e-05,0.0,120
+adaboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_YEAR,6.848328996849399e-05,0.0,120
+adaboost,numerical__ENTRANCES_AVG,6.729313250682829e-05,0.0,120
+adaboost,categorical__WEEKDAY_APPR_PROCESS_START_SATURDAY,6.61293410864635e-05,0.0,120
+adaboost,numerical__REGION_RATING_CLIENT,6.611985603402739e-05,0.0,120
+adaboost,categorical__FLAG_OWN_REALTY_N,6.541251416120386e-05,0.0,120
+adaboost,categorical__WALLSMATERIAL_MODE_Monolithic,6.241776599204797e-05,0.0,120
+adaboost,numerical__REG_CITY_NOT_LIVE_CITY,6.224947671665424e-05,0.0,120
+adaboost,numerical__COMMONAREA_MODE,5.967933543059209e-05,0.0,120
+adaboost,categorical__WALLSMATERIAL_MODE_Panel,5.931190266761051e-05,0.0,120
+adaboost,numerical__ENTRANCES_MEDI,5.889888042910443e-05,0.0,120
+adaboost,numerical__AMT_REQ_CREDIT_BUREAU_MON,5.8522313534721914e-05,0.0,120
+adaboost,categorical__OCCUPATION_TYPE_Laborers,5.751142256475709e-05,0.0,120
+adaboost,numerical__LIVINGAREA_MODE,5.740774795145326e-05,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Bank,5.733169202676934e-05,0.0,120
+adaboost,categorical__NAME_FAMILY_STATUS_Widow,5.700370912212918e-05,0.0,120
+adaboost,numerical__COMMONAREA_AVG,5.698345501376617e-05,0.0,120
+adaboost,categorical__NAME_FAMILY_STATUS_Civil marriage,5.66824902970544e-05,0.0,120
+adaboost,numerical__FLAG_DOCUMENT_10,5.5899190634304046e-05,0.0,120
+adaboost,categorical__WEEKDAY_APPR_PROCESS_START_WEDNESDAY,5.571750340964254e-05,0.0,120
+adaboost,numerical__FLOORSMAX_MODE,5.5440737474361395e-05,0.0,120
+adaboost,numerical__AMT_CREDIT,5.472372139228134e-05,0.0,120
+adaboost,numerical__LANDAREA_MEDI,5.275184931486775e-05,0.0,120
+adaboost,numerical__missingindicator_FLOORSMIN_MEDI,5.250779690963859e-05,0.0,120
+adaboost,numerical__missingindicator_LANDAREA_MEDI,5.248864909691477e-05,0.0,120
+adaboost,categorical__OCCUPATION_TYPE_Low-skill Laborers,5.1594592605822535e-05,0.0,120
+adaboost,numerical__missingindicator_YEARS_BEGINEXPLUATATION_MODE,5.12344787506648e-05,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Kindergarten,5.110501676943194e-05,0.0,120
+adaboost,numerical__missingindicator_NONLIVINGAPARTMENTS_MEDI,5.046074125050289e-05,0.0,120
+adaboost,numerical__LIVE_CITY_NOT_WORK_CITY,4.965321373973674e-05,0.0,120
+adaboost,numerical__NONLIVINGAPARTMENTS_AVG,4.957229081461036e-05,0.0,120
+adaboost,numerical__FLOORSMIN_MODE,4.953546948834897e-05,0.0,120
+adaboost,categorical__NAME_HOUSING_TYPE_Rented apartment,4.857758694964587e-05,0.0,120
+adaboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_DAY,4.8511693676542175e-05,0.0,120
+adaboost,numerical__BASEMENTAREA_MODE,4.8386563181786295e-05,0.0,120
+adaboost,categorical__OCCUPATION_TYPE_Private service staff,4.80669595954961e-05,0.0,120
+adaboost,"categorical__NAME_TYPE_SUITE_Spouse, partner",4.784985901775393e-05,0.0,120
+adaboost,categorical__FLAG_OWN_CAR_Y,4.7613067794731546e-05,0.0,120
+adaboost,categorical__WEEKDAY_APPR_PROCESS_START_MONDAY,4.7566010781564516e-05,0.0,120
+adaboost,categorical__NAME_FAMILY_STATUS_Married,4.706491514841465e-05,0.0,120
+adaboost,numerical__FLAG_EMP_PHONE,4.701559423758612e-05,0.0,120
+adaboost,numerical__LIVINGAREA_AVG,4.699586530916753e-05,0.0,120
+adaboost,numerical__missingindicator_COMMONAREA_AVG,4.6305000988457334e-05,0.0,120
+adaboost,numerical__YEARS_BUILD_AVG,4.593009697011426e-05,0.0,120
+adaboost,numerical__DEF_30_CNT_SOCIAL_CIRCLE,4.5303946321610466e-05,0.0,120
+adaboost,numerical__LIVE_REGION_NOT_WORK_REGION,4.4764444882715425e-05,0.0,120
+adaboost,numerical__missingindicator_LIVINGAREA_MODE,4.4642323587835594e-05,0.0,120
+adaboost,numerical__CNT_CHILDREN,4.4612509741367815e-05,0.0,120
+adaboost,numerical__missingindicator_YEARS_BUILD_MEDI,4.3933846709888015e-05,0.0,120
+adaboost,numerical__missingindicator_APARTMENTS_MEDI,4.386344752162912e-05,0.0,120
+adaboost,numerical__missingindicator_LIVINGAREA_MEDI,4.322311772668893e-05,0.0,120
+adaboost,numerical__AMT_GOODS_PRICE,4.2429336223845135e-05,0.0,120
+adaboost,numerical__missingindicator_BASEMENTAREA_AVG,4.176493623221792e-05,0.0,120
+adaboost,numerical__missingindicator_LIVINGAREA_AVG,4.1013439066824926e-05,0.0,120
+adaboost,categorical__NAME_HOUSING_TYPE_Office apartment,4.077019992009436e-05,0.0,120
+adaboost,categorical__OCCUPATION_TYPE_Core staff,4.074695209781129e-05,0.0,120
+adaboost,numerical__YEARS_BUILD_MODE,3.953005139517294e-05,0.0,120
+adaboost,numerical__NONLIVINGAPARTMENTS_MODE,3.92827057685778e-05,0.0,120
+adaboost,numerical__missingindicator_LIVINGAPARTMENTS_AVG,3.892214781881369e-05,0.0,120
+adaboost,numerical__missingindicator_ENTRANCES_MODE,3.840428522558143e-05,0.0,120
+adaboost,numerical__missingindicator_NONLIVINGAREA_AVG,3.836086195499745e-05,0.0,120
+adaboost,numerical__OBS_60_CNT_SOCIAL_CIRCLE,3.825242795081273e-05,0.0,120
+adaboost,categorical__OCCUPATION_TYPE_Managers,3.7000996644588044e-05,0.0,120
+adaboost,categorical__NAME_FAMILY_STATUS_Single / not married,3.6845079456225816e-05,0.0,120
+adaboost,numerical__missingindicator_YEARS_BUILD_MODE,3.635003947440396e-05,0.0,120
+adaboost,numerical__missingindicator_YEARS_BEGINEXPLUATATION_MEDI,3.582825920317359e-05,0.0,120
+adaboost,numerical__OWN_CAR_AGE,3.5781561083720435e-05,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_University,3.532777836045544e-05,0.0,120
+adaboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_WEEK,3.529993754935505e-05,0.0,120
+adaboost,categorical__WEEKDAY_APPR_PROCESS_START_TUESDAY,3.492926556991832e-05,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Medicine,3.385436413066607e-05,0.0,120
+adaboost,categorical__NAME_CONTRACT_TYPE_Cash loans,3.3644691189995726e-05,0.0,120
+adaboost,numerical__ELEVATORS_AVG,3.3631200222676814e-05,0.0,120
+adaboost,numerical__AMT_ANNUITY,3.315579128284154e-05,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Trade: type 6,3.313430306739312e-05,0.0,120
+adaboost,categorical__OCCUPATION_TYPE_High skill tech staff,3.224737278843233e-05,0.0,120
+adaboost,numerical__missingindicator_YEARS_BUILD_AVG,3.208603862583451e-05,0.0,120
+adaboost,numerical__NONLIVINGAREA_MODE,3.208423698739017e-05,0.0,120
+adaboost,numerical__DAYS_LAST_PHONE_CHANGE,3.207053120050291e-05,0.0,120
+adaboost,categorical__FLAG_OWN_REALTY_Y,3.179734590208377e-05,0.0,120
+adaboost,numerical__NONLIVINGAREA_MEDI,3.168180505352075e-05,0.0,120
+adaboost,numerical__LIVINGAREA_MEDI,3.1582546847160894e-05,0.0,120
+adaboost,numerical__ELEVATORS_MEDI,3.1432287265471664e-05,0.0,120
+adaboost,categorical__NAME_INCOME_TYPE_State servant,3.142215605356255e-05,0.0,120
+adaboost,numerical__ELEVATORS_MODE,3.095396250961637e-05,0.0,120
+adaboost,categorical__NAME_EDUCATION_TYPE_Secondary / secondary special,3.085185511373571e-05,0.0,120
+adaboost,numerical__NONLIVINGAPARTMENTS_MEDI,3.0225005206008675e-05,0.0,120
+adaboost,numerical__missingindicator_ELEVATORS_MEDI,2.9860373264568978e-05,0.0,120
+adaboost,categorical__WEEKDAY_APPR_PROCESS_START_SUNDAY,2.9431497507419986e-05,0.0,120
+adaboost,numerical__missingindicator_EXT_SOURCE_1,2.9419616605337733e-05,0.0,120
+adaboost,numerical__FLOORSMAX_MEDI,2.9159620138366057e-05,0.0,120
+adaboost,numerical__APARTMENTS_MEDI,2.8964423902625542e-05,0.0,120
+adaboost,categorical__WEEKDAY_APPR_PROCESS_START_THURSDAY,2.8454407919668356e-05,0.0,120
+adaboost,categorical__NAME_INCOME_TYPE_Commercial associate,2.8446271193250313e-05,0.0,120
+adaboost,numerical__missingindicator_BASEMENTAREA_MEDI,2.8379942055564288e-05,0.0,120
+adaboost,numerical__missingindicator_ELEVATORS_MODE,2.764681467246438e-05,0.0,120
+adaboost,categorical__NAME_CONTRACT_TYPE_Revolving loans,2.7568014011913904e-05,0.0,120
+adaboost,numerical__missingindicator_FLOORSMIN_MODE,2.7545825260853264e-05,0.0,120
+adaboost,numerical__missingindicator_BASEMENTAREA_MODE,2.6917763420583836e-05,0.0,120
+adaboost,numerical__COMMONAREA_MEDI,2.670939480171507e-05,0.0,120
+adaboost,numerical__missingindicator_YEARS_BEGINEXPLUATATION_AVG,2.623266135769721e-05,0.0,120
+adaboost,numerical__missingindicator_LIVINGAPARTMENTS_MEDI,2.5916314262146397e-05,0.0,120
+adaboost,numerical__REGION_POPULATION_RELATIVE,2.5557901610022355e-05,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Construction,2.5203226469920446e-05,0.0,120
+adaboost,categorical__NAME_FAMILY_STATUS_Separated,2.4710545187489594e-05,0.0,120
+adaboost,numerical__DAYS_ID_PUBLISH,2.4333074780984345e-05,0.0,120
+adaboost,numerical__DEF_60_CNT_SOCIAL_CIRCLE,2.4146065735945647e-05,0.0,120
+adaboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_HOUR,2.414386511294151e-05,0.0,120
+adaboost,numerical__FLAG_DOCUMENT_19,2.4016184057392725e-05,0.0,120
+adaboost,numerical__FLOORSMIN_AVG,2.3972046456955816e-05,0.0,120
+adaboost,numerical__BASEMENTAREA_MEDI,2.3471620880377828e-05,0.0,120
+adaboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_QRT,2.328373874215585e-05,0.0,120
+adaboost,numerical__REG_REGION_NOT_WORK_REGION,2.3187974143536334e-05,0.0,120
+adaboost,numerical__missingindicator_LANDAREA_AVG,2.3163141550557406e-05,0.0,120
+adaboost,categorical__NAME_TYPE_SUITE_Family,2.3034519788969387e-05,0.0,120
+adaboost,numerical__missingindicator_ELEVATORS_AVG,2.2845004192282723e-05,0.0,120
+adaboost,numerical__FLAG_DOCUMENT_5,2.259172111988811e-05,0.0,120
+adaboost,categorical__NAME_TYPE_SUITE_Children,2.1818636147967908e-05,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Hotel,2.1817203173126643e-05,0.0,120
+adaboost,numerical__missingindicator_NONLIVINGAPARTMENTS_AVG,2.0993152766204347e-05,0.0,120
+adaboost,numerical__TOTALAREA_MODE,2.080753271695327e-05,0.0,120
+adaboost,numerical__missingindicator_NONLIVINGAREA_MODE,2.0600384306878705e-05,0.0,120
+adaboost,numerical__FLOORSMAX_AVG,2.0504442778320386e-05,0.0,120
+adaboost,numerical__missingindicator_OWN_CAR_AGE,1.962606456191254e-05,0.0,120
+adaboost,numerical__missingindicator_TOTALAREA_MODE,1.9403190675959895e-05,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Business Entity Type 3,1.9262777599226864e-05,0.0,120
+adaboost,categorical__WEEKDAY_APPR_PROCESS_START_FRIDAY,1.912067489185803e-05,0.0,120
+adaboost,numerical__missingindicator_FLOORSMAX_AVG,1.9074606680461745e-05,0.0,120
+adaboost,numerical__OBS_30_CNT_SOCIAL_CIRCLE,1.8658523262373145e-05,0.0,120
+adaboost,numerical__FLAG_WORK_PHONE,1.8443209000635157e-05,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_School,1.8012785032688825e-05,0.0,120
+adaboost,numerical__missingindicator_LANDAREA_MODE,1.7320595072521437e-05,0.0,120
+adaboost,categorical__NAME_TYPE_SUITE_Unaccompanied,1.7258698617369778e-05,0.0,120
+adaboost,numerical__missingindicator_FLOORSMAX_MEDI,1.7233669347747858e-05,0.0,120
+adaboost,numerical__missingindicator_DAYS_EMPLOYED,1.6455022881249105e-05,0.0,120
+adaboost,numerical__missingindicator_FLOORSMIN_AVG,1.5181416036801156e-05,0.0,120
+adaboost,numerical__FLAG_PHONE,1.489592208114632e-05,0.0,120
+adaboost,numerical__YEARS_BEGINEXPLUATATION_MODE,1.4007532007198129e-05,0.0,120
+adaboost,numerical__FLAG_DOCUMENT_6,1.3243982781935839e-05,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Self-employed,1.2972204135287798e-05,0.0,120
+adaboost,numerical__DAYS_EMPLOYED_IS_PLACEHOLDER,1.2286493954753252e-05,0.0,120
+adaboost,numerical__missingindicator_APARTMENTS_MODE,1.176636894666787e-05,0.0,120
+adaboost,categorical__OCCUPATION_TYPE_Security staff,1.0551428188339089e-05,0.0,120
+adaboost,"categorical__WALLSMATERIAL_MODE_Stone, brick",1.028768234403309e-05,0.0,120
+adaboost,numerical__FLAG_DOCUMENT_16,8.583122734723132e-06,0.0,120
+adaboost,numerical__LANDAREA_AVG,8.031725489624063e-06,0.0,120
+adaboost,categorical__NAME_INCOME_TYPE_Working,7.486577864946571e-06,0.0,120
+adaboost,numerical__missingindicator_NONLIVINGAPARTMENTS_MODE,7.297962329414091e-06,0.0,120
+adaboost,categorical__OCCUPATION_TYPE_Drivers,7.167356571743616e-06,0.0,120
+adaboost,numerical__missingindicator_COMMONAREA_MODE,6.936587140364366e-06,0.0,120
+adaboost,categorical__CODE_GENDER_F,6.338362533085521e-06,0.0,120
+adaboost,numerical__ENTRANCES_MODE,5.669593719933078e-06,0.0,120
+adaboost,numerical__missingindicator_APARTMENTS_AVG,2.6397096336033505e-06,0.0,120
+adaboost,numerical__AMT_REQ_CREDIT_BUREAU_WEEK,7.657784646278105e-07,0.0,120
+adaboost,numerical__FLAG_MOBIL,0.0,0.0,120
+adaboost,numerical__FLAG_CONT_MOBILE,0.0,0.0,120
+adaboost,numerical__REG_REGION_NOT_LIVE_REGION,0.0,0.0,120
+adaboost,numerical__FLAG_DOCUMENT_2,0.0,0.0,120
+adaboost,numerical__FLAG_DOCUMENT_4,0.0,0.0,120
+adaboost,numerical__FLAG_DOCUMENT_7,0.0,0.0,120
+adaboost,numerical__FLAG_DOCUMENT_9,0.0,0.0,120
+adaboost,numerical__FLAG_DOCUMENT_11,0.0,0.0,120
+adaboost,numerical__FLAG_DOCUMENT_12,0.0,0.0,120
+adaboost,numerical__FLAG_DOCUMENT_13,0.0,0.0,120
+adaboost,numerical__FLAG_DOCUMENT_14,0.0,0.0,120
+adaboost,numerical__FLAG_DOCUMENT_15,0.0,0.0,120
+adaboost,numerical__FLAG_DOCUMENT_17,0.0,0.0,120
+adaboost,numerical__FLAG_DOCUMENT_18,0.0,0.0,120
+adaboost,numerical__FLAG_DOCUMENT_20,0.0,0.0,120
+adaboost,numerical__FLAG_DOCUMENT_21,0.0,0.0,120
+adaboost,numerical__AMT_REQ_CREDIT_BUREAU_HOUR,0.0,0.0,120
+adaboost,numerical__AMT_REQ_CREDIT_BUREAU_DAY,0.0,0.0,120
+adaboost,numerical__missingindicator_AMT_ANNUITY,0.0,0.0,120
+adaboost,numerical__missingindicator_AMT_GOODS_PRICE,0.0,0.0,120
+adaboost,numerical__missingindicator_CNT_FAM_MEMBERS,0.0,0.0,120
+adaboost,numerical__missingindicator_EXT_SOURCE_2,0.0,0.0,120
+adaboost,numerical__missingindicator_OBS_30_CNT_SOCIAL_CIRCLE,0.0,0.0,120
+adaboost,numerical__missingindicator_DEF_30_CNT_SOCIAL_CIRCLE,0.0,0.0,120
+adaboost,numerical__missingindicator_OBS_60_CNT_SOCIAL_CIRCLE,0.0,0.0,120
+adaboost,numerical__missingindicator_DEF_60_CNT_SOCIAL_CIRCLE,0.0,0.0,120
+adaboost,numerical__missingindicator_DAYS_LAST_PHONE_CHANGE,0.0,0.0,120
+adaboost,categorical__CODE_GENDER_XNA,0.0,0.0,120
+adaboost,categorical__NAME_TYPE_SUITE_Group of people,0.0,0.0,120
+adaboost,categorical__NAME_TYPE_SUITE_Other_A,0.0,0.0,120
+adaboost,categorical__NAME_TYPE_SUITE_Other_B,0.0,0.0,120
+adaboost,categorical__NAME_INCOME_TYPE_Businessman,0.0,0.0,120
+adaboost,categorical__NAME_INCOME_TYPE_Maternity leave,0.0,0.0,120
+adaboost,categorical__NAME_INCOME_TYPE_Student,0.0,0.0,120
+adaboost,categorical__NAME_INCOME_TYPE_Unemployed,0.0,0.0,120
+adaboost,categorical__NAME_EDUCATION_TYPE_Academic degree,0.0,0.0,120
+adaboost,categorical__NAME_EDUCATION_TYPE_Lower secondary,0.0,0.0,120
+adaboost,categorical__NAME_FAMILY_STATUS_Unknown,0.0,0.0,120
+adaboost,categorical__NAME_HOUSING_TYPE_With parents,0.0,0.0,120
+adaboost,categorical__OCCUPATION_TYPE_Cleaning staff,0.0,0.0,120
+adaboost,categorical__OCCUPATION_TYPE_Cooking staff,0.0,0.0,120
+adaboost,categorical__OCCUPATION_TYPE_HR staff,0.0,0.0,120
+adaboost,categorical__OCCUPATION_TYPE_IT staff,0.0,0.0,120
+adaboost,categorical__OCCUPATION_TYPE_Realty agents,0.0,0.0,120
+adaboost,categorical__OCCUPATION_TYPE_Secretaries,0.0,0.0,120
+adaboost,categorical__OCCUPATION_TYPE_Waiters/barmen staff,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Advertising,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Agriculture,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Business Entity Type 1,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Cleaning,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Culture,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Electricity,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Emergency,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Housing,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Industry: type 1,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Industry: type 10,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Industry: type 11,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Industry: type 12,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Industry: type 13,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Industry: type 2,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Industry: type 4,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Industry: type 5,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Industry: type 6,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Industry: type 7,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Industry: type 8,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Industry: type 9,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Insurance,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Legal Services,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Military,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Mobile,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Other,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Police,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Postal,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Realtor,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Religion,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Restaurant,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Security,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Security Ministries,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Services,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Telecom,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Trade: type 1,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Trade: type 2,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Trade: type 3,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Trade: type 4,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Trade: type 5,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Trade: type 7,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Transport: type 1,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Transport: type 2,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Transport: type 3,0.0,0.0,120
+adaboost,categorical__ORGANIZATION_TYPE_Transport: type 4,0.0,0.0,120
+adaboost,categorical__FONDKAPREMONT_MODE_not specified,0.0,0.0,120
+adaboost,categorical__FONDKAPREMONT_MODE_org spec account,0.0,0.0,120
+adaboost,categorical__FONDKAPREMONT_MODE_reg oper account,0.0,0.0,120
+adaboost,categorical__FONDKAPREMONT_MODE_reg oper spec account,0.0,0.0,120
+adaboost,categorical__HOUSETYPE_MODE_block of flats,0.0,0.0,120
+adaboost,categorical__HOUSETYPE_MODE_specific housing,0.0,0.0,120
+adaboost,categorical__HOUSETYPE_MODE_terraced house,0.0,0.0,120
+adaboost,categorical__WALLSMATERIAL_MODE_Mixed,0.0,0.0,120
+adaboost,categorical__WALLSMATERIAL_MODE_Others,0.0,0.0,120
+adaboost,categorical__WALLSMATERIAL_MODE_Wooden,0.0,0.0,120
+adaboost,categorical__EMERGENCYSTATE_MODE_No,0.0,0.0,120
+adaboost,categorical__EMERGENCYSTATE_MODE_Yes,0.0,0.0,120
+adaboost_pca,PC_21,0.010431122643316217,0.14628514027429979,120
+adaboost_pca,PC_31,0.01023671117071983,0.04938882938021312,120
+adaboost_pca,PC_48,0.008792114228169499,0.03076208279493934,120
+adaboost_pca,PC_11,0.008321199552810587,0.05767927504768114,120
+adaboost_pca,PC_36,0.008277382879886417,0.0329258755994347,120
+adaboost_pca,PC_01,0.008018312707300756,0.6097349502927055,120
+adaboost_pca,PC_07,0.0028792004476093053,0.010842795312691165,120
+adaboost_pca,PC_04,0.0022682901995418683,0.035744322654601035,120
+adaboost_pca,PC_23,0.002122763492128774,0.00942689918097741,120
+adaboost_pca,PC_19,0.00206501275450601,0.008255336201031836,120
+adaboost_pca,PC_26,0.0010086577275718813,0.0047723026242655784,120
+adaboost_pca,PC_41,0.0009705482149799113,0.00418219063715921,120
+adaboost_pca,PC_18,0.0001305825664853519,0.0,120
+adaboost_pca,PC_06,0.00012836526877567608,0.0,120
+adaboost_pca,PC_34,0.00011141404225686019,0.0,120
+adaboost_pca,PC_50,0.00010648838929681715,0.0,120
+adaboost_pca,PC_16,0.00010368435812338219,0.0,120
+adaboost_pca,PC_08,8.590444983081172e-05,0.0,120
+adaboost_pca,PC_22,8.341986365972309e-05,0.0,120
+adaboost_pca,PC_30,8.233525709890517e-05,0.0,120
+adaboost_pca,PC_14,8.084082811761194e-05,0.0,120
+adaboost_pca,PC_02,8.048527762104399e-05,0.0,120
+adaboost_pca,PC_46,8.046553838736682e-05,0.0,120
+adaboost_pca,PC_28,7.790108351443499e-05,0.0,120
+adaboost_pca,PC_45,7.715038590146803e-05,0.0,120
+adaboost_pca,PC_39,7.05288726204528e-05,0.0,120
+adaboost_pca,PC_35,7.044006145059773e-05,0.0,120
+adaboost_pca,PC_25,6.82828085138738e-05,0.0,120
+adaboost_pca,PC_27,6.728995506759454e-05,0.0,120
+adaboost_pca,PC_09,6.701573997508683e-05,0.0,120
+adaboost_pca,PC_38,6.646822447198789e-05,0.0,120
+adaboost_pca,PC_49,6.542809165053845e-05,0.0,120
+adaboost_pca,PC_03,6.503858485499704e-05,0.0,120
+adaboost_pca,PC_29,6.460633077623133e-05,0.0,120
+adaboost_pca,PC_17,6.214407201815708e-05,0.0,120
+adaboost_pca,PC_42,6.203622274766871e-05,0.0,120
+adaboost_pca,PC_15,5.9877219229117915e-05,0.0,120
+adaboost_pca,PC_37,5.820709841576972e-05,0.0,120
+adaboost_pca,PC_33,5.3459650035039695e-05,0.0,120
+adaboost_pca,PC_24,5.3273683295597597e-05,0.0,120
+adaboost_pca,PC_12,5.0848196072981e-05,0.0,120
+adaboost_pca,PC_43,5.0180218404291374e-05,0.0,120
+adaboost_pca,PC_13,4.86567076726634e-05,0.0,120
+adaboost_pca,PC_44,4.710104198990823e-05,0.0,120
+adaboost_pca,PC_10,4.554523800149093e-05,0.0,120
+adaboost_pca,PC_32,4.551983184620132e-05,0.0,120
+adaboost_pca,PC_40,4.356210500290385e-05,0.0,120
+adaboost_pca,PC_47,3.982038196218865e-05,0.0,120
+adaboost_pca,PC_20,2.853666946101304e-05,0.0,120
+adaboost_pca,PC_05,2.7137784302017714e-05,0.0,120
+decision_tree,numerical__EXT_SOURCE_3,0.08787322095744153,0.40131390826212077,120
+decision_tree,numerical__EXT_SOURCE_2,0.08273431185162665,0.3179403764399613,120
+decision_tree,numerical__EXT_SOURCE_1,0.04946293991694254,0.08896412609228371,120
+decision_tree,numerical__DAYS_EMPLOYED,0.01756659202832054,0.027541515798787233,120
+decision_tree,numerical__DAYS_BIRTH,0.011258413889250411,0.02263380366894826,120
+decision_tree,numerical__AMT_ANNUITY,0.007126921964356205,0.010809052015610032,120
+decision_tree,categorical__NAME_EDUCATION_TYPE_Secondary / secondary special,0.00698685780807608,0.010043756618563951,120
+decision_tree,numerical__AMT_CREDIT,0.006795141509347949,0.009067670398670553,120
+decision_tree,categorical__CODE_GENDER_F,0.0066898205990715545,0.01201163065375459,120
+decision_tree,categorical__NAME_EDUCATION_TYPE_Higher education,0.0065497629412268575,0.008590854526845867,120
+decision_tree,numerical__DAYS_ID_PUBLISH,0.004076204779602143,0.00739072795944331,120
+decision_tree,categorical__CODE_GENDER_M,0.0038128570403766784,0.004527984995486934,120
+decision_tree,numerical__AMT_GOODS_PRICE,0.0034453386148254905,0.007850904585207699,120
+decision_tree,numerical__FLAG_DOCUMENT_3,0.00217059678581624,0.0026304162595534425,120
+decision_tree,numerical__REGION_POPULATION_RELATIVE,0.0021268744056874636,0.006245441680487377,120
+decision_tree,numerical__DAYS_REGISTRATION,0.002041104635051447,0.003362427089266429,120
+decision_tree,numerical__AMT_REQ_CREDIT_BUREAU_YEAR,0.0016492924932706183,0.002332062650204135,120
+decision_tree,numerical__FLAG_PHONE,0.0013763670895581457,0.003008420842981965,120
+decision_tree,numerical__OWN_CAR_AGE,0.0013251358610368554,0.0037724223676985254,120
+decision_tree,numerical__missingindicator_EXT_SOURCE_1,0.0012859406453312394,0.001717217154105499,120
+decision_tree,categorical__NAME_FAMILY_STATUS_Single / not married,0.0011598200671918914,0.0025533550490088475,120
+decision_tree,numerical__DEF_60_CNT_SOCIAL_CIRCLE,0.0010706891668586281,0.0019957982006754285,120
+decision_tree,numerical__ELEVATORS_AVG,0.0009800078679511521,0.0011054234360903818,120
+decision_tree,numerical__NONLIVINGAREA_AVG,0.0009701186706471409,0.0016261112406208563,120
+decision_tree,categorical__WALLSMATERIAL_MODE_Block,0.0007988196862842693,0.0004977611452265536,120
+decision_tree,categorical__FLAG_OWN_CAR_Y,0.0007629611351381382,0.0011924543957851947,120
+decision_tree,categorical__ORGANIZATION_TYPE_Self-employed,0.0006461682365242851,0.001912579081289459,120
+decision_tree,numerical__LIVINGAREA_AVG,0.0005629866160008451,0.0023054864074480022,120
+decision_tree,numerical__REGION_RATING_CLIENT_W_CITY,0.0005417049255272599,0.0007436233126386497,120
+decision_tree,numerical__LANDAREA_AVG,0.0005041853927186805,0.001329438060260014,120
+decision_tree,categorical__NAME_FAMILY_STATUS_Married,0.00048058044453465923,0.0006882956499837989,120
+decision_tree,numerical__OBS_60_CNT_SOCIAL_CIRCLE,0.0004664616695763632,0.0010820439843319232,120
+decision_tree,numerical__LIVINGAREA_MEDI,0.00044742283109521196,0.0020288109799539936,120
+decision_tree,categorical__NAME_CONTRACT_TYPE_Revolving loans,0.0003934730035951662,0.0011849123477937727,120
+decision_tree,numerical__FLOORSMIN_AVG,0.0003925882778216104,0.0009503693347604452,120
+decision_tree,numerical__AMT_REQ_CREDIT_BUREAU_MON,0.00036798989018094235,0.00042555134295935724,120
+decision_tree,numerical__DAYS_LAST_PHONE_CHANGE,0.0003482228825081366,0.0026588648419543326,120
+decision_tree,numerical__YEARS_BEGINEXPLUATATION_AVG,0.00034548241330468435,0.0025703275913865065,120
+decision_tree,numerical__LANDAREA_MODE,0.000287996613123695,0.0016254423944034664,120
+decision_tree,numerical__AMT_INCOME_TOTAL,0.0002820501648057676,0.0024099383261472944,120
+decision_tree,numerical__missingindicator_YEARS_BUILD_MODE,0.00028185663218362525,0.0006013521867496039,120
+decision_tree,numerical__ELEVATORS_MODE,0.0002485092464577538,0.0007096138898379203,120
+decision_tree,categorical__NAME_HOUSING_TYPE_House / apartment,0.0002477291261345496,0.0002705839104335709,120
+decision_tree,numerical__OBS_30_CNT_SOCIAL_CIRCLE,0.00023622956004710674,0.0006408393191730103,120
+decision_tree,categorical__OCCUPATION_TYPE_Core staff,0.00022895889969096731,0.0008612723664284407,120
+decision_tree,numerical__YEARS_BEGINEXPLUATATION_MODE,0.00022106102963257058,0.0003011736454814321,120
+decision_tree,numerical__YEARS_BEGINEXPLUATATION_MEDI,0.0002189756171604825,0.0008535663271465203,120
+decision_tree,numerical__NONLIVINGAREA_MODE,0.00019617920634888648,0.0017492862474823194,120
+decision_tree,numerical__LIVINGAREA_MODE,0.0001865302337081492,0.0008589769687412893,120
+decision_tree,numerical__YEARS_BUILD_MEDI,0.00016856112096894215,0.0009068310553409233,120
+decision_tree,numerical__LIVINGAPARTMENTS_MODE,0.0001685121895517727,0.0006005336863611489,120
+decision_tree,numerical__HOUR_APPR_PROCESS_START,0.00016062899718612752,0.0015626561750479331,120
+decision_tree,categorical__WEEKDAY_APPR_PROCESS_START_SATURDAY,0.00015624219966472417,0.0004229026367739482,120
+decision_tree,numerical__LANDAREA_MEDI,0.00012501623715188297,0.0006494956716904412,120
+decision_tree,categorical__NAME_FAMILY_STATUS_Separated,0.0001172734424975091,0.0005622668250078359,120
+decision_tree,categorical__OCCUPATION_TYPE_Drivers,0.00010217825087581419,0.0009126531040108029,120
+decision_tree,numerical__FLOORSMAX_MODE,9.904778341177973e-05,0.0005765687080839276,120
+decision_tree,numerical__DEF_30_CNT_SOCIAL_CIRCLE,9.562023242336668e-05,0.0007197880868122267,120
+decision_tree,numerical__ENTRANCES_AVG,7.573465299295837e-05,0.00034659259003573946,120
+decision_tree,numerical__APARTMENTS_AVG,7.43621549282339e-05,0.0005742664685232229,120
+decision_tree,numerical__TOTALAREA_MODE,7.379379232394065e-05,0.0004989835093931085,120
+decision_tree,numerical__COMMONAREA_MODE,6.965787283649269e-05,0.001392438474096471,120
+decision_tree,numerical__YEARS_BUILD_MODE,4.615832438176906e-05,0.00017639144390730615,120
+decision_tree,numerical__APARTMENTS_MEDI,4.522077966740099e-05,0.0004801012108461324,120
+decision_tree,numerical__BASEMENTAREA_MEDI,2.7995279503344794e-05,0.0001295583098929729,120
+decision_tree,numerical__CNT_CHILDREN,0.0,0.0,120
+decision_tree,numerical__FLAG_MOBIL,0.0,0.0,120
+decision_tree,numerical__FLAG_EMP_PHONE,0.0,0.0,120
+decision_tree,numerical__FLAG_WORK_PHONE,0.0,0.0,120
+decision_tree,numerical__FLAG_CONT_MOBILE,0.0,0.0,120
+decision_tree,numerical__FLAG_EMAIL,0.0,0.0,120
+decision_tree,numerical__CNT_FAM_MEMBERS,0.0,0.0,120
+decision_tree,numerical__REGION_RATING_CLIENT,0.0,0.0,120
+decision_tree,numerical__REG_REGION_NOT_LIVE_REGION,0.0,0.0,120
+decision_tree,numerical__REG_REGION_NOT_WORK_REGION,0.0,0.0,120
+decision_tree,numerical__LIVE_REGION_NOT_WORK_REGION,0.0,0.0,120
+decision_tree,numerical__REG_CITY_NOT_LIVE_CITY,0.0,0.0,120
+decision_tree,numerical__REG_CITY_NOT_WORK_CITY,0.0,0.0,120
+decision_tree,numerical__LIVE_CITY_NOT_WORK_CITY,0.0,0.0,120
+decision_tree,numerical__BASEMENTAREA_AVG,0.0,0.0,120
+decision_tree,numerical__YEARS_BUILD_AVG,0.0,0.0,120
+decision_tree,numerical__COMMONAREA_AVG,0.0,0.0,120
+decision_tree,numerical__FLOORSMAX_AVG,0.0,0.0,120
+decision_tree,numerical__LIVINGAPARTMENTS_AVG,0.0,0.0,120
+decision_tree,numerical__NONLIVINGAPARTMENTS_AVG,0.0,0.0,120
+decision_tree,numerical__APARTMENTS_MODE,0.0,0.0,120
+decision_tree,numerical__BASEMENTAREA_MODE,0.0,0.0,120
+decision_tree,numerical__ENTRANCES_MODE,0.0,0.0,120
+decision_tree,numerical__FLOORSMIN_MODE,0.0,0.0,120
+decision_tree,numerical__NONLIVINGAPARTMENTS_MODE,0.0,0.0,120
+decision_tree,numerical__COMMONAREA_MEDI,0.0,0.0,120
+decision_tree,numerical__ELEVATORS_MEDI,0.0,0.0,120
+decision_tree,numerical__ENTRANCES_MEDI,0.0,0.0,120
+decision_tree,numerical__FLOORSMAX_MEDI,0.0,0.0,120
+decision_tree,numerical__FLOORSMIN_MEDI,0.0,0.0,120
+decision_tree,numerical__LIVINGAPARTMENTS_MEDI,0.0,0.0,120
+decision_tree,numerical__NONLIVINGAPARTMENTS_MEDI,0.0,0.0,120
+decision_tree,numerical__NONLIVINGAREA_MEDI,0.0,0.0,120
+decision_tree,numerical__FLAG_DOCUMENT_2,0.0,0.0,120
+decision_tree,numerical__FLAG_DOCUMENT_4,0.0,0.0,120
+decision_tree,numerical__FLAG_DOCUMENT_5,0.0,0.0,120
+decision_tree,numerical__FLAG_DOCUMENT_6,0.0,0.0,120
+decision_tree,numerical__FLAG_DOCUMENT_7,0.0,0.0,120
+decision_tree,numerical__FLAG_DOCUMENT_8,0.0,0.0,120
+decision_tree,numerical__FLAG_DOCUMENT_9,0.0,0.0,120
+decision_tree,numerical__FLAG_DOCUMENT_10,0.0,0.0,120
+decision_tree,numerical__FLAG_DOCUMENT_11,0.0,0.0,120
+decision_tree,numerical__FLAG_DOCUMENT_12,0.0,0.0,120
+decision_tree,numerical__FLAG_DOCUMENT_13,0.0,0.0,120
+decision_tree,numerical__FLAG_DOCUMENT_14,0.0,0.0,120
+decision_tree,numerical__FLAG_DOCUMENT_15,0.0,0.0,120
+decision_tree,numerical__FLAG_DOCUMENT_16,0.0,0.0,120
+decision_tree,numerical__FLAG_DOCUMENT_17,0.0,0.0,120
+decision_tree,numerical__FLAG_DOCUMENT_18,0.0,0.0,120
+decision_tree,numerical__FLAG_DOCUMENT_19,0.0,0.0,120
+decision_tree,numerical__FLAG_DOCUMENT_20,0.0,0.0,120
+decision_tree,numerical__FLAG_DOCUMENT_21,0.0,0.0,120
+decision_tree,numerical__AMT_REQ_CREDIT_BUREAU_HOUR,0.0,0.0,120
+decision_tree,numerical__AMT_REQ_CREDIT_BUREAU_DAY,0.0,0.0,120
+decision_tree,numerical__AMT_REQ_CREDIT_BUREAU_WEEK,0.0,0.0,120
+decision_tree,numerical__AMT_REQ_CREDIT_BUREAU_QRT,0.0,0.0,120
+decision_tree,numerical__DAYS_EMPLOYED_IS_PLACEHOLDER,0.0,0.0,120
+decision_tree,numerical__missingindicator_AMT_ANNUITY,0.0,0.0,120
+decision_tree,numerical__missingindicator_AMT_GOODS_PRICE,0.0,0.0,120
+decision_tree,numerical__missingindicator_DAYS_EMPLOYED,0.0,0.0,120
+decision_tree,numerical__missingindicator_OWN_CAR_AGE,0.0,0.0,120
+decision_tree,numerical__missingindicator_CNT_FAM_MEMBERS,0.0,0.0,120
+decision_tree,numerical__missingindicator_EXT_SOURCE_2,0.0,0.0,120
+decision_tree,numerical__missingindicator_EXT_SOURCE_3,0.0,0.0,120
+decision_tree,numerical__missingindicator_APARTMENTS_AVG,0.0,0.0,120
+decision_tree,numerical__missingindicator_BASEMENTAREA_AVG,0.0,0.0,120
+decision_tree,numerical__missingindicator_YEARS_BEGINEXPLUATATION_AVG,0.0,0.0,120
+decision_tree,numerical__missingindicator_YEARS_BUILD_AVG,0.0,0.0,120
+decision_tree,numerical__missingindicator_COMMONAREA_AVG,0.0,0.0,120
+decision_tree,numerical__missingindicator_ELEVATORS_AVG,0.0,0.0,120
+decision_tree,numerical__missingindicator_ENTRANCES_AVG,0.0,0.0,120
+decision_tree,numerical__missingindicator_FLOORSMAX_AVG,0.0,0.0,120
+decision_tree,numerical__missingindicator_FLOORSMIN_AVG,0.0,0.0,120
+decision_tree,numerical__missingindicator_LANDAREA_AVG,0.0,0.0,120
+decision_tree,numerical__missingindicator_LIVINGAPARTMENTS_AVG,0.0,0.0,120
+decision_tree,numerical__missingindicator_LIVINGAREA_AVG,0.0,0.0,120
+decision_tree,numerical__missingindicator_NONLIVINGAPARTMENTS_AVG,0.0,0.0,120
+decision_tree,numerical__missingindicator_NONLIVINGAREA_AVG,0.0,0.0,120
+decision_tree,numerical__missingindicator_APARTMENTS_MODE,0.0,0.0,120
+decision_tree,numerical__missingindicator_BASEMENTAREA_MODE,0.0,0.0,120
+decision_tree,numerical__missingindicator_YEARS_BEGINEXPLUATATION_MODE,0.0,0.0,120
+decision_tree,numerical__missingindicator_COMMONAREA_MODE,0.0,0.0,120
+decision_tree,numerical__missingindicator_ELEVATORS_MODE,0.0,0.0,120
+decision_tree,numerical__missingindicator_ENTRANCES_MODE,0.0,0.0,120
+decision_tree,numerical__missingindicator_FLOORSMAX_MODE,0.0,0.0,120
+decision_tree,numerical__missingindicator_FLOORSMIN_MODE,0.0,0.0,120
+decision_tree,numerical__missingindicator_LANDAREA_MODE,0.0,0.0,120
+decision_tree,numerical__missingindicator_LIVINGAPARTMENTS_MODE,0.0,0.0,120
+decision_tree,numerical__missingindicator_LIVINGAREA_MODE,0.0,1.918120844719414e-15,120
+decision_tree,numerical__missingindicator_NONLIVINGAPARTMENTS_MODE,0.0,0.0,120
+decision_tree,numerical__missingindicator_NONLIVINGAREA_MODE,0.0,0.0,120
+decision_tree,numerical__missingindicator_APARTMENTS_MEDI,0.0,0.0,120
+decision_tree,numerical__missingindicator_BASEMENTAREA_MEDI,0.0,0.0,120
+decision_tree,numerical__missingindicator_YEARS_BEGINEXPLUATATION_MEDI,0.0,0.0,120
+decision_tree,numerical__missingindicator_YEARS_BUILD_MEDI,0.0,0.0,120
+decision_tree,numerical__missingindicator_COMMONAREA_MEDI,0.0,0.0,120
+decision_tree,numerical__missingindicator_ELEVATORS_MEDI,0.0,0.0,120
+decision_tree,numerical__missingindicator_ENTRANCES_MEDI,0.0,0.0,120
+decision_tree,numerical__missingindicator_FLOORSMAX_MEDI,0.0,0.0,120
+decision_tree,numerical__missingindicator_FLOORSMIN_MEDI,0.0,0.0,120
+decision_tree,numerical__missingindicator_LANDAREA_MEDI,0.0,0.0,120
+decision_tree,numerical__missingindicator_LIVINGAPARTMENTS_MEDI,0.0,0.0,120
+decision_tree,numerical__missingindicator_LIVINGAREA_MEDI,0.0,0.0,120
+decision_tree,numerical__missingindicator_NONLIVINGAPARTMENTS_MEDI,0.0,0.0,120
+decision_tree,numerical__missingindicator_NONLIVINGAREA_MEDI,0.0,0.0,120
+decision_tree,numerical__missingindicator_TOTALAREA_MODE,0.0,0.0,120
+decision_tree,numerical__missingindicator_OBS_30_CNT_SOCIAL_CIRCLE,0.0,0.0,120
+decision_tree,numerical__missingindicator_DEF_30_CNT_SOCIAL_CIRCLE,0.0,0.0,120
+decision_tree,numerical__missingindicator_OBS_60_CNT_SOCIAL_CIRCLE,0.0,0.0,120
+decision_tree,numerical__missingindicator_DEF_60_CNT_SOCIAL_CIRCLE,0.0,0.0,120
+decision_tree,numerical__missingindicator_DAYS_LAST_PHONE_CHANGE,0.0,0.0,120
+decision_tree,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_HOUR,0.0,0.0,120
+decision_tree,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_DAY,0.0,0.0,120
+decision_tree,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_WEEK,0.0,0.0,120
+decision_tree,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_MON,0.0,0.0,120
+decision_tree,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_QRT,0.0,0.0,120
+decision_tree,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_YEAR,0.0,0.0,120
+decision_tree,categorical__NAME_CONTRACT_TYPE_Cash loans,0.0,0.0,120
+decision_tree,categorical__CODE_GENDER_XNA,0.0,0.0,120
+decision_tree,categorical__FLAG_OWN_CAR_N,0.0,0.0,120
+decision_tree,categorical__FLAG_OWN_REALTY_N,0.0,0.0,120
+decision_tree,categorical__FLAG_OWN_REALTY_Y,0.0,0.0,120
+decision_tree,categorical__NAME_TYPE_SUITE_Children,0.0,0.0,120
+decision_tree,categorical__NAME_TYPE_SUITE_Family,0.0,0.0,120
+decision_tree,categorical__NAME_TYPE_SUITE_Group of people,0.0,0.0,120
+decision_tree,categorical__NAME_TYPE_SUITE_Other_A,0.0,0.0,120
+decision_tree,categorical__NAME_TYPE_SUITE_Other_B,0.0,0.0,120
+decision_tree,"categorical__NAME_TYPE_SUITE_Spouse, partner",0.0,0.0,120
+decision_tree,categorical__NAME_TYPE_SUITE_Unaccompanied,0.0,0.0,120
+decision_tree,categorical__NAME_INCOME_TYPE_Businessman,0.0,0.0,120
+decision_tree,categorical__NAME_INCOME_TYPE_Commercial associate,0.0,0.0,120
+decision_tree,categorical__NAME_INCOME_TYPE_Maternity leave,0.0,0.0,120
+decision_tree,categorical__NAME_INCOME_TYPE_Pensioner,0.0,0.0,120
+decision_tree,categorical__NAME_INCOME_TYPE_State servant,0.0,0.0,120
+decision_tree,categorical__NAME_INCOME_TYPE_Student,0.0,0.0,120
+decision_tree,categorical__NAME_INCOME_TYPE_Unemployed,0.0,0.0,120
+decision_tree,categorical__NAME_INCOME_TYPE_Working,0.0,0.0,120
+decision_tree,categorical__NAME_EDUCATION_TYPE_Academic degree,0.0,0.0,120
+decision_tree,categorical__NAME_EDUCATION_TYPE_Incomplete higher,0.0,0.0,120
+decision_tree,categorical__NAME_EDUCATION_TYPE_Lower secondary,0.0,0.0,120
+decision_tree,categorical__NAME_FAMILY_STATUS_Civil marriage,0.0,0.0,120
+decision_tree,categorical__NAME_FAMILY_STATUS_Unknown,0.0,0.0,120
+decision_tree,categorical__NAME_FAMILY_STATUS_Widow,0.0,0.0,120
+decision_tree,categorical__NAME_HOUSING_TYPE_Co-op apartment,0.0,0.0,120
+decision_tree,categorical__NAME_HOUSING_TYPE_Municipal apartment,0.0,0.0,120
+decision_tree,categorical__NAME_HOUSING_TYPE_Office apartment,0.0,0.0,120
+decision_tree,categorical__NAME_HOUSING_TYPE_Rented apartment,0.0,0.0,120
+decision_tree,categorical__NAME_HOUSING_TYPE_With parents,0.0,0.0,120
+decision_tree,categorical__OCCUPATION_TYPE_Accountants,0.0,0.0,120
+decision_tree,categorical__OCCUPATION_TYPE_Cleaning staff,0.0,0.0,120
+decision_tree,categorical__OCCUPATION_TYPE_Cooking staff,0.0,0.0,120
+decision_tree,categorical__OCCUPATION_TYPE_HR staff,0.0,0.0,120
+decision_tree,categorical__OCCUPATION_TYPE_High skill tech staff,0.0,0.0,120
+decision_tree,categorical__OCCUPATION_TYPE_IT staff,0.0,0.0,120
+decision_tree,categorical__OCCUPATION_TYPE_Laborers,0.0,0.0,120
+decision_tree,categorical__OCCUPATION_TYPE_Low-skill Laborers,0.0,0.0,120
+decision_tree,categorical__OCCUPATION_TYPE_Managers,0.0,0.0,120
+decision_tree,categorical__OCCUPATION_TYPE_Medicine staff,0.0,0.0,120
+decision_tree,categorical__OCCUPATION_TYPE_Private service staff,0.0,0.0,120
+decision_tree,categorical__OCCUPATION_TYPE_Realty agents,0.0,0.0,120
+decision_tree,categorical__OCCUPATION_TYPE_Sales staff,0.0,0.0,120
+decision_tree,categorical__OCCUPATION_TYPE_Secretaries,0.0,0.0,120
+decision_tree,categorical__OCCUPATION_TYPE_Security staff,0.0,0.0,120
+decision_tree,categorical__OCCUPATION_TYPE_Waiters/barmen staff,0.0,0.0,120
+decision_tree,categorical__WEEKDAY_APPR_PROCESS_START_FRIDAY,0.0,0.0,120
+decision_tree,categorical__WEEKDAY_APPR_PROCESS_START_MONDAY,0.0,0.0,120
+decision_tree,categorical__WEEKDAY_APPR_PROCESS_START_SUNDAY,0.0,0.0,120
+decision_tree,categorical__WEEKDAY_APPR_PROCESS_START_THURSDAY,0.0,0.0,120
+decision_tree,categorical__WEEKDAY_APPR_PROCESS_START_TUESDAY,0.0,0.0,120
+decision_tree,categorical__WEEKDAY_APPR_PROCESS_START_WEDNESDAY,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Advertising,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Agriculture,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Bank,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Business Entity Type 1,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Business Entity Type 2,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Business Entity Type 3,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Cleaning,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Construction,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Culture,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Electricity,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Emergency,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Government,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Hotel,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Housing,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Industry: type 1,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Industry: type 10,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Industry: type 11,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Industry: type 12,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Industry: type 13,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Industry: type 2,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Industry: type 3,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Industry: type 4,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Industry: type 5,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Industry: type 6,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Industry: type 7,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Industry: type 8,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Industry: type 9,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Insurance,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Kindergarten,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Legal Services,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Medicine,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Military,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Mobile,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Other,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Police,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Postal,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Realtor,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Religion,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Restaurant,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_School,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Security,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Security Ministries,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Services,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Telecom,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Trade: type 1,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Trade: type 2,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Trade: type 3,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Trade: type 4,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Trade: type 5,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Trade: type 6,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Trade: type 7,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Transport: type 1,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Transport: type 2,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Transport: type 3,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_Transport: type 4,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_University,0.0,0.0,120
+decision_tree,categorical__ORGANIZATION_TYPE_XNA,0.0,0.0,120
+decision_tree,categorical__FONDKAPREMONT_MODE_not specified,0.0,0.0,120
+decision_tree,categorical__FONDKAPREMONT_MODE_org spec account,0.0,0.0,120
+decision_tree,categorical__FONDKAPREMONT_MODE_reg oper account,0.0,0.0,120
+decision_tree,categorical__FONDKAPREMONT_MODE_reg oper spec account,0.0,0.0,120
+decision_tree,categorical__HOUSETYPE_MODE_block of flats,0.0,0.0,120
+decision_tree,categorical__HOUSETYPE_MODE_specific housing,0.0,0.0,120
+decision_tree,categorical__HOUSETYPE_MODE_terraced house,0.0,0.0,120
+decision_tree,categorical__WALLSMATERIAL_MODE_Mixed,0.0,0.0,120
+decision_tree,categorical__WALLSMATERIAL_MODE_Monolithic,0.0,0.0,120
+decision_tree,categorical__WALLSMATERIAL_MODE_Others,0.0,0.0,120
+decision_tree,categorical__WALLSMATERIAL_MODE_Panel,0.0,0.0,120
+decision_tree,"categorical__WALLSMATERIAL_MODE_Stone, brick",0.0,0.0,120
+decision_tree,categorical__WALLSMATERIAL_MODE_Wooden,0.0,0.0,120
+decision_tree,categorical__EMERGENCYSTATE_MODE_No,0.0,0.0,120
+decision_tree,categorical__EMERGENCYSTATE_MODE_Yes,0.0,0.0,120
+decision_tree_pca,PC_21,0.06839125469155458,0.15818928386789163,120
+decision_tree_pca,PC_31,0.05849094965546601,0.1892172877266887,120
+decision_tree_pca,PC_48,0.04661508756038995,0.1019640488863839,120
+decision_tree_pca,PC_11,0.042608333285275836,0.08155390547936894,120
+decision_tree_pca,PC_01,0.034296594912867566,0.10529707783194109,120
+decision_tree_pca,PC_36,0.028806223188631918,0.05742573247363999,120
+decision_tree_pca,PC_30,0.020038297012607745,0.05086205224085972,120
+decision_tree_pca,PC_04,0.014296564736756426,0.03740245246274742,120
+decision_tree_pca,PC_23,0.009885387393904824,0.021186526581464624,120
+decision_tree_pca,PC_07,0.006525620150502181,0.01500377511103199,120
+decision_tree_pca,PC_13,0.006441036909375617,0.012025853984288747,120
+decision_tree_pca,PC_38,0.004893424786307489,0.011920059511074329,120
+decision_tree_pca,PC_27,0.004611046616806261,0.010932251317097715,120
+decision_tree_pca,PC_19,0.0042150754006040035,0.00997646583826297,120
+decision_tree_pca,PC_47,0.0036995551324455053,0.00846044756920007,120
+decision_tree_pca,PC_12,0.003414930654894606,0.008269445908864997,120
+decision_tree_pca,PC_03,0.003240316986373994,0.012545097705216283,120
+decision_tree_pca,PC_10,0.0032016003435760654,0.007052911183166869,120
+decision_tree_pca,PC_50,0.003151027589757202,0.006403698491709437,120
+decision_tree_pca,PC_16,0.0030060428363002573,0.0074911008549878675,120
+decision_tree_pca,PC_24,0.002663922406216963,0.007434400097995207,120
+decision_tree_pca,PC_41,0.0026267876015748214,0.007470106195144715,120
+decision_tree_pca,PC_26,0.002296382956151311,0.006646401157026673,120
+decision_tree_pca,PC_44,0.00209193332099907,0.005076449242222431,120
+decision_tree_pca,PC_18,0.0016233588305670727,0.001359388752008604,120
+decision_tree_pca,PC_15,0.0015979090185162085,0.006338965027542795,120
+decision_tree_pca,PC_46,0.0014696068724197864,0.004611145173065873,120
+decision_tree_pca,PC_28,0.0013588497299063006,0.0029156776832261213,120
+decision_tree_pca,PC_39,0.0011892831771287307,0.003155208116893798,120
+decision_tree_pca,PC_42,0.00117905587608173,0.003138575196910779,120
+decision_tree_pca,PC_06,0.001001074934386615,0.005194698010630858,120
+decision_tree_pca,PC_32,0.0009493080113071587,0.002822028412553555,120
+decision_tree_pca,PC_20,0.0009454242473498224,0.002247686663586509,120
+decision_tree_pca,PC_40,0.0009363131939984826,0.0019470351376505736,120
+decision_tree_pca,PC_29,0.0008868040415678111,0.0054275201093990895,120
+decision_tree_pca,PC_22,0.0008380216663775145,0.0028807352370125916,120
+decision_tree_pca,PC_09,0.0008074048914562548,0.0032502197283220185,120
+decision_tree_pca,PC_17,0.0007258018479477641,0.002780613838519189,120
+decision_tree_pca,PC_14,0.0007132510046674117,0.0015412281228095754,120
+decision_tree_pca,PC_02,0.0005881945018777937,0.001021904273833112,120
+decision_tree_pca,PC_08,0.00036728394058700714,0.0011902925669215224,120
+decision_tree_pca,PC_43,0.0003212121972128164,0.0028010441737740385,120
+decision_tree_pca,PC_05,0.0003031157012553494,0.0011616058491207843,120
+decision_tree_pca,PC_45,0.0002414712206671883,0.0008114499458402682,120
+decision_tree_pca,PC_33,0.00016423719769445287,0.00204899196220265,120
+decision_tree_pca,PC_35,0.0001546092777334549,0.0011503934532623038,120
+decision_tree_pca,PC_34,9.157579612896222e-05,0.0003967608466370387,120
+decision_tree_pca,PC_25,0.0,0.0,120
+decision_tree_pca,PC_37,0.0,0.0,120
+decision_tree_pca,PC_49,0.0,0.0,120
+gradient_boosting,numerical__EXT_SOURCE_2,0.34272483935661696,0.31079902439555945,120
+gradient_boosting,numerical__EXT_SOURCE_3,0.313056048482995,0.3238810286061492,120
+gradient_boosting,numerical__EXT_SOURCE_1,0.15837808332727132,0.08208060006731603,120
+gradient_boosting,numerical__AMT_GOODS_PRICE,0.10554236374022699,0.027102210817184426,120
+gradient_boosting,numerical__DAYS_EMPLOYED,0.10127264623422919,0.04144006980235453,120
+gradient_boosting,categorical__NAME_EDUCATION_TYPE_Higher education,0.08449840392946345,0.024820689909846632,120
+gradient_boosting,categorical__CODE_GENDER_M,0.07679678730707755,0.01718277482625421,120
+gradient_boosting,numerical__AMT_CREDIT,0.07302752552147589,0.017734071126193122,120
+gradient_boosting,numerical__DAYS_BIRTH,0.06442796572660767,0.03356086329322478,120
+gradient_boosting,numerical__AMT_ANNUITY,0.06303959552092347,0.013082940290811914,120
+gradient_boosting,numerical__OWN_CAR_AGE,0.04164928956013682,0.010757839366021092,120
+gradient_boosting,numerical__FLAG_DOCUMENT_3,0.04118451217245833,0.009800052828983231,120
+gradient_boosting,numerical__DAYS_ID_PUBLISH,0.03828415740500184,0.007825708636236424,120
+gradient_boosting,categorical__NAME_FAMILY_STATUS_Married,0.03126240213643574,0.0032036263833386974,120
+gradient_boosting,numerical__REGION_RATING_CLIENT_W_CITY,0.030856292211078613,0.004797666446940325,120
+gradient_boosting,categorical__FLAG_OWN_CAR_N,0.029106202592369804,0.00451620791335754,120
+gradient_boosting,categorical__CODE_GENDER_F,0.02762672183125053,0.009304106770198526,120
+gradient_boosting,categorical__NAME_INCOME_TYPE_Working,0.020094510509449843,0.0035896623310110996,120
+gradient_boosting,numerical__DAYS_LAST_PHONE_CHANGE,0.01958494947012936,0.0038543973668042565,120
+gradient_boosting,categorical__NAME_CONTRACT_TYPE_Cash loans,0.01795003922536737,0.003188920191107579,120
+gradient_boosting,numerical__DEF_60_CNT_SOCIAL_CIRCLE,0.01617989605702016,0.0033755432994844745,120
+gradient_boosting,categorical__NAME_EDUCATION_TYPE_Secondary / secondary special,0.016045432816015934,0.0026724080118289595,120
+gradient_boosting,numerical__AMT_REQ_CREDIT_BUREAU_QRT,0.015702637589524907,0.0015439264787091862,120
+gradient_boosting,numerical__REG_CITY_NOT_LIVE_CITY,0.014716076574500653,0.002100262953827446,120
+gradient_boosting,numerical__missingindicator_EXT_SOURCE_1,0.012017687321505268,0.0011179974369649025,120
+gradient_boosting,categorical__OCCUPATION_TYPE_Core staff,0.010694935049744914,0.0017150019705865535,120
+gradient_boosting,categorical__NAME_CONTRACT_TYPE_Revolving loans,0.009945799634703946,0.0035232938079216933,120
+gradient_boosting,numerical__DEF_30_CNT_SOCIAL_CIRCLE,0.00990075785228474,0.0020088455197686786,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Self-employed,0.009877687351323555,0.0012462300957408225,120
+gradient_boosting,numerical__LIVINGAREA_MEDI,0.008943793697627949,0.0012118875738579137,120
+gradient_boosting,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_QRT,0.007843656315316475,0.001327546605370561,120
+gradient_boosting,numerical__YEARS_BEGINEXPLUATATION_MODE,0.007654008283717432,0.0018192754809826604,120
+gradient_boosting,categorical__FLAG_OWN_CAR_Y,0.007212008870875317,0.0007194450568900772,120
+gradient_boosting,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_WEEK,0.006975205845334668,0.0015563998066770834,120
+gradient_boosting,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_YEAR,0.0066200393588464685,0.0023962207941774644,120
+gradient_boosting,numerical__FLOORSMAX_AVG,0.006131333283488116,0.0013431353209480805,120
+gradient_boosting,numerical__ELEVATORS_MEDI,0.0060427295343754815,0.0009785443718965537,120
+gradient_boosting,numerical__DAYS_REGISTRATION,0.00556341740999171,0.0016513821289740771,120
+gradient_boosting,numerical__FLOORSMAX_MEDI,0.0043366103529449435,0.0006757823338245483,120
+gradient_boosting,categorical__NAME_INCOME_TYPE_State servant,0.004118738283806241,0.000714982933134477,120
+gradient_boosting,numerical__AMT_REQ_CREDIT_BUREAU_YEAR,0.004075625536902123,0.0009022073076253654,120
+gradient_boosting,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_HOUR,0.00398442243114964,0.0008563502600799248,120
+gradient_boosting,numerical__LANDAREA_AVG,0.002483689362665466,0.0002150368770613853,120
+gradient_boosting,numerical__APARTMENTS_AVG,0.0024321010909588636,0.0005961954572164271,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Construction,0.0023728282240714996,0.0007516179328145961,120
+gradient_boosting,numerical__FLAG_DOCUMENT_13,0.0020835147082352797,0.00025090249237555515,120
+gradient_boosting,numerical__REGION_POPULATION_RELATIVE,0.0020200402905801045,0.0005325289633422807,120
+gradient_boosting,numerical__ENTRANCES_AVG,0.002019305235553984,0.000447364137575983,120
+gradient_boosting,numerical__TOTALAREA_MODE,0.0019007900481588578,0.0006134654289049542,120
+gradient_boosting,numerical__FLAG_DOCUMENT_16,0.0016390871344996885,0.0006462299445194685,120
+gradient_boosting,numerical__HOUR_APPR_PROCESS_START,0.0012725582414594842,0.0005957217464823589,120
+gradient_boosting,numerical__OBS_30_CNT_SOCIAL_CIRCLE,0.0011797292145986793,0.00020168398829432967,120
+gradient_boosting,categorical__OCCUPATION_TYPE_Drivers,0.0010546479346893035,0.00030559578567368375,120
+gradient_boosting,numerical__BASEMENTAREA_AVG,0.0009957317127954508,0.00033483097065215174,120
+gradient_boosting,numerical__OBS_60_CNT_SOCIAL_CIRCLE,0.000991301109093837,0.0005094447769139963,120
+gradient_boosting,numerical__YEARS_BUILD_MEDI,0.000943637657170459,0.00019385396793535057,120
+gradient_boosting,categorical__OCCUPATION_TYPE_Low-skill Laborers,0.0009208337709725702,0.00020486673229088814,120
+gradient_boosting,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_DAY,0.0008827351395892389,0.000320685179910861,120
+gradient_boosting,categorical__OCCUPATION_TYPE_Accountants,0.0008390139924415295,0.00021525212633815915,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Transport: type 3,0.0005902594280412551,0.00046777218157505917,120
+gradient_boosting,numerical__FLAG_WORK_PHONE,0.0005862696447809922,0.00018371620025185067,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Military,0.00046085670690940405,0.00048449070303504453,120
+gradient_boosting,numerical__AMT_REQ_CREDIT_BUREAU_MON,0.00042494309273779916,0.00027522401777809347,120
+gradient_boosting,numerical__LIVINGAREA_AVG,0.00041541917384001653,0.0005170155079911973,120
+gradient_boosting,categorical__NAME_TYPE_SUITE_Family,0.00038173580895725943,0.00025984546426854443,120
+gradient_boosting,numerical__FLAG_DOCUMENT_18,0.00037099459837440756,0.00033290635277046795,120
+gradient_boosting,numerical__YEARS_BEGINEXPLUATATION_AVG,0.00033921134127459145,0.0001432846212856967,120
+gradient_boosting,numerical__YEARS_BUILD_MODE,0.00022588587854739545,0.00013728293620207462,120
+gradient_boosting,numerical__FLAG_EMP_PHONE,0.00019263557100338423,0.00010290454576961386,120
+gradient_boosting,numerical__missingindicator_YEARS_BUILD_MEDI,0.00015510902447437422,9.761186597916091e-05,120
+gradient_boosting,numerical__BASEMENTAREA_MODE,0.00015461784453695384,0.00013638033740111016,120
+gradient_boosting,numerical__LIVINGAPARTMENTS_MEDI,0.00013253311039543457,0.0001419475440660136,120
+gradient_boosting,categorical__WEEKDAY_APPR_PROCESS_START_WEDNESDAY,0.000129859046985784,8.11873562904031e-05,120
+gradient_boosting,categorical__NAME_HOUSING_TYPE_Office apartment,0.00012744098481153203,0.0001075726383141243,120
+gradient_boosting,numerical__AMT_INCOME_TOTAL,0.00012011276323721496,9.103964609159562e-05,120
+gradient_boosting,numerical__NONLIVINGAREA_AVG,0.00010430365959322423,0.00012817889670890513,120
+gradient_boosting,numerical__NONLIVINGAREA_MODE,0.00010008870300152972,0.00017771292296145792,120
+gradient_boosting,numerical__AMT_REQ_CREDIT_BUREAU_DAY,8.794595627971955e-05,0.000157799748832237,120
+gradient_boosting,numerical__LIVINGAREA_MODE,8.633954244445734e-05,0.000217177497081114,120
+gradient_boosting,categorical__OCCUPATION_TYPE_High skill tech staff,6.646929973409103e-05,4.506014558109701e-05,120
+gradient_boosting,numerical__ELEVATORS_AVG,4.587742053297699e-05,6.673855621943013e-05,120
+gradient_boosting,numerical__NONLIVINGAREA_MEDI,3.982125387415029e-05,7.597240706106409e-05,120
+gradient_boosting,numerical__LIVINGAPARTMENTS_AVG,3.3418724439940264e-05,0.00011872427348740404,120
+gradient_boosting,numerical__AMT_REQ_CREDIT_BUREAU_WEEK,2.1522178822985172e-05,0.00015667501789698617,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Industry: type 4,1.2322120812589069e-05,0.00013427229954061367,120
+gradient_boosting,numerical__FLOORSMAX_MODE,1.0908644688352114e-05,0.00012418084023153663,120
+gradient_boosting,numerical__APARTMENTS_MODE,1.0452729613938449e-05,0.00012291804886092842,120
+gradient_boosting,numerical__CNT_CHILDREN,0.0,0.0,120
+gradient_boosting,numerical__FLAG_MOBIL,0.0,0.0,120
+gradient_boosting,numerical__FLAG_CONT_MOBILE,0.0,0.0,120
+gradient_boosting,numerical__FLAG_PHONE,0.0,0.0,120
+gradient_boosting,numerical__FLAG_EMAIL,0.0,0.0,120
+gradient_boosting,numerical__CNT_FAM_MEMBERS,0.0,0.0,120
+gradient_boosting,numerical__REGION_RATING_CLIENT,0.0,0.0,120
+gradient_boosting,numerical__REG_REGION_NOT_LIVE_REGION,0.0,0.0,120
+gradient_boosting,numerical__REG_REGION_NOT_WORK_REGION,0.0,0.0,120
+gradient_boosting,numerical__LIVE_REGION_NOT_WORK_REGION,0.0,0.0,120
+gradient_boosting,numerical__REG_CITY_NOT_WORK_CITY,0.0,0.0,120
+gradient_boosting,numerical__LIVE_CITY_NOT_WORK_CITY,0.0,0.0,120
+gradient_boosting,numerical__YEARS_BUILD_AVG,0.0,0.0,120
+gradient_boosting,numerical__COMMONAREA_AVG,0.0,0.0,120
+gradient_boosting,numerical__FLOORSMIN_AVG,0.0,0.0,120
+gradient_boosting,numerical__NONLIVINGAPARTMENTS_AVG,0.0,0.0,120
+gradient_boosting,numerical__COMMONAREA_MODE,0.0,0.0,120
+gradient_boosting,numerical__ELEVATORS_MODE,0.0,0.0,120
+gradient_boosting,numerical__ENTRANCES_MODE,0.0,0.0,120
+gradient_boosting,numerical__FLOORSMIN_MODE,0.0,0.0,120
+gradient_boosting,numerical__LANDAREA_MODE,0.0,0.0,120
+gradient_boosting,numerical__LIVINGAPARTMENTS_MODE,0.0,0.0,120
+gradient_boosting,numerical__NONLIVINGAPARTMENTS_MODE,0.0,0.0,120
+gradient_boosting,numerical__APARTMENTS_MEDI,0.0,0.0,120
+gradient_boosting,numerical__BASEMENTAREA_MEDI,0.0,0.0,120
+gradient_boosting,numerical__YEARS_BEGINEXPLUATATION_MEDI,0.0,0.0,120
+gradient_boosting,numerical__COMMONAREA_MEDI,0.0,0.0,120
+gradient_boosting,numerical__ENTRANCES_MEDI,0.0,0.0,120
+gradient_boosting,numerical__FLOORSMIN_MEDI,0.0,0.0,120
+gradient_boosting,numerical__LANDAREA_MEDI,0.0,0.0,120
+gradient_boosting,numerical__NONLIVINGAPARTMENTS_MEDI,0.0,0.0,120
+gradient_boosting,numerical__FLAG_DOCUMENT_2,0.0,0.0,120
+gradient_boosting,numerical__FLAG_DOCUMENT_4,0.0,0.0,120
+gradient_boosting,numerical__FLAG_DOCUMENT_5,0.0,0.0,120
+gradient_boosting,numerical__FLAG_DOCUMENT_6,0.0,0.0,120
+gradient_boosting,numerical__FLAG_DOCUMENT_7,0.0,0.0,120
+gradient_boosting,numerical__FLAG_DOCUMENT_8,0.0,0.0,120
+gradient_boosting,numerical__FLAG_DOCUMENT_9,0.0,0.0,120
+gradient_boosting,numerical__FLAG_DOCUMENT_10,0.0,0.0,120
+gradient_boosting,numerical__FLAG_DOCUMENT_11,0.0,0.0,120
+gradient_boosting,numerical__FLAG_DOCUMENT_12,0.0,0.0,120
+gradient_boosting,numerical__FLAG_DOCUMENT_14,0.0,0.0,120
+gradient_boosting,numerical__FLAG_DOCUMENT_15,0.0,0.0,120
+gradient_boosting,numerical__FLAG_DOCUMENT_17,0.0,0.0,120
+gradient_boosting,numerical__FLAG_DOCUMENT_19,0.0,0.0,120
+gradient_boosting,numerical__FLAG_DOCUMENT_20,0.0,0.0,120
+gradient_boosting,numerical__FLAG_DOCUMENT_21,0.0,0.0,120
+gradient_boosting,numerical__AMT_REQ_CREDIT_BUREAU_HOUR,0.0,0.0,120
+gradient_boosting,numerical__DAYS_EMPLOYED_IS_PLACEHOLDER,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_AMT_ANNUITY,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_AMT_GOODS_PRICE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_DAYS_EMPLOYED,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_OWN_CAR_AGE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_CNT_FAM_MEMBERS,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_EXT_SOURCE_2,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_EXT_SOURCE_3,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_APARTMENTS_AVG,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_BASEMENTAREA_AVG,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_YEARS_BEGINEXPLUATATION_AVG,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_YEARS_BUILD_AVG,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_COMMONAREA_AVG,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_ELEVATORS_AVG,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_ENTRANCES_AVG,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_FLOORSMAX_AVG,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_FLOORSMIN_AVG,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_LANDAREA_AVG,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_LIVINGAPARTMENTS_AVG,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_LIVINGAREA_AVG,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_NONLIVINGAPARTMENTS_AVG,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_NONLIVINGAREA_AVG,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_APARTMENTS_MODE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_BASEMENTAREA_MODE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_YEARS_BEGINEXPLUATATION_MODE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_YEARS_BUILD_MODE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_COMMONAREA_MODE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_ELEVATORS_MODE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_ENTRANCES_MODE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_FLOORSMAX_MODE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_FLOORSMIN_MODE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_LANDAREA_MODE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_LIVINGAPARTMENTS_MODE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_LIVINGAREA_MODE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_NONLIVINGAPARTMENTS_MODE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_NONLIVINGAREA_MODE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_APARTMENTS_MEDI,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_BASEMENTAREA_MEDI,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_YEARS_BEGINEXPLUATATION_MEDI,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_COMMONAREA_MEDI,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_ELEVATORS_MEDI,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_ENTRANCES_MEDI,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_FLOORSMAX_MEDI,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_FLOORSMIN_MEDI,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_LANDAREA_MEDI,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_LIVINGAPARTMENTS_MEDI,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_LIVINGAREA_MEDI,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_NONLIVINGAPARTMENTS_MEDI,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_NONLIVINGAREA_MEDI,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_TOTALAREA_MODE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_OBS_30_CNT_SOCIAL_CIRCLE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_DEF_30_CNT_SOCIAL_CIRCLE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_OBS_60_CNT_SOCIAL_CIRCLE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_DEF_60_CNT_SOCIAL_CIRCLE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_DAYS_LAST_PHONE_CHANGE,0.0,0.0,120
+gradient_boosting,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_MON,0.0,0.0,120
+gradient_boosting,categorical__CODE_GENDER_XNA,0.0,0.0,120
+gradient_boosting,categorical__FLAG_OWN_REALTY_N,0.0,0.0,120
+gradient_boosting,categorical__FLAG_OWN_REALTY_Y,0.0,0.0,120
+gradient_boosting,categorical__NAME_TYPE_SUITE_Children,0.0,0.0,120
+gradient_boosting,categorical__NAME_TYPE_SUITE_Group of people,0.0,0.0,120
+gradient_boosting,categorical__NAME_TYPE_SUITE_Other_A,0.0,0.0,120
+gradient_boosting,categorical__NAME_TYPE_SUITE_Other_B,0.0,0.0,120
+gradient_boosting,"categorical__NAME_TYPE_SUITE_Spouse, partner",0.0,0.0,120
+gradient_boosting,categorical__NAME_TYPE_SUITE_Unaccompanied,0.0,0.0,120
+gradient_boosting,categorical__NAME_INCOME_TYPE_Businessman,0.0,0.0,120
+gradient_boosting,categorical__NAME_INCOME_TYPE_Commercial associate,0.0,0.0,120
+gradient_boosting,categorical__NAME_INCOME_TYPE_Maternity leave,0.0,0.0,120
+gradient_boosting,categorical__NAME_INCOME_TYPE_Pensioner,0.0,0.0,120
+gradient_boosting,categorical__NAME_INCOME_TYPE_Student,0.0,0.0,120
+gradient_boosting,categorical__NAME_INCOME_TYPE_Unemployed,0.0,0.0,120
+gradient_boosting,categorical__NAME_EDUCATION_TYPE_Academic degree,0.0,0.0,120
+gradient_boosting,categorical__NAME_EDUCATION_TYPE_Incomplete higher,0.0,0.0,120
+gradient_boosting,categorical__NAME_EDUCATION_TYPE_Lower secondary,0.0,0.0,120
+gradient_boosting,categorical__NAME_FAMILY_STATUS_Civil marriage,0.0,0.0,120
+gradient_boosting,categorical__NAME_FAMILY_STATUS_Separated,0.0,0.0,120
+gradient_boosting,categorical__NAME_FAMILY_STATUS_Single / not married,0.0,0.0,120
+gradient_boosting,categorical__NAME_FAMILY_STATUS_Unknown,0.0,0.0,120
+gradient_boosting,categorical__NAME_FAMILY_STATUS_Widow,0.0,0.0,120
+gradient_boosting,categorical__NAME_HOUSING_TYPE_Co-op apartment,0.0,0.0,120
+gradient_boosting,categorical__NAME_HOUSING_TYPE_House / apartment,0.0,0.0,120
+gradient_boosting,categorical__NAME_HOUSING_TYPE_Municipal apartment,0.0,0.0,120
+gradient_boosting,categorical__NAME_HOUSING_TYPE_Rented apartment,0.0,0.0,120
+gradient_boosting,categorical__NAME_HOUSING_TYPE_With parents,0.0,0.0,120
+gradient_boosting,categorical__OCCUPATION_TYPE_Cleaning staff,0.0,0.0,120
+gradient_boosting,categorical__OCCUPATION_TYPE_Cooking staff,0.0,0.0,120
+gradient_boosting,categorical__OCCUPATION_TYPE_HR staff,0.0,0.0,120
+gradient_boosting,categorical__OCCUPATION_TYPE_IT staff,0.0,0.0,120
+gradient_boosting,categorical__OCCUPATION_TYPE_Laborers,0.0,0.0,120
+gradient_boosting,categorical__OCCUPATION_TYPE_Managers,0.0,0.0,120
+gradient_boosting,categorical__OCCUPATION_TYPE_Medicine staff,0.0,0.0,120
+gradient_boosting,categorical__OCCUPATION_TYPE_Private service staff,0.0,0.0,120
+gradient_boosting,categorical__OCCUPATION_TYPE_Realty agents,0.0,0.0,120
+gradient_boosting,categorical__OCCUPATION_TYPE_Sales staff,0.0,0.0,120
+gradient_boosting,categorical__OCCUPATION_TYPE_Secretaries,0.0,0.0,120
+gradient_boosting,categorical__OCCUPATION_TYPE_Security staff,0.0,0.0,120
+gradient_boosting,categorical__OCCUPATION_TYPE_Waiters/barmen staff,0.0,0.0,120
+gradient_boosting,categorical__WEEKDAY_APPR_PROCESS_START_FRIDAY,0.0,0.0,120
+gradient_boosting,categorical__WEEKDAY_APPR_PROCESS_START_MONDAY,0.0,0.0,120
+gradient_boosting,categorical__WEEKDAY_APPR_PROCESS_START_SATURDAY,0.0,0.0,120
+gradient_boosting,categorical__WEEKDAY_APPR_PROCESS_START_SUNDAY,0.0,0.0,120
+gradient_boosting,categorical__WEEKDAY_APPR_PROCESS_START_THURSDAY,0.0,0.0,120
+gradient_boosting,categorical__WEEKDAY_APPR_PROCESS_START_TUESDAY,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Advertising,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Agriculture,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Bank,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Business Entity Type 1,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Business Entity Type 2,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Business Entity Type 3,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Cleaning,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Culture,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Electricity,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Emergency,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Government,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Hotel,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Housing,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Industry: type 1,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Industry: type 10,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Industry: type 11,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Industry: type 12,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Industry: type 13,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Industry: type 2,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Industry: type 3,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Industry: type 5,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Industry: type 6,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Industry: type 7,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Industry: type 8,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Industry: type 9,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Insurance,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Kindergarten,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Legal Services,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Medicine,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Mobile,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Other,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Police,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Postal,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Realtor,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Religion,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Restaurant,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_School,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Security,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Security Ministries,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Services,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Telecom,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Trade: type 1,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Trade: type 2,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Trade: type 3,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Trade: type 4,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Trade: type 5,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Trade: type 6,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Trade: type 7,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Transport: type 1,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Transport: type 2,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_Transport: type 4,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_University,0.0,0.0,120
+gradient_boosting,categorical__ORGANIZATION_TYPE_XNA,0.0,0.0,120
+gradient_boosting,categorical__FONDKAPREMONT_MODE_not specified,0.0,0.0,120
+gradient_boosting,categorical__FONDKAPREMONT_MODE_org spec account,0.0,0.0,120
+gradient_boosting,categorical__FONDKAPREMONT_MODE_reg oper account,0.0,0.0,120
+gradient_boosting,categorical__FONDKAPREMONT_MODE_reg oper spec account,0.0,0.0,120
+gradient_boosting,categorical__HOUSETYPE_MODE_block of flats,0.0,0.0,120
+gradient_boosting,categorical__HOUSETYPE_MODE_specific housing,0.0,0.0,120
+gradient_boosting,categorical__HOUSETYPE_MODE_terraced house,0.0,0.0,120
+gradient_boosting,categorical__WALLSMATERIAL_MODE_Block,0.0,0.0,120
+gradient_boosting,categorical__WALLSMATERIAL_MODE_Mixed,0.0,0.0,120
+gradient_boosting,categorical__WALLSMATERIAL_MODE_Monolithic,0.0,0.0,120
+gradient_boosting,categorical__WALLSMATERIAL_MODE_Others,0.0,0.0,120
+gradient_boosting,categorical__WALLSMATERIAL_MODE_Panel,0.0,0.0,120
+gradient_boosting,"categorical__WALLSMATERIAL_MODE_Stone, brick",0.0,0.0,120
+gradient_boosting,categorical__WALLSMATERIAL_MODE_Wooden,0.0,0.0,120
+gradient_boosting,categorical__EMERGENCYSTATE_MODE_No,0.0,0.0,120
+gradient_boosting,categorical__EMERGENCYSTATE_MODE_Yes,0.0,0.0,120
+gradient_boosting_pca,PC_31,0.21913028507743587,0.15603433791986954,120
+gradient_boosting_pca,PC_48,0.18906000001155565,0.089869156294999,120
+gradient_boosting_pca,PC_11,0.1656689864228084,0.09333879438712044,120
+gradient_boosting_pca,PC_21,0.15830323349090547,0.11505798218814205,120
+gradient_boosting_pca,PC_36,0.1392730528673071,0.08337461186603591,120
+gradient_boosting_pca,PC_01,0.08761192343085053,0.07560850689128082,120
+gradient_boosting_pca,PC_07,0.08411543534975265,0.03631513796943604,120
+gradient_boosting_pca,PC_26,0.08278334448865639,0.028348750584991846,120
+gradient_boosting_pca,PC_04,0.07647120830303909,0.03984630606131362,120
+gradient_boosting_pca,PC_30,0.06531843478168538,0.03448147308241461,120
+gradient_boosting_pca,PC_41,0.06450096033929649,0.02430304902941273,120
+gradient_boosting_pca,PC_23,0.058778616526444456,0.02655501489205059,120
+gradient_boosting_pca,PC_03,0.05011751848466239,0.02591165418682124,120
+gradient_boosting_pca,PC_50,0.04833344578492005,0.012813923126002803,120
+gradient_boosting_pca,PC_19,0.048288314872536056,0.021002921803083,120
+gradient_boosting_pca,PC_13,0.04624650884625958,0.01737024786231378,120
+gradient_boosting_pca,PC_27,0.039812637762321815,0.014331679372212944,120
+gradient_boosting_pca,PC_17,0.03501373507793852,0.01281711011377696,120
+gradient_boosting_pca,PC_16,0.03336829210104623,0.007323553275167569,120
+gradient_boosting_pca,PC_24,0.03242418693538572,0.012870413007534278,120
+gradient_boosting_pca,PC_28,0.02621336608130283,0.006777818618067193,120
+gradient_boosting_pca,PC_37,0.026155150673441114,0.00648092440792431,120
+gradient_boosting_pca,PC_10,0.025570119151288172,0.0082366210630355,120
+gradient_boosting_pca,PC_47,0.023190640535869098,0.007953033591195487,120
+gradient_boosting_pca,PC_25,0.017919754347390064,0.003394161315754053,120
+gradient_boosting_pca,PC_46,0.014717419208200385,0.004564319940784135,120
+gradient_boosting_pca,PC_44,0.01453918064058312,0.006835417155361294,120
+gradient_boosting_pca,PC_12,0.01382936124245665,0.0045224352496702706,120
+gradient_boosting_pca,PC_02,0.0080171482012427,0.004509895094700388,120
+gradient_boosting_pca,PC_42,0.006543848134147277,0.0022731950459242045,120
+gradient_boosting_pca,PC_08,0.006421854338528157,0.003642888015510933,120
+gradient_boosting_pca,PC_40,0.005106373080595501,0.002141346284154671,120
+gradient_boosting_pca,PC_33,0.004373784478808474,0.0016788885930242392,120
+gradient_boosting_pca,PC_29,0.003967202060569369,0.0013608753148220726,120
+gradient_boosting_pca,PC_20,0.0029782938019821043,0.0012687162374291937,120
+gradient_boosting_pca,PC_15,0.0017608004291949071,0.0008480256434466625,120
+gradient_boosting_pca,PC_38,0.0014192919841325808,0.0004038855022495881,120
+gradient_boosting_pca,PC_32,0.0013227867428850235,0.0008997260450728692,120
+gradient_boosting_pca,PC_39,0.001268309280836997,0.0007238054656263,120
+gradient_boosting_pca,PC_06,0.0011343887178816194,0.0009039105601177898,120
+gradient_boosting_pca,PC_18,0.0009755924050704636,0.00040330823932561104,120
+gradient_boosting_pca,PC_45,0.0008553474211670127,0.0004790736994910068,120
+gradient_boosting_pca,PC_09,0.0004935854040144673,0.000394654155278257,120
+gradient_boosting_pca,PC_35,0.0004500440234260507,0.0005300450036809049,120
+gradient_boosting_pca,PC_05,0.0004368122362659796,0.0005399544425085287,120
+gradient_boosting_pca,PC_14,0.00014033130242924148,0.0001527643309809994,120
+gradient_boosting_pca,PC_43,0.0001270136248560453,0.0005056870708839322,120
+gradient_boosting_pca,PC_22,0.0,0.0,120
+gradient_boosting_pca,PC_34,0.0,0.0,120
+gradient_boosting_pca,PC_49,0.0,0.0,120
+random_forest,numerical__EXT_SOURCE_2,0.03934078958137319,0.13077419983439678,120
+random_forest,numerical__EXT_SOURCE_3,0.03254680362134414,0.13893249395664617,120
+random_forest,numerical__EXT_SOURCE_1,0.01940587997624795,0.04820934129002189,120
+random_forest,numerical__DAYS_EMPLOYED,0.016779574136109903,0.04467759716022472,120
+random_forest,categorical__NAME_EDUCATION_TYPE_Higher education,0.010931745472522458,0.014679928530237734,120
+random_forest,numerical__AMT_GOODS_PRICE,0.01070995023100086,0.025786158019745636,120
+random_forest,numerical__DAYS_BIRTH,0.010367497634302723,0.03162804507089344,120
+random_forest,categorical__CODE_GENDER_M,0.01003180430329047,0.012185780449969354,120
+random_forest,numerical__DAYS_LAST_PHONE_CHANGE,0.009570673967628514,0.02442823943634924,120
+random_forest,categorical__CODE_GENDER_F,0.008486502820982999,0.010659552651574087,120
+random_forest,categorical__NAME_EDUCATION_TYPE_Secondary / secondary special,0.008249367318039363,0.00993295631981736,120
+random_forest,numerical__DAYS_ID_PUBLISH,0.007529625360293361,0.02024186970013134,120
+random_forest,numerical__FLAG_DOCUMENT_3,0.00732208835032325,0.008173118382923486,120
+random_forest,numerical__AMT_CREDIT,0.005303385905450691,0.019890110280242738,120
+random_forest,categorical__NAME_INCOME_TYPE_Working,0.004658898324137961,0.006052291396526541,120
+random_forest,numerical__REGION_RATING_CLIENT_W_CITY,0.004402800585279199,0.008203713812036837,120
+random_forest,numerical__AMT_ANNUITY,0.004300565957297307,0.01742306211356029,120
+random_forest,numerical__REGION_POPULATION_RELATIVE,0.0042840218329286,0.012583033429061093,120
+random_forest,numerical__REGION_RATING_CLIENT,0.004076282685603652,0.008203315259840433,120
+random_forest,numerical__OWN_CAR_AGE,0.003967964310452698,0.009869106084048876,120
+random_forest,categorical__NAME_CONTRACT_TYPE_Revolving loans,0.0034109263094864533,0.004307129746275409,120
+random_forest,numerical__DAYS_REGISTRATION,0.003370788898487785,0.016266968975324304,120
+random_forest,categorical__NAME_INCOME_TYPE_Pensioner,0.0032227149413804677,0.005848692185779428,120
+random_forest,categorical__NAME_CONTRACT_TYPE_Cash loans,0.003090536976360888,0.003954252026949451,120
+random_forest,numerical__ELEVATORS_AVG,0.003026017997082103,0.0042661779671447275,120
+random_forest,numerical__FLAG_EMP_PHONE,0.0028726188894415815,0.005374278512580244,120
+random_forest,numerical__DAYS_EMPLOYED_IS_PLACEHOLDER,0.0028404421609334297,0.004882705088861035,120
+random_forest,numerical__missingindicator_OWN_CAR_AGE,0.002372774362761547,0.0032167253343744146,120
+random_forest,categorical__FLAG_OWN_CAR_N,0.0022682880904051506,0.0029084880696797454,120
+random_forest,categorical__FLAG_OWN_CAR_Y,0.002226142433760367,0.0028872510787750017,120
+random_forest,numerical__ELEVATORS_MEDI,0.0022038524685055664,0.003707276171284053,120
+random_forest,numerical__FLOORSMAX_MEDI,0.001826536283659653,0.0037489366393000023,120
+random_forest,numerical__missingindicator_DAYS_EMPLOYED,0.0018213463027595908,0.0030787168059588136,120
+random_forest,numerical__REG_CITY_NOT_WORK_CITY,0.001762002235739117,0.0035132166386304883,120
+random_forest,numerical__FLOORSMAX_AVG,0.0016992160366263397,0.0036913983109468896,120
+random_forest,numerical__TOTALAREA_MODE,0.0016905659997249062,0.008090166870004292,120
+random_forest,numerical__REG_CITY_NOT_LIVE_CITY,0.001653229492035469,0.003007109541871356,120
+random_forest,categorical__ORGANIZATION_TYPE_XNA,0.001642030938410919,0.0028543486936467924,120
+random_forest,categorical__NAME_FAMILY_STATUS_Married,0.0016131583766962195,0.0030034747100801686,120
+random_forest,numerical__AMT_INCOME_TOTAL,0.001597259135221366,0.010278704939782416,120
+random_forest,numerical__FLOORSMAX_MODE,0.0015567738094743985,0.0032549640955762643,120
+random_forest,numerical__LIVINGAREA_MEDI,0.0014822109548557865,0.007711253188380356,120
+random_forest,numerical__missingindicator_EXT_SOURCE_1,0.0014584552216404124,0.0025420337390121396,120
+random_forest,numerical__HOUR_APPR_PROCESS_START,0.0014261502408843352,0.008093151666346343,120
+random_forest,numerical__LIVINGAREA_AVG,0.001398232466738863,0.007423245903575708,120
+random_forest,numerical__LIVINGAREA_MODE,0.0013935455823521946,0.0073627587692964135,120
+random_forest,numerical__APARTMENTS_MEDI,0.001187003413542267,0.0067514314074677406,120
+random_forest,numerical__YEARS_BEGINEXPLUATATION_MODE,0.0011231029262237311,0.006351790334802773,120
+random_forest,numerical__YEARS_BEGINEXPLUATATION_AVG,0.0010765950542171137,0.0063020365372273915,120
+random_forest,numerical__YEARS_BEGINEXPLUATATION_MEDI,0.001061161921370951,0.0061572403760229355,120
+random_forest,numerical__missingindicator_ENTRANCES_MODE,0.0010525856969226261,0.0012496456302171644,120
+random_forest,numerical__DEF_30_CNT_SOCIAL_CIRCLE,0.0010351921814350945,0.002760307719521993,120
+random_forest,numerical__missingindicator_TOTALAREA_MODE,0.0009613135185223516,0.0007791375920130164,120
+random_forest,numerical__missingindicator_FLOORSMAX_MEDI,0.0009302292190426693,0.00088535788122623,120
+random_forest,numerical__ELEVATORS_MODE,0.0008813046663631652,0.002348607594319274,120
+random_forest,numerical__LANDAREA_MODE,0.000873472857106816,0.00558219224029234,120
+random_forest,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_DAY,0.0008734293035905386,0.0018206063857296954,120
+random_forest,numerical__missingindicator_ENTRANCES_AVG,0.0008664784916951447,0.0010195769656540959,120
+random_forest,numerical__missingindicator_YEARS_BEGINEXPLUATATION_MODE,0.0008635811703941278,0.0009066615946835682,120
+random_forest,categorical__NAME_INCOME_TYPE_State servant,0.00081385202287199,0.0016314906658630906,120
+random_forest,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_WEEK,0.0008135208372170025,0.001709342843908054,120
+random_forest,numerical__DEF_60_CNT_SOCIAL_CIRCLE,0.0008088151867771143,0.0023329524576104314,120
+random_forest,numerical__LANDAREA_AVG,0.0007896676534434406,0.005941763753040844,120
+random_forest,numerical__AMT_REQ_CREDIT_BUREAU_YEAR,0.000785563034693622,0.00478919659597119,120
+random_forest,numerical__LANDAREA_MEDI,0.0007767803193122094,0.005844723323318568,120
+random_forest,numerical__APARTMENTS_MODE,0.0007520681320047299,0.005680264071749774,120
+random_forest,numerical__missingindicator_ENTRANCES_MEDI,0.0007507878722651215,0.0007503789214958597,120
+random_forest,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_QRT,0.0007467266294011317,0.0017677403635116835,120
+random_forest,categorical__OCCUPATION_TYPE_Core staff,0.000736876918838782,0.0013625562211228863,120
+random_forest,numerical__FLAG_PHONE,0.0007351062727603106,0.0015868562920390856,120
+random_forest,numerical__BASEMENTAREA_AVG,0.0007256614426349971,0.005503217296707724,120
+random_forest,numerical__BASEMENTAREA_MODE,0.0007085268049343945,0.005510273516326338,120
+random_forest,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_YEAR,0.0007037473901588741,0.0015639462473055208,120
+random_forest,numerical__BASEMENTAREA_MEDI,0.0007023546081241277,0.005819845415506779,120
+random_forest,numerical__AMT_REQ_CREDIT_BUREAU_QRT,0.0006775478236511306,0.0018508180680524644,120
+random_forest,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_MON,0.0006769647313517619,0.0016930760884147145,120
+random_forest,numerical__APARTMENTS_AVG,0.000674282711444615,0.005920264753079352,120
+random_forest,numerical__missingindicator_YEARS_BEGINEXPLUATATION_AVG,0.0006527318221730649,0.0007034209094113431,120
+random_forest,numerical__OBS_30_CNT_SOCIAL_CIRCLE,0.0006085697171740127,0.004424560846395158,120
+random_forest,numerical__NONLIVINGAREA_MODE,0.0006001937258225228,0.004550854671939746,120
+random_forest,numerical__missingindicator_APARTMENTS_MODE,0.0005973929151472726,0.0006325121231147046,120
+random_forest,numerical__missingindicator_FLOORSMAX_MODE,0.0005960104240430346,0.0005901098408730284,120
+random_forest,numerical__CNT_FAM_MEMBERS,0.0005883762053119449,0.0033524062411054516,120
+random_forest,numerical__OBS_60_CNT_SOCIAL_CIRCLE,0.0005621228841558738,0.004466772523181078,120
+random_forest,numerical__missingindicator_NONLIVINGAREA_MEDI,0.0005528905758241694,0.000710539066898454,120
+random_forest,categorical__NAME_FAMILY_STATUS_Single / not married,0.0005507098132556551,0.0015540456142822288,120
+random_forest,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_HOUR,0.0005356144586084841,0.0012560584587069461,120
+random_forest,numerical__missingindicator_NONLIVINGAREA_AVG,0.0005228233057395486,0.0005924733342313756,120
+random_forest,numerical__missingindicator_FLOORSMAX_AVG,0.0005226582948414691,0.0005681537111133755,120
+random_forest,numerical__NONLIVINGAREA_AVG,0.0005143049319119555,0.004547864106172314,120
+random_forest,numerical__ENTRANCES_AVG,0.0005130606858855819,0.003252992215290621,120
+random_forest,numerical__CNT_CHILDREN,0.0005090880809261205,0.0022236058528660916,120
+random_forest,numerical__missingindicator_LIVINGAREA_AVG,0.0004988874307166907,0.0006938876854930156,120
+random_forest,numerical__NONLIVINGAREA_MEDI,0.0004960059993183196,0.004739400303623053,120
+random_forest,numerical__missingindicator_YEARS_BEGINEXPLUATATION_MEDI,0.0004952182517847043,0.0005688924306471791,120
+random_forest,numerical__YEARS_BUILD_MODE,0.0004896158845866962,0.004263596444461506,120
+random_forest,categorical__ORGANIZATION_TYPE_Business Entity Type 3,0.0004765982613081133,0.001333301006737997,120
+random_forest,numerical__YEARS_BUILD_MEDI,0.00047239243922100654,0.004249116187712088,120
+random_forest,numerical__FLAG_WORK_PHONE,0.0004571746265182114,0.0013411122888565981,120
+random_forest,numerical__LIVINGAPARTMENTS_MODE,0.00044998455447185234,0.004417695058838466,120
+random_forest,numerical__missingindicator_NONLIVINGAREA_MODE,0.0004483880087625338,0.0005586461579281882,120
+random_forest,categorical__ORGANIZATION_TYPE_Self-employed,0.0004382422200046335,0.001356508355515119,120
+random_forest,numerical__COMMONAREA_MODE,0.0004302393694312822,0.004671044254142341,120
+random_forest,numerical__YEARS_BUILD_AVG,0.0004301545527535736,0.004335018983313117,120
+random_forest,categorical__NAME_HOUSING_TYPE_House / apartment,0.00042882968716224327,0.0012367509595848513,120
+random_forest,numerical__COMMONAREA_MEDI,0.00042746566290894077,0.004672891260070696,120
+random_forest,numerical__missingindicator_BASEMENTAREA_MODE,0.0004272680552971935,0.0005617985459577068,120
+random_forest,numerical__LIVINGAPARTMENTS_MEDI,0.00041391300107470664,0.004184065089858082,120
+random_forest,categorical__OCCUPATION_TYPE_Sales staff,0.0004079401049265276,0.001445899080474955,120
+random_forest,numerical__missingindicator_ELEVATORS_MODE,0.00039982994543100414,0.0006759383107305271,120
+random_forest,numerical__ENTRANCES_MEDI,0.00039544674857436025,0.002793339778450318,120
+random_forest,numerical__COMMONAREA_AVG,0.00038817213686760085,0.004731371489289011,120
+random_forest,numerical__LIVINGAPARTMENTS_AVG,0.00037853492625805965,0.004172010852141694,120
+random_forest,numerical__missingindicator_LIVINGAREA_MEDI,0.00034198743302065143,0.00046066841651639555,120
+random_forest,numerical__missingindicator_ELEVATORS_AVG,0.00033998897227223294,0.0004805522124236339,120
+random_forest,numerical__missingindicator_ELEVATORS_MEDI,0.0003334951620560201,0.0005102953670565795,120
+random_forest,numerical__FLOORSMIN_AVG,0.00033040770975559263,0.0019567123082694167,120
+random_forest,numerical__ENTRANCES_MODE,0.00030857925137201214,0.002645570457062453,120
+random_forest,categorical__OCCUPATION_TYPE_Accountants,0.0003033656839574909,0.0010765420810797432,120
+random_forest,categorical__OCCUPATION_TYPE_Laborers,0.00030317321179232815,0.0013999862422320285,120
+random_forest,numerical__LIVE_CITY_NOT_WORK_CITY,0.0003024845728180006,0.00098750496815828,120
+random_forest,numerical__FLAG_DOCUMENT_6,0.00030146742122869177,0.0009564080247877941,120
+random_forest,numerical__missingindicator_EXT_SOURCE_3,0.00029725407356039405,0.001486379893857758,120
+random_forest,categorical__NAME_FAMILY_STATUS_Civil marriage,0.00029308675328811447,0.0008883833295366979,120
+random_forest,numerical__missingindicator_YEARS_BUILD_MEDI,0.00028972900531045164,0.0004962737178098618,120
+random_forest,numerical__FLOORSMIN_MODE,0.0002744510904194386,0.0015982533171655662,120
+random_forest,numerical__missingindicator_APARTMENTS_AVG,0.0002700932989884817,0.0004102034778361279,120
+random_forest,numerical__missingindicator_LIVINGAREA_MODE,0.0002668277726999011,0.0003947735197864699,120
+random_forest,categorical__NAME_FAMILY_STATUS_Widow,0.0002664361561841792,0.0007801742472859047,120
+random_forest,categorical__OCCUPATION_TYPE_Drivers,0.00026105695425639576,0.0010552879712785338,120
+random_forest,categorical__NAME_INCOME_TYPE_Commercial associate,0.00026056660466319793,0.0012227016485690065,120
+random_forest,numerical__FLOORSMIN_MEDI,0.0002508545558222798,0.0018903426569053775,120
+random_forest,numerical__missingindicator_APARTMENTS_MEDI,0.0002488505470592278,0.00034362635413432585,120
+random_forest,numerical__FLAG_DOCUMENT_8,0.0002377768394113049,0.0009622577137103779,120
+random_forest,categorical__OCCUPATION_TYPE_Managers,0.00023126858813149424,0.0007954188349511533,120
+random_forest,numerical__NONLIVINGAPARTMENTS_MEDI,0.00022190804046208265,0.0017452064719791012,120
+random_forest,categorical__WEEKDAY_APPR_PROCESS_START_THURSDAY,0.00021565899516574576,0.001026164655076183,120
+random_forest,categorical__WEEKDAY_APPR_PROCESS_START_SATURDAY,0.0002096589031503922,0.0008136866339900553,120
+random_forest,categorical__FLAG_OWN_REALTY_Y,0.00020783085351465427,0.0012673693443705507,120
+random_forest,numerical__missingindicator_YEARS_BUILD_AVG,0.00020778833145349026,0.0004844540921372437,120
+random_forest,numerical__NONLIVINGAPARTMENTS_MODE,0.00020459220702183785,0.0015143530753231088,120
+random_forest,categorical__NAME_TYPE_SUITE_Unaccompanied,0.00020404188004859503,0.001250930894815566,120
+random_forest,numerical__NONLIVINGAPARTMENTS_AVG,0.0001916890967747292,0.0018467671497530566,120
+random_forest,categorical__ORGANIZATION_TYPE_School,0.00018559577924322918,0.0005582038372939348,120
+random_forest,numerical__missingindicator_BASEMENTAREA_MEDI,0.00018045674907493655,0.00045955206246207903,120
+random_forest,numerical__missingindicator_FLOORSMIN_MEDI,0.0001694480432406687,0.0004656117168227625,120
+random_forest,categorical__WALLSMATERIAL_MODE_Panel,0.0001690818569910444,0.0007342844086490536,120
+random_forest,categorical__FLAG_OWN_REALTY_N,0.0001661744313484942,0.0012009267929949984,120
+random_forest,categorical__NAME_TYPE_SUITE_Family,0.000158899189267758,0.0009811255209876432,120
+random_forest,numerical__missingindicator_NONLIVINGAPARTMENTS_MODE,0.00015877120199122893,0.00040847480987362463,120
+random_forest,numerical__missingindicator_COMMONAREA_MODE,0.00015685901793045063,0.0005069357498625369,120
+random_forest,numerical__AMT_REQ_CREDIT_BUREAU_MON,0.000151455877632266,0.001455432148303884,120
+random_forest,numerical__missingindicator_LIVINGAPARTMENTS_MODE,0.0001503819662281464,0.00037031286028402964,120
+random_forest,categorical__OCCUPATION_TYPE_High skill tech staff,0.00014932283326197913,0.0006454733565137768,120
+random_forest,numerical__missingindicator_BASEMENTAREA_AVG,0.00014594311619647326,0.0005160485117561735,120
+random_forest,"categorical__WALLSMATERIAL_MODE_Stone, brick",0.0001405235560167431,0.0008760699813494203,120
+random_forest,categorical__WEEKDAY_APPR_PROCESS_START_MONDAY,0.00013617522025748498,0.0009743552375043063,120
+random_forest,numerical__missingindicator_LANDAREA_MEDI,0.00013594897220782251,0.00042437345011845604,120
+random_forest,categorical__WEEKDAY_APPR_PROCESS_START_FRIDAY,0.00013487766033745262,0.0009772179947030984,120
+random_forest,numerical__missingindicator_LIVINGAPARTMENTS_MEDI,0.00013329277658571636,0.0003896477938599082,120
+random_forest,categorical__NAME_HOUSING_TYPE_With parents,0.00013183796122908897,0.0007152821081947584,120
+random_forest,categorical__OCCUPATION_TYPE_Medicine staff,0.0001310146882337696,0.0003743540851866556,120
+random_forest,categorical__ORGANIZATION_TYPE_Government,0.0001305981271022778,0.0004932301884753882,120
+random_forest,numerical__missingindicator_FLOORSMIN_AVG,0.0001277301979428887,0.00038156913456851915,120
+random_forest,numerical__missingindicator_YEARS_BUILD_MODE,0.00012542938597640427,0.00040147890000253477,120
+random_forest,categorical__NAME_EDUCATION_TYPE_Lower secondary,0.0001225594871811736,0.0004244439385195366,120
+random_forest,categorical__WEEKDAY_APPR_PROCESS_START_TUESDAY,0.00012181377758036043,0.0011227873082029966,120
+random_forest,numerical__missingindicator_COMMONAREA_AVG,0.00011893525077729987,0.00035289660249762493,120
+random_forest,numerical__missingindicator_LANDAREA_MODE,0.00011476112159855795,0.0004960734857420873,120
+random_forest,categorical__ORGANIZATION_TYPE_Other,0.00011042724950540084,0.00047318677335775566,120
+random_forest,categorical__ORGANIZATION_TYPE_Medicine,0.00010779533652509598,0.0003954661438347804,120
+random_forest,numerical__missingindicator_COMMONAREA_MEDI,0.00010564141065537978,0.00039779847517730667,120
+random_forest,numerical__FLAG_DOCUMENT_13,0.00010352826572228558,7.3437057485974e-05,120
+random_forest,numerical__missingindicator_LANDAREA_AVG,0.00010210441183225596,0.0004511310469381895,120
+random_forest,categorical__WEEKDAY_APPR_PROCESS_START_WEDNESDAY,9.637515906961089e-05,0.0010492467252795196,120
+random_forest,categorical__OCCUPATION_TYPE_Low-skill Laborers,9.56738554488267e-05,0.000260316928241352,120
+random_forest,numerical__missingindicator_NONLIVINGAPARTMENTS_MEDI,9.372561762525254e-05,0.0004163909276040619,120
+random_forest,categorical__ORGANIZATION_TYPE_Construction,8.808234745212003e-05,0.00046638453828480364,120
+random_forest,numerical__missingindicator_LIVINGAPARTMENTS_AVG,8.68896790012636e-05,0.00034693809048869095,120
+random_forest,categorical__NAME_EDUCATION_TYPE_Incomplete higher,8.330288812767571e-05,0.0004974783781437596,120
+random_forest,categorical__WEEKDAY_APPR_PROCESS_START_SUNDAY,8.224356158298331e-05,0.0004644036725644862,120
+random_forest,categorical__NAME_HOUSING_TYPE_Rented apartment,7.96413366044059e-05,0.00042189366732867724,120
+random_forest,categorical__NAME_HOUSING_TYPE_Municipal apartment,7.893016393649924e-05,0.00047052282583385737,120
+random_forest,numerical__missingindicator_FLOORSMIN_MODE,7.727596340295893e-05,0.0003671002458935539,120
+random_forest,categorical__ORGANIZATION_TYPE_Kindergarten,7.309297836322565e-05,0.00024841706501932214,120
+random_forest,categorical__ORGANIZATION_TYPE_Trade: type 2,6.730674327819342e-05,0.00011117917620393876,120
+random_forest,categorical__NAME_FAMILY_STATUS_Separated,6.707739481228975e-05,0.0006471506206941006,120
+random_forest,categorical__FONDKAPREMONT_MODE_reg oper account,6.330877617631652e-05,0.0005328373681794429,120
+random_forest,numerical__missingindicator_NONLIVINGAPARTMENTS_AVG,6.159715535281205e-05,0.00034355574067247274,120
+random_forest,numerical__FLAG_EMAIL,6.0972457103945574e-05,0.0005786003473326128,120
+random_forest,numerical__REG_REGION_NOT_WORK_REGION,6.060058724983322e-05,0.0005005200752617976,120
+random_forest,"categorical__NAME_TYPE_SUITE_Spouse, partner",5.9203804928752736e-05,0.00036910140313338484,120
+random_forest,categorical__FONDKAPREMONT_MODE_reg oper spec account,5.636529370806103e-05,0.0003386216166448071,120
+random_forest,numerical__FLAG_DOCUMENT_16,5.324182454850617e-05,0.0002969209813459916,120
+random_forest,numerical__AMT_REQ_CREDIT_BUREAU_WEEK,5.0798467201090326e-05,0.00034380000462179634,120
+random_forest,categorical__OCCUPATION_TYPE_Cooking staff,4.6086638954489774e-05,0.00017916612074229927,120
+random_forest,numerical__LIVE_REGION_NOT_WORK_REGION,4.496139752295914e-05,0.0003606698757293911,120
+random_forest,categorical__WALLSMATERIAL_MODE_Block,4.427068691380875e-05,0.0003535072647126209,120
+random_forest,categorical__OCCUPATION_TYPE_Security staff,4.1572222268612804e-05,0.00025965602249230975,120
+random_forest,categorical__ORGANIZATION_TYPE_Business Entity Type 2,3.874313785273916e-05,0.0003368185639818085,120
+random_forest,numerical__FLAG_DOCUMENT_5,3.5165152132986804e-05,0.0002474635941358792,120
+random_forest,categorical__ORGANIZATION_TYPE_Trade: type 3,3.4893436659496945e-05,0.00020977039647027278,120
+random_forest,categorical__ORGANIZATION_TYPE_Transport: type 4,3.454518243647143e-05,0.00025547383130670445,120
+random_forest,categorical__ORGANIZATION_TYPE_Trade: type 7,2.9213972923532953e-05,0.0002554038923313632,120
+random_forest,categorical__OCCUPATION_TYPE_Private service staff,2.773248604251261e-05,0.0001477998896999149,120
+random_forest,numerical__REG_REGION_NOT_LIVE_REGION,2.5123812996250958e-05,0.00015343879193887452,120
+random_forest,categorical__ORGANIZATION_TYPE_Military,2.5026891842434593e-05,0.00024649615775453314,120
+random_forest,categorical__ORGANIZATION_TYPE_Police,2.192383678880087e-05,0.00014927600389146598,120
+random_forest,categorical__ORGANIZATION_TYPE_Bank,2.048129217616681e-05,0.0001147377059001084,120
+random_forest,categorical__WALLSMATERIAL_MODE_Wooden,1.959765952672125e-05,0.00016410229703686384,120
+random_forest,categorical__ORGANIZATION_TYPE_Business Entity Type 1,1.9349524309348173e-05,0.0002684303888651688,120
+random_forest,categorical__ORGANIZATION_TYPE_Industry: type 9,1.8958215984194194e-05,0.00016599233212289308,120
+random_forest,categorical__OCCUPATION_TYPE_Cleaning staff,1.8058150134265916e-05,0.0002265672935540671,120
+random_forest,numerical__FLAG_DOCUMENT_11,1.7680880527210705e-05,6.202478649244219e-05,120
+random_forest,categorical__NAME_TYPE_SUITE_Children,1.733193475546875e-05,0.0001522596591500669,120
+random_forest,categorical__FONDKAPREMONT_MODE_not specified,1.7015951432071036e-05,0.00020144592037100526,120
+random_forest,categorical__ORGANIZATION_TYPE_Industry: type 3,1.4035553821213258e-05,0.00012157247268254318,120
+random_forest,categorical__NAME_HOUSING_TYPE_Office apartment,1.3560563543650175e-05,0.00012447315841031,120
+random_forest,categorical__ORGANIZATION_TYPE_Security,1.3013333323135942e-05,0.0001364279275091839,120
+random_forest,numerical__FLAG_DOCUMENT_18,1.1293038483993263e-05,0.0001433729387242056,120
+random_forest,categorical__ORGANIZATION_TYPE_Transport: type 3,1.1152354361870725e-05,8.780858330692634e-05,120
+random_forest,categorical__FONDKAPREMONT_MODE_org spec account,1.1034923675263976e-05,0.0001910794910586947,120
+random_forest,numerical__AMT_REQ_CREDIT_BUREAU_DAY,9.415098697236404e-06,8.650315192761646e-05,120
+random_forest,categorical__ORGANIZATION_TYPE_Restaurant,9.247491641975306e-06,4.994041129122583e-05,120
+random_forest,categorical__EMERGENCYSTATE_MODE_Yes,8.590941133242333e-06,0.00010110328045067336,120
+random_forest,categorical__NAME_HOUSING_TYPE_Co-op apartment,8.514169037203014e-06,5.680977519840871e-05,120
+random_forest,categorical__OCCUPATION_TYPE_Waiters/barmen staff,8.118809931362372e-06,7.397545177816777e-05,120
+random_forest,categorical__WALLSMATERIAL_MODE_Mixed,7.149942359897293e-06,5.3066118936033964e-05,120
+random_forest,categorical__ORGANIZATION_TYPE_Agriculture,7.109319141779447e-06,0.00011787427872395,120
+random_forest,categorical__HOUSETYPE_MODE_block of flats,7.022342203014971e-06,9.757973234038423e-05,120
+random_forest,categorical__ORGANIZATION_TYPE_Security Ministries,6.97618377032502e-06,7.531098589180555e-05,120
+random_forest,categorical__ORGANIZATION_TYPE_Postal,5.7600051149250875e-06,9.975161022161715e-05,120
+random_forest,numerical__missingindicator_OBS_60_CNT_SOCIAL_CIRCLE,5.690482311479511e-06,1.5177954674921218e-05,120
+random_forest,categorical__WALLSMATERIAL_MODE_Others,5.546301587722557e-06,6.893025923235037e-05,120
+random_forest,categorical__HOUSETYPE_MODE_specific housing,5.161744582794943e-06,5.633030590745243e-05,120
+random_forest,numerical__AMT_REQ_CREDIT_BUREAU_HOUR,4.956757278067167e-06,6.003303355796977e-05,120
+random_forest,numerical__missingindicator_DEF_30_CNT_SOCIAL_CIRCLE,4.911740788539541e-06,2.1370175886640427e-05,120
+random_forest,categorical__NAME_TYPE_SUITE_Other_B,4.672342577983796e-06,4.960573868842527e-05,120
+random_forest,categorical__ORGANIZATION_TYPE_Hotel,4.545950747121891e-06,3.121011403641591e-05,120
+random_forest,categorical__ORGANIZATION_TYPE_Transport: type 2,4.318242701776911e-06,9.205130846991146e-05,120
+random_forest,numerical__FLAG_CONT_MOBILE,4.240036078607376e-06,1.643158194835998e-05,120
+random_forest,categorical__HOUSETYPE_MODE_terraced house,4.119551779864355e-06,3.341927526764906e-05,120
+random_forest,categorical__ORGANIZATION_TYPE_University,3.888379265264271e-06,3.218348295367831e-05,120
+random_forest,categorical__WALLSMATERIAL_MODE_Monolithic,3.7802421800201314e-06,2.6031551314733044e-05,120
+random_forest,numerical__missingindicator_EXT_SOURCE_2,3.2957589051957486e-06,2.9821538783774548e-05,120
+random_forest,categorical__EMERGENCYSTATE_MODE_No,3.1807236758151162e-06,6.253128495611728e-05,120
+random_forest,categorical__ORGANIZATION_TYPE_Housing,3.129011875462283e-06,6.335160411655078e-05,120
+random_forest,categorical__ORGANIZATION_TYPE_Industry: type 11,2.882171235133965e-06,5.604684507378123e-05,120
+random_forest,numerical__FLAG_DOCUMENT_14,2.7926553617831583e-06,3.0038406096710285e-05,120
+random_forest,categorical__OCCUPATION_TYPE_Secretaries,2.7532807801986014e-06,3.1106192945187595e-05,120
+random_forest,categorical__ORGANIZATION_TYPE_Telecom,2.640474870155554e-06,3.1527125173346546e-05,120
+random_forest,categorical__ORGANIZATION_TYPE_Industry: type 4,2.5905458980165174e-06,4.338544864286884e-05,120
+random_forest,categorical__ORGANIZATION_TYPE_Services,2.4301856036488476e-06,4.17638575396741e-05,120
+random_forest,categorical__ORGANIZATION_TYPE_Trade: type 6,2.326145329533877e-06,1.5273971578601403e-05,120
+random_forest,categorical__ORGANIZATION_TYPE_Advertising,2.2981001902021174e-06,1.6916206834716135e-05,120
+random_forest,categorical__ORGANIZATION_TYPE_Electricity,2.2860687662708934e-06,1.9226993202487964e-05,120
+random_forest,numerical__missingindicator_DEF_60_CNT_SOCIAL_CIRCLE,2.20722508371531e-06,1.549411197842085e-05,120
+random_forest,numerical__missingindicator_OBS_30_CNT_SOCIAL_CIRCLE,2.165150678841159e-06,1.674457174349096e-05,120
+random_forest,numerical__FLAG_DOCUMENT_9,1.8771904977430327e-06,2.9910236458044446e-05,120
+random_forest,categorical__ORGANIZATION_TYPE_Realtor,1.8350790375493537e-06,1.3130670548869971e-05,120
+random_forest,categorical__ORGANIZATION_TYPE_Industry: type 7,1.435852231881593e-06,2.6553255618317587e-05,120
+random_forest,categorical__NAME_TYPE_SUITE_Other_A,1.3102281246978568e-06,1.3505523437597923e-05,120
+random_forest,categorical__ORGANIZATION_TYPE_Industry: type 1,1.0353057737120228e-06,2.8141127654418666e-05,120
+random_forest,categorical__OCCUPATION_TYPE_Realty agents,9.181436674352957e-07,1.0049000274679296e-05,120
+random_forest,categorical__ORGANIZATION_TYPE_Industry: type 5,8.458941794950527e-07,9.616374384261188e-06,120
+random_forest,categorical__OCCUPATION_TYPE_HR staff,7.981366396864022e-07,6.123752575961033e-06,120
+random_forest,categorical__ORGANIZATION_TYPE_Industry: type 2,7.764177775675715e-07,7.150325543678913e-06,120
+random_forest,categorical__ORGANIZATION_TYPE_Insurance,4.189366358239906e-07,5.539761739746348e-06,120
+random_forest,categorical__OCCUPATION_TYPE_IT staff,4.115618449546906e-07,6.15007891181349e-06,120
+random_forest,categorical__ORGANIZATION_TYPE_Emergency,2.495475309415791e-07,7.15842317090375e-07,120
+random_forest,categorical__ORGANIZATION_TYPE_Industry: type 12,1.947965625001613e-07,3.0884386844843102e-06,120
+random_forest,numerical__missingindicator_AMT_GOODS_PRICE,1.9465063148624493e-07,5.63800374787078e-06,120
+random_forest,numerical__FLAG_DOCUMENT_15,1.8694589411562397e-07,2.9887001247589033e-06,120
+random_forest,categorical__ORGANIZATION_TYPE_Trade: type 1,1.7389627712383257e-07,3.442810792593413e-06,120
+random_forest,numerical__FLAG_MOBIL,0.0,0.0,120
+random_forest,numerical__FLAG_DOCUMENT_2,0.0,0.0,120
+random_forest,numerical__FLAG_DOCUMENT_4,0.0,0.0,120
+random_forest,numerical__FLAG_DOCUMENT_7,0.0,0.0,120
+random_forest,numerical__FLAG_DOCUMENT_10,0.0,0.0,120
+random_forest,numerical__FLAG_DOCUMENT_12,0.0,0.0,120
+random_forest,numerical__FLAG_DOCUMENT_17,0.0,0.0,120
+random_forest,numerical__FLAG_DOCUMENT_19,0.0,0.0,120
+random_forest,numerical__FLAG_DOCUMENT_20,0.0,0.0,120
+random_forest,numerical__FLAG_DOCUMENT_21,0.0,0.0,120
+random_forest,numerical__missingindicator_AMT_ANNUITY,0.0,0.0,120
+random_forest,numerical__missingindicator_CNT_FAM_MEMBERS,0.0,0.0,120
+random_forest,numerical__missingindicator_DAYS_LAST_PHONE_CHANGE,0.0,0.0,120
+random_forest,categorical__CODE_GENDER_XNA,0.0,0.0,120
+random_forest,categorical__NAME_TYPE_SUITE_Group of people,0.0,0.0,120
+random_forest,categorical__NAME_INCOME_TYPE_Businessman,0.0,0.0,120
+random_forest,categorical__NAME_INCOME_TYPE_Maternity leave,0.0,0.0,120
+random_forest,categorical__NAME_INCOME_TYPE_Student,0.0,0.0,120
+random_forest,categorical__NAME_INCOME_TYPE_Unemployed,0.0,0.0,120
+random_forest,categorical__NAME_EDUCATION_TYPE_Academic degree,0.0,0.0,120
+random_forest,categorical__NAME_FAMILY_STATUS_Unknown,0.0,0.0,120
+random_forest,categorical__ORGANIZATION_TYPE_Cleaning,0.0,0.0,120
+random_forest,categorical__ORGANIZATION_TYPE_Culture,0.0,0.0,120
+random_forest,categorical__ORGANIZATION_TYPE_Industry: type 10,0.0,0.0,120
+random_forest,categorical__ORGANIZATION_TYPE_Industry: type 13,0.0,0.0,120
+random_forest,categorical__ORGANIZATION_TYPE_Industry: type 6,0.0,0.0,120
+random_forest,categorical__ORGANIZATION_TYPE_Industry: type 8,0.0,0.0,120
+random_forest,categorical__ORGANIZATION_TYPE_Legal Services,0.0,0.0,120
+random_forest,categorical__ORGANIZATION_TYPE_Mobile,0.0,0.0,120
+random_forest,categorical__ORGANIZATION_TYPE_Religion,0.0,0.0,120
+random_forest,categorical__ORGANIZATION_TYPE_Trade: type 4,0.0,0.0,120
+random_forest,categorical__ORGANIZATION_TYPE_Trade: type 5,0.0,0.0,120
+random_forest,categorical__ORGANIZATION_TYPE_Transport: type 1,0.0,0.0,120
+random_forest_pca,PC_31,0.03292646132460635,0.06343432813897823,120
+random_forest_pca,PC_48,0.03028564385667037,0.04323273601581497,120
+random_forest_pca,PC_36,0.027654699979179256,0.044876144637517316,120
+random_forest_pca,PC_21,0.026828930819345915,0.047817766775739824,120
+random_forest_pca,PC_11,0.02401666419585755,0.0375117092743904,120
+random_forest_pca,PC_19,0.021164649754211767,0.03646499819612526,120
+random_forest_pca,PC_07,0.017998366159997902,0.02942859832917948,120
+random_forest_pca,PC_04,0.015584874295865784,0.02941605678514479,120
+random_forest_pca,PC_41,0.015309382632535904,0.025756130595240415,120
+random_forest_pca,PC_01,0.014965600631541568,0.0378147495763062,120
+random_forest_pca,PC_10,0.014580388072869635,0.02686956478247015,120
+random_forest_pca,PC_26,0.010773196535147392,0.02314356183853006,120
+random_forest_pca,PC_30,0.009660493923457657,0.022680817950756355,120
+random_forest_pca,PC_23,0.008879571999438082,0.02165833514898859,120
+random_forest_pca,PC_13,0.00813599214205238,0.018958834104024432,120
+random_forest_pca,PC_20,0.007950733137474957,0.017703959666562928,120
+random_forest_pca,PC_24,0.007580505828781934,0.01916659838385456,120
+random_forest_pca,PC_17,0.007245505323107002,0.017404629648811235,120
+random_forest_pca,PC_37,0.007159241200348277,0.016657538191246466,120
+random_forest_pca,PC_03,0.005949121657093324,0.019494914823759896,120
+random_forest_pca,PC_50,0.0050745704081497185,0.01587659667873387,120
+random_forest_pca,PC_08,0.005063246364862864,0.01615528506933378,120
+random_forest_pca,PC_38,0.004593045970078283,0.014249525216759271,120
+random_forest_pca,PC_16,0.004574475708033168,0.015307443073048049,120
+random_forest_pca,PC_47,0.0044221705240346226,0.016099883603544033,120
+random_forest_pca,PC_44,0.004280990238065673,0.01459788562015093,120
+random_forest_pca,PC_40,0.00424530782784022,0.015176208254011067,120
+random_forest_pca,PC_06,0.004235440717077437,0.014369599688879638,120
+random_forest_pca,PC_27,0.004174121739921998,0.015709538782375704,120
+random_forest_pca,PC_12,0.0036697753461679833,0.014636571454367841,120
+random_forest_pca,PC_05,0.00363948592464327,0.013731241912817348,120
+random_forest_pca,PC_25,0.003621125000559438,0.013426686680293393,120
+random_forest_pca,PC_02,0.0032539305542429735,0.013933647342449009,120
+random_forest_pca,PC_42,0.0031584938122364405,0.013308474131801697,120
+random_forest_pca,PC_09,0.003055174406760139,0.012939638399940166,120
+random_forest_pca,PC_28,0.0028983712743856594,0.013789465669825864,120
+random_forest_pca,PC_39,0.0028421147734891154,0.012450986013441159,120
+random_forest_pca,PC_32,0.002619347540071989,0.012654130666391525,120
+random_forest_pca,PC_14,0.002546727500096567,0.011686418434893561,120
+random_forest_pca,PC_46,0.002448874345168499,0.013235394427034848,120
+random_forest_pca,PC_45,0.002256921650289354,0.012125574904449557,120
+random_forest_pca,PC_18,0.0021610696376294846,0.011729010352904605,120
+random_forest_pca,PC_15,0.0020801081855870087,0.011987194787696985,120
+random_forest_pca,PC_49,0.0020579779350472,0.012823985090267205,120
+random_forest_pca,PC_43,0.0020000517876286525,0.011130584343285316,120
+random_forest_pca,PC_35,0.0019451956342177213,0.010894601674873043,120
+random_forest_pca,PC_33,0.0018822861840797958,0.01201676576906848,120
+random_forest_pca,PC_34,0.0018552476386789068,0.011291407452893162,120
+random_forest_pca,PC_29,0.0017112201367018266,0.01165325265713734,120
+random_forest_pca,PC_22,0.0017023912801934938,0.011521028983890173,120
+xgboost,numerical__EXT_SOURCE_2,0.2944397032260895,0.03031831420958042,120
+xgboost,numerical__EXT_SOURCE_3,0.25603678822517395,0.034743402153253555,120
+xgboost,categorical__NAME_HOUSING_TYPE_Office apartment,0.24452656507492065,0.0023909443989396095,120
+xgboost,categorical__ORGANIZATION_TYPE_Realtor,0.19907039403915405,0.0030774883925914764,120
+xgboost,categorical__NAME_EDUCATION_TYPE_Academic degree,0.18054035305976868,0.00345936743542552,120
+xgboost,categorical__NAME_EDUCATION_TYPE_Higher education,0.16264083981513977,0.01560612116008997,120
+xgboost,numerical__FLAG_DOCUMENT_13,0.15680234134197235,0.00450761616230011,120
+xgboost,categorical__ORGANIZATION_TYPE_Transport: type 3,0.1506204456090927,0.005506056360900402,120
+xgboost,categorical__ORGANIZATION_TYPE_Construction,0.14985711872577667,0.005648126360028982,120
+xgboost,numerical__AMT_REQ_CREDIT_BUREAU_QRT,0.14898136258125305,0.0047928872518241405,120
+xgboost,numerical__REG_CITY_NOT_LIVE_CITY,0.13989992439746857,0.0062344991602003574,120
+xgboost,numerical__EXT_SOURCE_1,0.1365664303302765,0.011400680989027023,120
+xgboost,numerical__DAYS_EMPLOYED,0.1355399638414383,0.007391973398625851,120
+xgboost,categorical__ORGANIZATION_TYPE_Trade: type 2,0.13322004675865173,0.005375458858907223,120
+xgboost,categorical__ORGANIZATION_TYPE_Military,0.13304048776626587,0.0053090923465788364,120
+xgboost,numerical__FLAG_DOCUMENT_16,0.13078303635120392,0.005137437488883734,120
+xgboost,numerical__DEF_30_CNT_SOCIAL_CIRCLE,0.13061563670635223,0.005681771319359541,120
+xgboost,numerical__AMT_CREDIT,0.12785854935646057,0.006138724274933338,120
+xgboost,numerical__FLAG_DOCUMENT_18,0.12746968865394592,0.005325187463313341,120
+xgboost,categorical__ORGANIZATION_TYPE_Industry: type 9,0.11580122262239456,0.004941248334944248,120
+xgboost,numerical__AMT_GOODS_PRICE,0.10380258411169052,0.006794518791139126,120
+xgboost,numerical__DAYS_LAST_PHONE_CHANGE,0.09809103608131409,0.0038436055183410645,120
+xgboost,categorical__OCCUPATION_TYPE_Accountants,0.0949324369430542,0.00523991696536541,120
+xgboost,categorical__NAME_EDUCATION_TYPE_Incomplete higher,0.09092359244823456,0.0023393724113702774,120
+xgboost,numerical__DEF_60_CNT_SOCIAL_CIRCLE,0.08679279685020447,0.0070477444678545,120
+xgboost,numerical__NONLIVINGAPARTMENTS_AVG,0.08378605544567108,0.0035745161585509777,120
+xgboost,categorical__ORGANIZATION_TYPE_Police,0.0786144807934761,0.0045096855610609055,120
+xgboost,categorical__OCCUPATION_TYPE_Drivers,0.07682409882545471,0.0037894751876592636,120
+xgboost,categorical__CODE_GENDER_F,0.07662876695394516,0.01585223712027073,120
+xgboost,categorical__OCCUPATION_TYPE_Low-skill Laborers,0.07611861824989319,0.0034816123079508543,120
+xgboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_HOUR,0.07133105397224426,0.02616862580180168,120
+xgboost,categorical__NAME_EDUCATION_TYPE_Lower secondary,0.06821613013744354,0.0031135794706642628,120
+xgboost,numerical__OWN_CAR_AGE,0.06693617254495621,0.005749650299549103,120
+xgboost,numerical__DAYS_BIRTH,0.06626855581998825,0.006764816585928202,120
+xgboost,categorical__OCCUPATION_TYPE_Security staff,0.0645805150270462,0.0029412186704576015,120
+xgboost,numerical__missingindicator_OWN_CAR_AGE,0.06440318375825882,0.005721308756619692,120
+xgboost,numerical__missingindicator_COMMONAREA_AVG,0.06351856142282486,0.004418039694428444,120
+xgboost,numerical__AMT_ANNUITY,0.06285561621189117,0.005237470380961895,120
+xgboost,numerical__REGION_POPULATION_RELATIVE,0.06233794987201691,0.0031990392599254847,120
+xgboost,categorical__NAME_FAMILY_STATUS_Civil marriage,0.05434458330273628,0.003949266392737627,120
+xgboost,numerical__REG_CITY_NOT_WORK_CITY,0.05412781983613968,0.0025227689184248447,120
+xgboost,numerical__DAYS_ID_PUBLISH,0.051797833293676376,0.004201311152428389,120
+xgboost,categorical__ORGANIZATION_TYPE_Legal Services,0.05065580829977989,0.0026678144931793213,120
+xgboost,numerical__FLAG_DOCUMENT_11,0.0491141714155674,0.004646488465368748,120
+xgboost,categorical__ORGANIZATION_TYPE_Hotel,0.04558427259325981,0.0025995674077421427,120
+xgboost,categorical__OCCUPATION_TYPE_Core staff,0.04237433895468712,0.006171330343931913,120
+xgboost,numerical__DAYS_REGISTRATION,0.04221751540899277,0.003317671362310648,120
+xgboost,categorical__NAME_INCOME_TYPE_State servant,0.04183633625507355,0.006502211559563875,120
+xgboost,numerical__HOUR_APPR_PROCESS_START,0.04063643887639046,0.003078990150243044,120
+xgboost,categorical__ORGANIZATION_TYPE_Industry: type 12,0.03986196592450142,0.003973857499659061,120
+xgboost,categorical__OCCUPATION_TYPE_Medicine staff,0.03949996083974838,0.003337586298584938,120
+xgboost,categorical__WEEKDAY_APPR_PROCESS_START_SATURDAY,0.03699528053402901,0.003148741787299514,120
+xgboost,numerical__AMT_INCOME_TOTAL,0.03627430275082588,0.0030394690111279488,120
+xgboost,numerical__NONLIVINGAREA_AVG,0.035954173654317856,0.0031397338025271893,120
+xgboost,numerical__missingindicator_EXT_SOURCE_1,0.035940490663051605,0.00542554073035717,120
+xgboost,categorical__FLAG_OWN_CAR_N,0.035533349961042404,0.010589290410280228,120
+xgboost,categorical__OCCUPATION_TYPE_Private service staff,0.03542326018214226,0.0023520784452557564,120
+xgboost,numerical__FLAG_DOCUMENT_8,0.034661658108234406,0.0032421411015093327,120
+xgboost,categorical__OCCUPATION_TYPE_Secretaries,0.03385508805513382,0.003805347252637148,120
+xgboost,categorical__NAME_INCOME_TYPE_Working,0.03376666083931923,0.006577241234481335,120
+xgboost,categorical__WALLSMATERIAL_MODE_Mixed,0.03349032253026962,0.0014384292298927903,120
+xgboost,categorical__ORGANIZATION_TYPE_Self-employed,0.03294327110052109,0.004206093493849039,120
+xgboost,numerical__REGION_RATING_CLIENT_W_CITY,0.03137830272316933,0.006859294604510069,120
+xgboost,categorical__NAME_HOUSING_TYPE_With parents,0.030629880726337433,0.0022660009562969208,120
+xgboost,numerical__FLAG_WORK_PHONE,0.029798680916428566,0.004293463192880154,120
+xgboost,numerical__BASEMENTAREA_MODE,0.029712047427892685,0.0030990212690085173,120
+xgboost,numerical__AMT_REQ_CREDIT_BUREAU_MON,0.02805129438638687,0.0029961022082716227,120
+xgboost,numerical__AMT_REQ_CREDIT_BUREAU_DAY,0.02795306034386158,0.0046210759319365025,120
+xgboost,categorical__NAME_HOUSING_TYPE_Co-op apartment,0.027816982939839363,0.004353780765086412,120
+xgboost,numerical__REG_REGION_NOT_LIVE_REGION,0.02765275165438652,0.0035822277422994375,120
+xgboost,numerical__OBS_30_CNT_SOCIAL_CIRCLE,0.02745354175567627,0.0030217471066862345,120
+xgboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_DAY,0.02647009864449501,0.051355909556150436,120
+xgboost,categorical__ORGANIZATION_TYPE_Telecom,0.026058414950966835,0.003100500674918294,120
+xgboost,categorical__ORGANIZATION_TYPE_School,0.025729073211550713,0.0048302896320819855,120
+xgboost,numerical__NONLIVINGAREA_MEDI,0.025487124919891357,0.0034745242446660995,120
+xgboost,numerical__LANDAREA_MEDI,0.02524532750248909,0.004025182221084833,120
+xgboost,numerical__ELEVATORS_AVG,0.024334929883480072,0.004090451635420322,120
+xgboost,categorical__NAME_EDUCATION_TYPE_Secondary / secondary special,0.024238532409071922,0.012538358569145203,120
+xgboost,categorical__NAME_CONTRACT_TYPE_Revolving loans,0.024200482293963432,0.007418348453938961,120
+xgboost,numerical__BASEMENTAREA_MEDI,0.02385144680738449,0.0031738965772092342,120
+xgboost,numerical__FLAG_DOCUMENT_21,0.02353457733988762,0.002435115398839116,120
+xgboost,numerical__ENTRANCES_AVG,0.023281672969460487,0.003353038104251027,120
+xgboost,numerical__LIVINGAPARTMENTS_MODE,0.02271038480103016,0.0034277879167348146,120
+xgboost,numerical__BASEMENTAREA_AVG,0.022551240399479866,0.0028279516845941544,120
+xgboost,numerical__FLAG_DOCUMENT_3,0.021403664723038673,0.011069901287555695,120
+xgboost,numerical__NONLIVINGAPARTMENTS_MODE,0.020659254863858223,0.003423777874559164,120
+xgboost,categorical__NAME_HOUSING_TYPE_Rented apartment,0.020396912470459938,0.002800131682306528,120
+xgboost,categorical__NAME_FAMILY_STATUS_Married,0.02004275843501091,0.005947192665189505,120
+xgboost,categorical__ORGANIZATION_TYPE_Restaurant,0.02001112885773182,0.005055503454059362,120
+xgboost,categorical__ORGANIZATION_TYPE_Security Ministries,0.0196502935141325,0.00449790945276618,120
+xgboost,categorical__CODE_GENDER_M,0.01953788287937641,0.009706804528832436,120
+xgboost,categorical__WALLSMATERIAL_MODE_Others,0.01913454942405224,0.002158008748665452,120
+xgboost,numerical__FLAG_DOCUMENT_14,0.018575815483927727,0.004570829216390848,120
+xgboost,numerical__CNT_CHILDREN,0.018426114693284035,0.002160032279789448,120
+xgboost,categorical__NAME_FAMILY_STATUS_Widow,0.018278667703270912,0.003643409814685583,120
+xgboost,categorical__NAME_FAMILY_STATUS_Separated,0.018115703016519547,0.0032492256723344326,120
+xgboost,numerical__OBS_60_CNT_SOCIAL_CIRCLE,0.01795300655066967,0.003584034275263548,120
+xgboost,numerical__YEARS_BEGINEXPLUATATION_MODE,0.017300894483923912,0.003442484885454178,120
+xgboost,numerical__APARTMENTS_AVG,0.01694932021200657,0.0029447947163134813,120
+xgboost,numerical__ENTRANCES_MODE,0.015377678908407688,0.0027299784123897552,120
+xgboost,numerical__FLAG_PHONE,0.015082674100995064,0.0038853788282722235,120
+xgboost,numerical__APARTMENTS_MODE,0.015026906505227089,0.0036876157391816378,120
+xgboost,numerical__APARTMENTS_MEDI,0.014998526312410831,0.004341714084148407,120
+xgboost,numerical__AMT_REQ_CREDIT_BUREAU_YEAR,0.014481420628726482,0.003868105122819543,120
+xgboost,categorical__NAME_FAMILY_STATUS_Single / not married,0.01442896667867899,0.0036226005759090185,120
+xgboost,numerical__FLAG_DOCUMENT_6,0.01401577703654766,0.002774829277768731,120
+xgboost,numerical__LANDAREA_AVG,0.013978000730276108,0.0031338001135736704,120
+xgboost,numerical__TOTALAREA_MODE,0.013960490003228188,0.0039632683619856834,120
+xgboost,categorical__NAME_TYPE_SUITE_Other_A,0.013709044083952904,0.002270147670060396,120
+xgboost,numerical__LIVINGAREA_MEDI,0.013584441505372524,0.0043028066866099834,120
+xgboost,categorical__NAME_HOUSING_TYPE_Municipal apartment,0.013484294526278973,0.002540204906836152,120
+xgboost,categorical__WEEKDAY_APPR_PROCESS_START_TUESDAY,0.013264669105410576,0.0022065311204642057,120
+xgboost,categorical__FLAG_OWN_REALTY_N,0.013229445554316044,0.003343682736158371,120
+xgboost,numerical__YEARS_BEGINEXPLUATATION_AVG,0.013131619431078434,0.003003070130944252,120
+xgboost,categorical__OCCUPATION_TYPE_Sales staff,0.01305416226387024,0.007616654969751835,120
+xgboost,numerical__COMMONAREA_AVG,0.012929609976708889,0.0031580529175698757,120
+xgboost,numerical__FLAG_DOCUMENT_15,0.012895585037767887,0.00417053047567606,120
+xgboost,categorical__FONDKAPREMONT_MODE_org spec account,0.012596888467669487,0.0019004142377525568,120
+xgboost,categorical__ORGANIZATION_TYPE_Government,0.012480498291552067,0.002758213086053729,120
+xgboost,numerical__LANDAREA_MODE,0.012175052426755428,0.003220704849809408,120
+xgboost,numerical__LIVINGAREA_AVG,0.011888845823705196,0.003339701797813177,120
+xgboost,numerical__REGION_RATING_CLIENT,0.011749064549803734,0.00459396792575717,120
+xgboost,numerical__FLOORSMAX_MODE,0.011735745705664158,0.0030907639302313328,120
+xgboost,numerical__missingindicator_OBS_30_CNT_SOCIAL_CIRCLE,0.011323556303977966,0.0013766211923211813,120
+xgboost,categorical__WEEKDAY_APPR_PROCESS_START_MONDAY,0.011263484135270119,0.0030611418187618256,120
+xgboost,numerical__FLOORSMIN_AVG,0.011059611104428768,0.003201799001544714,120
+xgboost,categorical__ORGANIZATION_TYPE_Industry: type 1,0.011016481555998325,0.002982820849865675,120
+xgboost,numerical__LIVINGAREA_MODE,0.010627594776451588,0.003969681914895773,120
+xgboost,categorical__ORGANIZATION_TYPE_Industry: type 7,0.010316625237464905,0.0019859590101987123,120
+xgboost,numerical__LIVINGAPARTMENTS_MEDI,0.010187895968556404,0.004002634435892105,120
+xgboost,numerical__YEARS_BUILD_MODE,0.009575992822647095,0.003388758283108473,120
+xgboost,numerical__missingindicator_LIVINGAPARTMENTS_AVG,0.008924830704927444,0.0015185852535068989,120
+xgboost,categorical__ORGANIZATION_TYPE_Business Entity Type 3,0.0082284826785326,0.0029678908176720142,120
+xgboost,categorical__ORGANIZATION_TYPE_Advertising,0.008227335289120674,0.0038048881106078625,120
+xgboost,numerical__COMMONAREA_MEDI,0.008213893510401249,0.0035755487624555826,120
+xgboost,numerical__missingindicator_LANDAREA_AVG,0.00800726655870676,0.002740726340562105,120
+xgboost,numerical__missingindicator_AMT_GOODS_PRICE,0.007965133525431156,0.0027700150385499,120
+xgboost,categorical__OCCUPATION_TYPE_High skill tech staff,0.00794840045273304,0.0026387639809399843,120
+xgboost,numerical__YEARS_BUILD_AVG,0.007924240082502365,0.00296628475189209,120
+xgboost,categorical__ORGANIZATION_TYPE_Kindergarten,0.007838349789381027,0.003320875111967325,120
+xgboost,categorical__ORGANIZATION_TYPE_Industry: type 5,0.007577994372695684,0.003542091930285096,120
+xgboost,numerical__FLOORSMAX_AVG,0.007555181626230478,0.004011709243059158,120
+xgboost,categorical__OCCUPATION_TYPE_Laborers,0.007543487939983606,0.001847063540481031,120
+xgboost,categorical__ORGANIZATION_TYPE_Bank,0.007401770446449518,0.003103183815255761,120
+xgboost,numerical__NONLIVINGAREA_MODE,0.007231191266328096,0.0036702032666653395,120
+xgboost,numerical__AMT_REQ_CREDIT_BUREAU_WEEK,0.007217924576252699,0.0038022673688828945,120
+xgboost,numerical__YEARS_BEGINEXPLUATATION_MEDI,0.007165941409766674,0.0036792438477277756,120
+xgboost,categorical__WEEKDAY_APPR_PROCESS_START_FRIDAY,0.006952663417905569,0.002522714901715517,120
+xgboost,categorical__FONDKAPREMONT_MODE_not specified,0.006801703944802284,0.004466412588953972,120
+xgboost,categorical__ORGANIZATION_TYPE_Other,0.00644510705024004,0.0025543479714542627,120
+xgboost,categorical__OCCUPATION_TYPE_HR staff,0.0057359617203474045,0.005321789998561144,120
+xgboost,categorical__WEEKDAY_APPR_PROCESS_START_WEDNESDAY,0.0056451838463544846,0.002981194294989109,120
+xgboost,categorical__OCCUPATION_TYPE_Managers,0.005583672784268856,0.0024533679243177176,120
+xgboost,categorical__ORGANIZATION_TYPE_Medicine,0.005163291003555059,0.003890189342200756,120
+xgboost,categorical__ORGANIZATION_TYPE_Industry: type 11,0.005056055262684822,0.002978081116452813,120
+xgboost,"categorical__WALLSMATERIAL_MODE_Stone, brick",0.005046418868005276,0.002993754344061017,120
+xgboost,numerical__COMMONAREA_MODE,0.004972535185515881,0.0032770466059446335,120
+xgboost,numerical__LIVINGAPARTMENTS_AVG,0.004904866684228182,0.002943130210042,120
+xgboost,categorical__ORGANIZATION_TYPE_Business Entity Type 1,0.0048219612799584866,0.007908686995506287,120
+xgboost,categorical__WEEKDAY_APPR_PROCESS_START_THURSDAY,0.00448507210239768,0.0023803189396858215,120
+xgboost,categorical__FLAG_OWN_REALTY_Y,0.004459634888917208,0.0020832601003348827,120
+xgboost,numerical__FLAG_DOCUMENT_5,0.004440901335328817,0.0027154418639838696,120
+xgboost,categorical__ORGANIZATION_TYPE_Housing,0.004411912988871336,0.0022664654534310102,120
+xgboost,categorical__WALLSMATERIAL_MODE_Block,0.004401293117552996,0.0032874036114662886,120
+xgboost,categorical__FLAG_OWN_CAR_Y,0.004395328462123871,0.014673283323645592,120
+xgboost,categorical__ORGANIZATION_TYPE_Postal,0.004296579863876104,0.002849992597475648,120
+xgboost,categorical__NAME_CONTRACT_TYPE_Cash loans,0.004223098512738943,0.007575115654617548,120
+xgboost,categorical__NAME_TYPE_SUITE_Family,0.004117247648537159,0.0030167282093316317,120
+xgboost,numerical__CNT_FAM_MEMBERS,0.0038707302883267403,0.0030381102114915848,120
+xgboost,numerical__FLAG_EMAIL,0.003509442089125514,0.0030035986565053463,120
+xgboost,categorical__FONDKAPREMONT_MODE_reg oper spec account,0.0034052745904773474,0.0018818832468241453,120
+xgboost,categorical__ORGANIZATION_TYPE_Trade: type 3,0.0033879431430250406,0.0023472290486097336,120
+xgboost,numerical__NONLIVINGAPARTMENTS_MEDI,0.0033416214864701033,0.0031957069877535105,120
+xgboost,categorical__EMERGENCYSTATE_MODE_Yes,0.003263121237978339,0.003468939336016774,120
+xgboost,categorical__ORGANIZATION_TYPE_Services,0.003126449417322874,0.005522710271179676,120
+xgboost,numerical__ELEVATORS_MODE,0.0029464401304721832,0.0028351284563541412,120
+xgboost,numerical__FLOORSMAX_MEDI,0.002896121935918927,0.004942411091178656,120
+xgboost,categorical__OCCUPATION_TYPE_Cooking staff,0.002651422983035445,0.002321680076420307,120
+xgboost,categorical__NAME_INCOME_TYPE_Pensioner,0.0025674530770629644,0.013395034708082676,120
+xgboost,categorical__WALLSMATERIAL_MODE_Panel,0.002503718249499798,0.0031428637448698282,120
+xgboost,categorical__ORGANIZATION_TYPE_Industry: type 3,0.0022150499280542135,0.0014346438692882657,120
+xgboost,numerical__missingindicator_NONLIVINGAPARTMENTS_AVG,0.002209112513810396,0.0027937234845012426,120
+xgboost,numerical__missingindicator_EXT_SOURCE_3,0.0021698051132261753,0.0029606586322188377,120
+xgboost,numerical__REG_REGION_NOT_WORK_REGION,0.0020477722864598036,0.0027535269036889076,120
+xgboost,categorical__ORGANIZATION_TYPE_Transport: type 2,0.0019878135062754154,0.001942808274179697,120
+xgboost,numerical__ELEVATORS_MEDI,0.0018739787628874183,0.0049742949195206165,120
+xgboost,categorical__WEEKDAY_APPR_PROCESS_START_SUNDAY,0.0016282401047647,0.0022509507834911346,120
+xgboost,categorical__NAME_TYPE_SUITE_Children,0.001438097795471549,0.0028327363543212414,120
+xgboost,numerical__ENTRANCES_MEDI,0.0012762382393702865,0.004263077862560749,120
+xgboost,numerical__FLOORSMIN_MODE,0.0012501981109380722,0.0030203796923160553,120
+xgboost,numerical__FLAG_EMP_PHONE,0.0011479456443339586,0.007492701057344675,120
+xgboost,categorical__ORGANIZATION_TYPE_Industry: type 4,0.001139803440310061,0.0013530844589695334,120
+xgboost,categorical__ORGANIZATION_TYPE_Transport: type 4,0.0011303122155368328,0.0028466463554650545,120
+xgboost,numerical__missingindicator_LIVINGAPARTMENTS_MODE,0.0010998756624758244,0.0029238334391266108,120
+xgboost,categorical__ORGANIZATION_TYPE_Culture,0.0010776575654745102,0.0013342981692403555,120
+xgboost,numerical__missingindicator_ELEVATORS_AVG,0.0010623919079080224,0.0017491148319095373,120
+xgboost,numerical__FLOORSMIN_MEDI,0.001033287844620645,0.004062886815518141,120
+xgboost,categorical__ORGANIZATION_TYPE_Industry: type 10,0.0010142377577722073,0.0025800680741667747,120
+xgboost,numerical__YEARS_BUILD_MEDI,0.0009741561370901763,0.0036291617434471846,120
+xgboost,numerical__AMT_REQ_CREDIT_BUREAU_HOUR,0.0008831648156046867,0.0018503066385164857,120
+xgboost,categorical__NAME_HOUSING_TYPE_House / apartment,0.0008576553082093596,0.003569236723706126,120
+xgboost,categorical__NAME_TYPE_SUITE_Other_B,0.0007344252080656588,0.002143696416169405,120
+xgboost,numerical__missingindicator_LIVINGAREA_AVG,0.0006614536396227777,0.0037202811799943447,120
+xgboost,numerical__LIVE_REGION_NOT_WORK_REGION,0.0006513200351037085,0.0028084726072847843,120
+xgboost,numerical__missingindicator_NONLIVINGAREA_AVG,0.0006451653316617012,0.002587449736893177,120
+xgboost,categorical__ORGANIZATION_TYPE_Business Entity Type 2,0.000616393459495157,0.0013338265707716346,120
+xgboost,numerical__missingindicator_NONLIVINGAPARTMENTS_MODE,0.0005906368023715913,0.0024070655927062035,120
+xgboost,categorical__HOUSETYPE_MODE_specific housing,0.00041401770431548357,0.0007058414630591869,120
+xgboost,categorical__ORGANIZATION_TYPE_Agriculture,0.0003744695277418941,0.0020450314041227102,120
+xgboost,numerical__missingindicator_APARTMENTS_AVG,0.0003302289405837655,0.0010585945565253496,120
+xgboost,numerical__missingindicator_YEARS_BUILD_MODE,0.00027493698871694505,0.004293529316782951,120
+xgboost,categorical__NAME_INCOME_TYPE_Commercial associate,0.0002714301226660609,0.002253135433420539,120
+xgboost,numerical__LIVE_CITY_NOT_WORK_CITY,0.0001704834430711344,0.0022869522217661142,120
+xgboost,categorical__OCCUPATION_TYPE_Cleaning staff,0.00016621231043245643,0.0017421955708414316,120
+xgboost,categorical__NAME_TYPE_SUITE_Unaccompanied,0.00016144473920576274,0.003595225978642702,120
+xgboost,categorical__ORGANIZATION_TYPE_Cleaning,0.00011287940287729725,0.0014614345273002982,120
+xgboost,categorical__ORGANIZATION_TYPE_Security,9.966271318262443e-05,0.0011006066342815757,120
+xgboost,numerical__missingindicator_FLOORSMIN_MODE,9.434336243430153e-05,0.0028786391485482454,120
+xgboost,numerical__FLAG_DOCUMENT_9,5.1860581152141094e-05,0.0012364869471639395,120
+xgboost,numerical__missingindicator_YEARS_BUILD_AVG,3.7376976251835003e-05,0.0019196356879547238,120
+xgboost,categorical__FONDKAPREMONT_MODE_reg oper account,2.481524643371813e-05,0.00327072711661458,120
+xgboost,categorical__ORGANIZATION_TYPE_Trade: type 1,2.4715678591746837e-05,0.001492535462602973,120
+xgboost,numerical__missingindicator_APARTMENTS_MEDI,2.463795681251213e-05,0.0010553259635344148,120
+xgboost,categorical__HOUSETYPE_MODE_block of flats,8.37253264762694e-06,0.002195710549131036,120
+xgboost,numerical__FLAG_MOBIL,0.0,0.0,120
+xgboost,numerical__FLAG_CONT_MOBILE,0.0,0.0,120
+xgboost,numerical__FLAG_DOCUMENT_2,0.0,0.0,120
+xgboost,numerical__FLAG_DOCUMENT_4,0.0,0.0,120
+xgboost,numerical__FLAG_DOCUMENT_7,0.0,0.0,120
+xgboost,numerical__FLAG_DOCUMENT_10,0.0,0.0,120
+xgboost,numerical__FLAG_DOCUMENT_12,0.0,0.0,120
+xgboost,numerical__FLAG_DOCUMENT_17,0.0,0.0,120
+xgboost,numerical__FLAG_DOCUMENT_19,0.0,0.0,120
+xgboost,numerical__FLAG_DOCUMENT_20,0.0,0.0,120
+xgboost,numerical__DAYS_EMPLOYED_IS_PLACEHOLDER,0.0,0.0,120
+xgboost,numerical__missingindicator_AMT_ANNUITY,0.0,0.0,120
+xgboost,numerical__missingindicator_DAYS_EMPLOYED,0.0,0.0,120
+xgboost,numerical__missingindicator_CNT_FAM_MEMBERS,0.0,0.0,120
+xgboost,numerical__missingindicator_EXT_SOURCE_2,0.0,0.0,120
+xgboost,numerical__missingindicator_BASEMENTAREA_AVG,0.0,0.0,120
+xgboost,numerical__missingindicator_YEARS_BEGINEXPLUATATION_AVG,0.0,0.0,120
+xgboost,numerical__missingindicator_ENTRANCES_AVG,0.0,0.0,120
+xgboost,numerical__missingindicator_FLOORSMAX_AVG,0.0,0.0,120
+xgboost,numerical__missingindicator_FLOORSMIN_AVG,0.0,0.0,120
+xgboost,numerical__missingindicator_APARTMENTS_MODE,0.0,0.0,120
+xgboost,numerical__missingindicator_BASEMENTAREA_MODE,0.0,0.0,120
+xgboost,numerical__missingindicator_YEARS_BEGINEXPLUATATION_MODE,0.0,0.0,120
+xgboost,numerical__missingindicator_COMMONAREA_MODE,0.0,0.0,120
+xgboost,numerical__missingindicator_ELEVATORS_MODE,0.0,0.0,120
+xgboost,numerical__missingindicator_ENTRANCES_MODE,0.0,0.0,120
+xgboost,numerical__missingindicator_FLOORSMAX_MODE,0.0,0.0,120
+xgboost,numerical__missingindicator_LANDAREA_MODE,0.0,0.0,120
+xgboost,numerical__missingindicator_LIVINGAREA_MODE,0.0,0.0,120
+xgboost,numerical__missingindicator_NONLIVINGAREA_MODE,0.0,0.0,120
+xgboost,numerical__missingindicator_BASEMENTAREA_MEDI,0.0,0.0,120
+xgboost,numerical__missingindicator_YEARS_BEGINEXPLUATATION_MEDI,0.0,0.0,120
+xgboost,numerical__missingindicator_YEARS_BUILD_MEDI,0.0,0.0,120
+xgboost,numerical__missingindicator_COMMONAREA_MEDI,0.0,0.0,120
+xgboost,numerical__missingindicator_ELEVATORS_MEDI,0.0,0.0,120
+xgboost,numerical__missingindicator_ENTRANCES_MEDI,0.0,0.0,120
+xgboost,numerical__missingindicator_FLOORSMAX_MEDI,0.0,0.0,120
+xgboost,numerical__missingindicator_FLOORSMIN_MEDI,0.0,0.0,120
+xgboost,numerical__missingindicator_LANDAREA_MEDI,0.0,0.0,120
+xgboost,numerical__missingindicator_LIVINGAPARTMENTS_MEDI,0.0,0.0,120
+xgboost,numerical__missingindicator_LIVINGAREA_MEDI,0.0,0.0,120
+xgboost,numerical__missingindicator_NONLIVINGAPARTMENTS_MEDI,0.0,0.0,120
+xgboost,numerical__missingindicator_NONLIVINGAREA_MEDI,0.0,0.0,120
+xgboost,numerical__missingindicator_TOTALAREA_MODE,0.0,0.0,120
+xgboost,numerical__missingindicator_DEF_30_CNT_SOCIAL_CIRCLE,0.0,0.0,120
+xgboost,numerical__missingindicator_OBS_60_CNT_SOCIAL_CIRCLE,0.0,0.0,120
+xgboost,numerical__missingindicator_DEF_60_CNT_SOCIAL_CIRCLE,0.0,0.0,120
+xgboost,numerical__missingindicator_DAYS_LAST_PHONE_CHANGE,0.0,0.0,120
+xgboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_WEEK,0.0,0.0,120
+xgboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_MON,0.0,0.0,120
+xgboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_QRT,0.0,0.0,120
+xgboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_YEAR,0.0,0.0,120
+xgboost,categorical__CODE_GENDER_XNA,0.0,0.0,120
+xgboost,categorical__NAME_TYPE_SUITE_Group of people,0.0,0.0,120
+xgboost,"categorical__NAME_TYPE_SUITE_Spouse, partner",0.0,0.0,120
+xgboost,categorical__NAME_INCOME_TYPE_Businessman,0.0,0.0,120
+xgboost,categorical__NAME_INCOME_TYPE_Maternity leave,0.0,0.0,120
+xgboost,categorical__NAME_INCOME_TYPE_Student,0.0,0.0,120
+xgboost,categorical__NAME_INCOME_TYPE_Unemployed,0.0,0.0,120
+xgboost,categorical__NAME_FAMILY_STATUS_Unknown,0.0,0.0,120
+xgboost,categorical__OCCUPATION_TYPE_IT staff,0.0,0.0,120
+xgboost,categorical__OCCUPATION_TYPE_Realty agents,0.0,0.0,120
+xgboost,categorical__OCCUPATION_TYPE_Waiters/barmen staff,0.0,0.0,120
+xgboost,categorical__ORGANIZATION_TYPE_Electricity,0.0,0.0,120
+xgboost,categorical__ORGANIZATION_TYPE_Emergency,0.0,0.0,120
+xgboost,categorical__ORGANIZATION_TYPE_Industry: type 13,0.0,0.0,120
+xgboost,categorical__ORGANIZATION_TYPE_Industry: type 2,0.0,0.0,120
+xgboost,categorical__ORGANIZATION_TYPE_Industry: type 6,0.0,0.0,120
+xgboost,categorical__ORGANIZATION_TYPE_Industry: type 8,0.0,0.0,120
+xgboost,categorical__ORGANIZATION_TYPE_Insurance,0.0,0.0,120
+xgboost,categorical__ORGANIZATION_TYPE_Mobile,0.0,0.0,120
+xgboost,categorical__ORGANIZATION_TYPE_Religion,0.0,0.0,120
+xgboost,categorical__ORGANIZATION_TYPE_Trade: type 4,0.0,0.0,120
+xgboost,categorical__ORGANIZATION_TYPE_Trade: type 5,0.0,0.0,120
+xgboost,categorical__ORGANIZATION_TYPE_Trade: type 6,0.0,0.0,120
+xgboost,categorical__ORGANIZATION_TYPE_Trade: type 7,0.0,0.0,120
+xgboost,categorical__ORGANIZATION_TYPE_Transport: type 1,0.0,0.0,120
+xgboost,categorical__ORGANIZATION_TYPE_University,0.0,0.0,120
+xgboost,categorical__ORGANIZATION_TYPE_XNA,0.0,0.0,120
+xgboost,categorical__HOUSETYPE_MODE_terraced house,0.0,0.0,120
+xgboost,categorical__WALLSMATERIAL_MODE_Monolithic,0.0,0.0,120
+xgboost,categorical__WALLSMATERIAL_MODE_Wooden,0.0,0.0,120
+xgboost,categorical__EMERGENCYSTATE_MODE_No,0.0,0.0,120
+xgboost_pca,PC_31,0.24906101822853088,0.054006803780794144,120
+xgboost_pca,PC_48,0.20682549476623535,0.03829728066921234,120
+xgboost_pca,PC_21,0.16746346652507782,0.06059609353542328,120
+xgboost_pca,PC_11,0.15322041511535645,0.03758604824542999,120
+xgboost_pca,PC_36,0.13744576275348663,0.04362744465470314,120
+xgboost_pca,PC_01,0.11370903998613358,0.0658106654882431,120
+xgboost_pca,PC_04,0.09554557502269745,0.025180427357554436,120
+xgboost_pca,PC_30,0.08789842575788498,0.03408536687493324,120
+xgboost_pca,PC_26,0.08543305844068527,0.021552782505750656,120
+xgboost_pca,PC_50,0.08503884822130203,0.018173810094594955,120
+xgboost_pca,PC_07,0.07470578700304031,0.02531844563782215,120
+xgboost_pca,PC_41,0.07160388678312302,0.0219208262860775,120
+xgboost_pca,PC_13,0.06915423274040222,0.02253931201994419,120
+xgboost_pca,PC_03,0.06600279361009598,0.019404428079724312,120
+xgboost_pca,PC_23,0.057758357375860214,0.022098280489444733,120
+xgboost_pca,PC_37,0.053867388516664505,0.015087565407156944,120
+xgboost_pca,PC_19,0.05195970460772514,0.01934860460460186,120
+xgboost_pca,PC_27,0.048691894859075546,0.017596611753106117,120
+xgboost_pca,PC_45,0.04797735437750816,0.012279871851205826,120
+xgboost_pca,PC_25,0.04793687164783478,0.013761254958808422,120
+xgboost_pca,PC_17,0.04734720662236214,0.02101479098200798,120
+xgboost_pca,PC_10,0.047050606459379196,0.022015035152435303,120
+xgboost_pca,PC_32,0.044760264456272125,0.012760705314576626,120
+xgboost_pca,PC_47,0.037463974207639694,0.016623470932245255,120
+xgboost_pca,PC_16,0.03405984118580818,0.016319721937179565,120
+xgboost_pca,PC_44,0.032650187611579895,0.017042309045791626,120
+xgboost_pca,PC_08,0.03245078772306442,0.013189136981964111,120
+xgboost_pca,PC_24,0.030576040968298912,0.016232864931225777,120
+xgboost_pca,PC_46,0.026474367827177048,0.013837489299476147,120
+xgboost_pca,PC_18,0.02621173858642578,0.011156742461025715,120
+xgboost_pca,PC_28,0.024203037843108177,0.014937978237867355,120
+xgboost_pca,PC_12,0.023843197152018547,0.014668554998934269,120
+xgboost_pca,PC_42,0.023048512637615204,0.013032455928623676,120
+xgboost_pca,PC_29,0.02177218161523342,0.012084231711924076,120
+xgboost_pca,PC_38,0.021402616053819656,0.014155126176774502,120
+xgboost_pca,PC_20,0.018966680392622948,0.011523958295583725,120
+xgboost_pca,PC_06,0.01838631182909012,0.013276668265461922,120
+xgboost_pca,PC_40,0.018331246450543404,0.016769729554653168,120
+xgboost_pca,PC_49,0.015533868223428726,0.01215111929923296,120
+xgboost_pca,PC_35,0.013847163878381252,0.01142383273690939,120
+xgboost_pca,PC_39,0.013704566285014153,0.011882779188454151,120
+xgboost_pca,PC_02,0.013531510718166828,0.012773248367011547,120
+xgboost_pca,PC_05,0.013455227948725224,0.012948102317750454,120
+xgboost_pca,PC_09,0.01320142112672329,0.01072567980736494,120
+xgboost_pca,PC_34,0.011798051185905933,0.011457612738013268,120
+xgboost_pca,PC_33,0.010685889050364494,0.011473718099296093,120
+xgboost_pca,PC_15,0.009705139324069023,0.01189328357577324,120
+xgboost_pca,PC_22,0.009544594213366508,0.011231312528252602,120
+xgboost_pca,PC_14,0.00870232842862606,0.010312535800039768,120
+xgboost_pca,PC_43,0.006362055893987417,0.012813882902264595,120
