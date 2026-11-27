@@ -1,0 +1,192 @@
+"""Inference tests for src/predict.py and the preprocessing refactor.
+
+Most tests use the synthetic, test-only artifacts from conftest.py. The last test
+uses the REAL saved artifacts and dataset and is skipped when they are absent.
+"""
+
+from __future__ import annotations
+
+import joblib
+import numpy as np
+import pandas as pd
+import pytest
+from scipy import sparse
+
+from src.preprocessing import EMPLOYMENT_PLACEHOLDER, PROCESSED_DIR, PROJECT_ROOT, prepare_features
+from src.predict import ArtifactError, InputValidationError, RiskPredictor
+
+
+@pytest.fixture(scope="module")
+def predictor(synthetic_artifacts):
+    return RiskPredictor(synthetic_artifacts.processed, synthetic_artifacts.models)
+
+
+@pytest.fixture(scope="module")
+def raw(synthetic_artifacts):
+    return pd.read_csv(synthetic_artifacts.applicants_csv, low_memory=False)
+
+
+def _original_prepare_features(data):
+    """The pre-refactor implementation, kept verbatim for the equivalence test."""
+    ids = data["SK_ID_CURR"].copy()
+    target = data["TARGET"].astype("int8").copy()
+    features = data.drop(columns=["SK_ID_CURR", "TARGET"]).copy()
+    if "DAYS_EMPLOYED" in features:
+        features["DAYS_EMPLOYED_IS_PLACEHOLDER"] = (
+            features["DAYS_EMPLOYED"] == EMPLOYMENT_PLACEHOLDER
+        ).astype("int8")
+        features.loc[features["DAYS_EMPLOYED"] == EMPLOYMENT_PLACEHOLDER, "DAYS_EMPLOYED"] = np.nan
+    return features, target, ids
+
+
+def test_prepare_features_unchanged_by_refactor(synthetic_artifacts):
+    new = prepare_features(synthetic_artifacts.labelled)
+    old = _original_prepare_features(synthetic_artifacts.labelled)
+    pd.testing.assert_frame_equal(new[0], old[0])
+    pd.testing.assert_series_equal(new[1], old[1])
+    pd.testing.assert_series_equal(new[2], old[2])
+
+
+def test_model_discovery(predictor):
+    assert [s.key for s in predictor.available_models()] == [
+        "decision_tree", "random_forest", "adaboost", "gradient_boosting", "xgboost",
+        "decision_tree_pca", "xgboost_pca",
+    ]
+    assert len(predictor.input_columns) == 120
+    assert set(predictor.missing_artifacts()) == {
+        "random_forest_pca.joblib", "adaboost_pca.joblib", "gradient_boosting_pca.joblib",
+    }
+
+
+def test_missing_preprocessor_raises(tmp_path):
+    with pytest.raises(ArtifactError, match="preprocessor not found"):
+        RiskPredictor(tmp_path, tmp_path)
+
+
+def test_corrupt_model_raises_artifact_error(synthetic_artifacts, tmp_path):
+    models = tmp_path / "models"
+    models.mkdir()
+    (models / "xgboost.joblib").write_bytes(b"not a pickle")
+    corrupt = RiskPredictor(synthetic_artifacts.processed, models)
+    with pytest.raises(ArtifactError, match="Could not load xgboost.joblib"):
+        corrupt.load_model("xgboost")
+
+
+@pytest.mark.parametrize(
+    "key",
+    ["decision_tree", "random_forest", "adaboost", "gradient_boosting", "xgboost",
+     "decision_tree_pca", "xgboost_pca"],
+)
+def test_predictions_equal_training_path(predictor, synthetic_artifacts, raw, key):
+    preprocessor = joblib.load(synthetic_artifacts.processed / "preprocessor.joblib")
+    matrix = sparse.csr_matrix(preprocessor.transform(prepare_features(synthetic_artifacts.labelled)[0]))
+    if key.endswith("_pca"):
+        matrix = joblib.load(synthetic_artifacts.models / "pca.joblib").transform(matrix.toarray())
+    model = joblib.load(synthetic_artifacts.models / f"{key}.joblib")
+
+    result = predictor.predict(raw, key)
+    assert (result.table["status"] == "scored").all()
+    np.testing.assert_allclose(result.table["default_risk_score"], model.predict_proba(matrix)[:, 1])
+    np.testing.assert_array_equal(result.table["predicted_class"].to_numpy(dtype=int), model.predict(matrix))
+
+
+def test_ids_carried_and_target_ignored(predictor, synthetic_artifacts, raw):
+    plain = predictor.predict(raw, "xgboost")
+    assert (plain.table["SK_ID_CURR"] == raw["SK_ID_CURR"]).all()
+    with_target = predictor.predict(synthetic_artifacts.labelled, "xgboost")
+    assert "TARGET" in with_target.report.dropped_columns
+    np.testing.assert_allclose(with_target.table["default_risk_score"], plain.table["default_risk_score"])
+
+
+def test_single_applicant_and_placeholder(predictor):
+    result = predictor.predict_one(
+        {"AMT_INCOME_TOTAL": 150000, "AMT_CREDIT": 500000, "EXT_SOURCE_2": 0.6,
+         "DAYS_EMPLOYED": EMPLOYMENT_PLACEHOLDER, "CODE_GENDER": "F"},
+        "gradient_boosting",
+    )
+    row = result.table.iloc[0]
+    assert row["status"] == "scored" and 0.0 <= row["default_risk_score"] <= 1.0
+    assert len(result.report.missing_columns) == 115
+
+    features, _ = predictor.validate(pd.DataFrame([{"DAYS_EMPLOYED": EMPLOYMENT_PLACEHOLDER}]))
+    assert np.isnan(features.loc[0, "DAYS_EMPLOYED"])
+    assert features.loc[0, "DAYS_EMPLOYED_IS_PLACEHOLDER"] == 1
+
+
+def test_invalid_rows_are_reported_not_guessed(predictor, raw):
+    bad = raw.head(5).copy()
+    bad["AMT_CREDIT"] = bad["AMT_CREDIT"].astype(object)
+    bad.loc[1, "AMT_CREDIT"] = "abc"
+    bad.loc[2, "AMT_INCOME_TOTAL"] = np.inf
+    bad.loc[3, predictor.input_columns] = np.nan
+    bad.loc[4, "CODE_GENDER"] = "UNKNOWN_LEVEL"
+    bad["EXTRA_COL"] = 1
+
+    result = predictor.predict(bad, "random_forest")
+    table = result.table
+    assert table["status"].tolist() == ["scored", "invalid", "invalid", "invalid", "scored"]
+    assert "AMT_CREDIT" in table.loc[1, "issues"]
+    assert "no feature values" in table.loc[3, "issues"]
+    assert table.loc[[1, 2, 3], "default_risk_score"].isna().all()
+    assert result.report.unseen_categories == {"CODE_GENDER": ["UNKNOWN_LEVEL"]}
+    assert result.report.ignored_columns == ["EXTRA_COL"]
+
+
+def test_padded_headers_blank_cells_and_text_csv(predictor, synthetic_artifacts, raw):
+    padded = raw.head(3).rename(columns=lambda c: f" {c} ")
+    padded[" AMT_ANNUITY "] = padded[" AMT_ANNUITY "].astype(object)
+    padded.loc[0, " AMT_ANNUITY "] = "  "
+    result = predictor.predict(padded, "xgboost")
+    assert (result.table["status"] == "scored").all() and "SK_ID_CURR" in result.table
+
+    as_text = pd.read_csv(synthetic_artifacts.applicants_csv, dtype=str)
+    np.testing.assert_allclose(
+        predictor.predict(as_text, "xgboost").table["default_risk_score"],
+        predictor.predict(raw, "xgboost").table["default_risk_score"],
+    )
+
+
+@pytest.mark.parametrize(
+    "frame",
+    [pd.DataFrame({"foo": [1]}), pd.DataFrame({"AMT_CREDIT": []}),
+     pd.DataFrame([[1.0, 2.0]], columns=["AMT_CREDIT", "AMT_CREDIT"])],
+    ids=["no-recognised-columns", "empty", "duplicate-columns"],
+)
+def test_rejects_unusable_input(predictor, frame):
+    with pytest.raises(InputValidationError):
+        predictor.validate(frame)
+
+
+# ------------------------------------------------------------- real artifacts
+REAL_FILES = [
+    PROCESSED_DIR / "preprocessor.joblib",
+    PROCESSED_DIR / "X_test.npz",
+    PROCESSED_DIR / "applicant_ids_test.npy",
+    PROJECT_ROOT / "data" / "raw" / "application_train.csv",
+]
+
+
+@pytest.mark.skipif(
+    not all(p.exists() for p in REAL_FILES),
+    reason="real artifacts/dataset not present (run the README pipeline first)",
+)
+def test_real_artifacts_reproduce_saved_test_matrix():
+    """Raw application rows -> RiskPredictor must equal each saved model on the saved X_test rows."""
+    n = 500
+    predictor = RiskPredictor()
+    specs = predictor.available_models()
+    assert specs, "no real model files in models/"
+    ids = np.load(PROCESSED_DIR / "applicant_ids_test.npy")[:n]
+    x_test = sparse.load_npz(PROCESSED_DIR / "X_test.npz").tocsr()[:n]
+    raw = pd.read_csv(PROJECT_ROOT / "data" / "raw" / "application_train.csv", low_memory=False)
+    rows = raw.set_index("SK_ID_CURR").loc[ids].reset_index()
+
+    for spec in specs:
+        model = predictor.load_model(spec.key)
+        if spec.uses_pca:
+            matrix = np.load(PROCESSED_DIR / "X_test_pca.npy", mmap_mode="r")[:n]
+        else:
+            matrix = x_test
+        expected = model.predict_proba(matrix)[:, 1]
+        got = predictor.predict(rows, spec.key).table["default_risk_score"].to_numpy()
+        np.testing.assert_allclose(got, expected, rtol=1e-6, atol=1e-8, err_msg=spec.key)

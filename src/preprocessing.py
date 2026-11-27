@@ -63,7 +63,18 @@ def prepare_features(data: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series, pd.Se
     """
     applicant_ids = data["SK_ID_CURR"].copy()
     target = data["TARGET"].astype("int8").copy()
-    features = data.drop(columns=["SK_ID_CURR", "TARGET"]).copy()
+    features = apply_feature_handling(data.drop(columns=["SK_ID_CURR", "TARGET"]))
+    return features, target, applicant_ids
+
+
+def apply_feature_handling(features: pd.DataFrame) -> pd.DataFrame:
+    """Apply the deterministic (non-fitted) feature handling.
+
+    Shared by training (via prepare_features) and inference (src/predict.py),
+    so both paths derive DAYS_EMPLOYED_IS_PLACEHOLDER identically. Does not
+    require SK_ID_CURR or TARGET.
+    """
+    features = features.copy()
 
     if "DAYS_EMPLOYED" in features:
         features["DAYS_EMPLOYED_IS_PLACEHOLDER"] = (
@@ -74,7 +85,7 @@ def prepare_features(data: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series, pd.Se
             "DAYS_EMPLOYED",
         ] = np.nan
 
-    return features, target, applicant_ids
+    return features
 
 
 def identify_feature_types(features: pd.DataFrame) -> tuple[list[str], list[str]]:

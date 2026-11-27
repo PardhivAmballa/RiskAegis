@@ -102,11 +102,52 @@ regenerated from the full dataset using the updated pipeline.
   set or a causal/fairness assessment. See
   [`reports/analysis/analysis_findings.md`](reports/analysis/analysis_findings.md).
 
-For a future UI, load `preprocessor.joblib` and a baseline model with
-`joblib.load`; apply the saved feature handling first (including the employment
-placeholder conversion/indicator), and keep applicant IDs outside the model
-input. PCA models additionally require `models/pca.joblib`. A Streamlit UI is
-not implemented in this phase.
+## Streamlit UI and inference
+
+Launch from the repository root (after the pipeline above has produced
+`data/processed/preprocessor.joblib` and the `models/*.joblib` files):
+
+```powershell
+streamlit run app/streamlit_app.py
+```
+
+Pages:
+- **Dashboard**: overview, model rankings, and risk distribution.
+- **Single Applicant**: prediction, with an exact Tree SHAP local explanation
+  for the baseline tree and boosting models and a downloadable HTML/CSV
+  assessment report.
+- **Batch Prediction**: score a CSV of applicants.
+- **Risk Policy Simulator**: a threshold slider, confusion matrix and
+  precision/recall/F1, and a cost comparison in relative FN:FP cost units
+  (default 10:1), run on the saved held-out split or an uploaded labelled CSV.
+- **Model Comparison**
+- **Explainability**
+
+The comparison, explainability and ranking views read the committed
+`reports/` files. Everything that scores applicants needs the saved artifacts,
+and shows an explicit message, never placeholder output, when they are missing.
+The UI never trains models. Policy costs are illustrative relative units, not
+financial losses. The held-out split is also the model-comparison set, so
+threshold results are retrospective, not an independent validation.
+
+`src/predict.py` (`RiskPredictor`) is the inference layer used by the UI. It
+accepts raw application-table columns without `TARGET`, applies the same
+`apply_feature_handling` step as training (employment placeholder → missing +
+flag) and the saved training-fitted `ColumnTransformer`, so absent fields are
+imputed exactly as in training. It rejects rows with non-numeric values in
+numeric columns, and it supports the baseline models and, when
+`models/pca.joblib` exists, the PCA models. Command-line use:
+`python src/predict.py --input applicants.csv --model xgboost --output scored.csv`.
+The UI shows the class-1 model score as a "Default Risk Score": the models are
+class-weighted and uncalibrated, so this is not a probability of default. The
+risk classification uses each model's own `predict()` decision rule, the same
+rule used in `reports/model_comparison.csv`.
+
+Tests: `pip install -r requirements-dev.txt`, then `python -m pytest tests -q`
+from the repository root. Most tests use small synthetic artifacts built in a
+temporary directory, which check the plumbing, not model quality.
+`test_real_artifacts_reproduce_saved_test_matrix` runs only when the real
+artifacts and `application_train.csv` are present.
 
 ## Validation note
 
