@@ -2,33 +2,38 @@
   "method": "PCA randomized",
   "n_components": 50,
   "random_state": 42,
-  "explained_variance_ratio": 0.8569306459307099,
+  "explained_variance_ratio": 0.8571843823167289,
   "training_fit_size": 50000,
   "models": {
     "adaboost": {
       "status": "trained_and_loaded",
-      "duration_seconds": 135.271,
-      "artifact": "C:\\Users\\Pardh\\RiskAegis\\models\\adaboost_pca.joblib"
+      "duration_seconds": 372.65,
+      "artifact": "models/adaboost_pca.joblib",
+      "imbalance_handling": "class-balanced initial sample weights"
     },
     "gradient_boosting": {
       "status": "trained_and_loaded",
-      "duration_seconds": 350.609,
-      "artifact": "C:\\Users\\Pardh\\RiskAegis\\models\\gradient_boosting_pca.joblib"
+      "duration_seconds": 595.851,
+      "artifact": "models/gradient_boosting_pca.joblib",
+      "imbalance_handling": "inverse-frequency sample weights"
     },
     "decision_tree": {
       "status": "trained_and_loaded",
-      "duration_seconds": 8.737,
-      "artifact": "C:\\Users\\Pardh\\RiskAegis\\models\\decision_tree_pca.joblib"
+      "duration_seconds": 9.143,
+      "artifact": "models/decision_tree_pca.joblib",
+      "imbalance_handling": "class_weight='balanced'"
     },
     "random_forest": {
       "status": "trained_and_loaded",
-      "duration_seconds": 22.791,
-      "artifact": "C:\\Users\\Pardh\\RiskAegis\\models\\random_forest_pca.joblib"
+      "duration_seconds": 25.115,
+      "artifact": "models/random_forest_pca.joblib",
+      "imbalance_handling": "class_weight='balanced_subsample'"
     },
     "xgboost": {
       "status": "trained_and_loaded",
-      "duration_seconds": 1.635,
-      "artifact": "C:\\Users\\Pardh\\RiskAegis\\models\\xgboost_pca.joblib"
+      "duration_seconds": 11.549,
+      "artifact": "models/xgboost_pca.joblib",
+      "imbalance_handling": "scale_pos_weight=negative_count/positive_count"
     }
   }
 }

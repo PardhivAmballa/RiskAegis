@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import joblib
 import matplotlib.pyplot as plt
@@ -35,7 +36,7 @@ REPORTS_DIR = PROJECT_ROOT / "reports"
 RANDOM_STATE = 42
 
 
-def evaluate_models() -> dict[str, object]:
+def evaluate_models() -> dict[str, dict[str, object]]:
     """Evaluate every saved model on the exact same 61,503-row test split.
 
     Baseline models read raw 307-feature X_test; PCA models read
@@ -43,11 +44,15 @@ def evaluate_models() -> dict[str, object]:
     """
     y_test = np.load(PROCESSED_DIR / "y_test.npy")
     X_test = sparse.load_npz(PROCESSED_DIR / "X_test.npz").tocsr()
-    X_test_pca = (
-        np.load(PROCESSED_DIR / "X_test_pca.npy")
-        if (PROCESSED_DIR / "X_test_pca.npy").exists()
-        else None
-    )
+    pca_test_path = PROCESSED_DIR / "X_test_pca.npy"
+    if not pca_test_path.exists():
+        raise FileNotFoundError(
+            f"Required PCA test matrix missing: {pca_test_path}. "
+            "Run train_models.py after preprocessing."
+        )
+    X_test_pca = np.load(pca_test_path)
+    if X_test.shape[0] != len(y_test) or X_test_pca.shape[0] != len(y_test):
+        raise ValueError("Test matrices and targets contain different row counts")
 
     names = [
         "decision_tree",
@@ -64,12 +69,10 @@ def evaluate_models() -> dict[str, object]:
         [
             (f"{name}_pca", MODELS_DIR / f"{name}_pca.joblib", X_test_pca)
             for name in names
-            if X_test_pca is not None
-            and (MODELS_DIR / f"{name}_pca.joblib").exists()
         ]
     )
 
-    results: dict[str, object] = {}
+    results: dict[str, dict[str, object]] = {}
     reports_dir = REPORTS_DIR / "evaluation"
     reports_dir.mkdir(parents=True, exist_ok=True)
 
@@ -77,6 +80,11 @@ def evaluate_models() -> dict[str, object]:
         if not artifact.exists():
             raise FileNotFoundError(f"Saved model missing: {artifact}")
         model = joblib.load(artifact)
+        if model.n_features_in_ != test_matrix.shape[1]:
+            raise ValueError(
+                f"{name} expects {model.n_features_in_} features, "
+                f"but its test matrix has {test_matrix.shape[1]}"
+            )
         y_pred = model.predict(test_matrix)
         if hasattr(model, "predict_proba"):
             y_score = model.predict_proba(test_matrix)[:, 1]
@@ -126,11 +134,18 @@ def evaluate_models() -> dict[str, object]:
     with (REPORTS_DIR / "model_comparison.json").open("w", encoding="utf-8") as handle:
         json.dump(results, handle, indent=2)
 
-    comparison_rows = [
-        {"model": name, **{key: value for key, value in metrics.items()
-                           if key != "classification_report" and key != "confusion_matrix"}}
-        for name, metrics in results.items()
-    ]
+    comparison_rows: list[dict[str, Any]] = []
+    for model_name, metrics in results.items():
+        comparison_rows.append(
+            {
+                "model": model_name,
+                **{
+                    key: value
+                    for key, value in metrics.items()
+                    if key not in {"classification_report", "confusion_matrix"}
+                },
+            }
+        )
     pd.DataFrame(comparison_rows).to_csv(
         REPORTS_DIR / "model_comparison.csv", index=False
     )

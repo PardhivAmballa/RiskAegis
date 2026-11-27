@@ -6,6 +6,8 @@
   "applicant_id": "SK_ID_CURR",
   "employment_placeholder": 365243,
   "employment_placeholder_indicator": "DAYS_EMPLOYED_IS_PLACEHOLDER",
+  "numerical_imputation": "training median with missing indicators",
+  "categorical_imputation": "training-fit __MISSING__ category before one-hot encoding",
   "numerical_features": [
     "CNT_CHILDREN",
     "AMT_INCOME_TOTAL",
@@ -315,6 +317,7 @@
     "categorical__NAME_TYPE_SUITE_Other_B",
     "categorical__NAME_TYPE_SUITE_Spouse, partner",
     "categorical__NAME_TYPE_SUITE_Unaccompanied",
+    "categorical__NAME_TYPE_SUITE___MISSING__",
     "categorical__NAME_INCOME_TYPE_Businessman",
     "categorical__NAME_INCOME_TYPE_Commercial associate",
     "categorical__NAME_INCOME_TYPE_Maternity leave",
@@ -358,6 +361,7 @@
     "categorical__OCCUPATION_TYPE_Secretaries",
     "categorical__OCCUPATION_TYPE_Security staff",
     "categorical__OCCUPATION_TYPE_Waiters/barmen staff",
+    "categorical__OCCUPATION_TYPE___MISSING__",
     "categorical__WEEKDAY_APPR_PROCESS_START_FRIDAY",
     "categorical__WEEKDAY_APPR_PROCESS_START_MONDAY",
     "categorical__WEEKDAY_APPR_PROCESS_START_SATURDAY",
@@ -423,10 +427,12 @@
     "categorical__ORGANIZATION_TYPE_Transport: type 4",
     "categorical__ORGANIZATION_TYPE_University",
     "categorical__ORGANIZATION_TYPE_XNA",
+    "categorical__FONDKAPREMONT_MODE___MISSING__",
     "categorical__FONDKAPREMONT_MODE_not specified",
     "categorical__FONDKAPREMONT_MODE_org spec account",
     "categorical__FONDKAPREMONT_MODE_reg oper account",
     "categorical__FONDKAPREMONT_MODE_reg oper spec account",
+    "categorical__HOUSETYPE_MODE___MISSING__",
     "categorical__HOUSETYPE_MODE_block of flats",
     "categorical__HOUSETYPE_MODE_specific housing",
     "categorical__HOUSETYPE_MODE_terraced house",
@@ -437,10 +443,12 @@
     "categorical__WALLSMATERIAL_MODE_Panel",
     "categorical__WALLSMATERIAL_MODE_Stone, brick",
     "categorical__WALLSMATERIAL_MODE_Wooden",
+    "categorical__WALLSMATERIAL_MODE___MISSING__",
     "categorical__EMERGENCYSTATE_MODE_No",
-    "categorical__EMERGENCYSTATE_MODE_Yes"
+    "categorical__EMERGENCYSTATE_MODE_Yes",
+    "categorical__EMERGENCYSTATE_MODE___MISSING__"
   ],
   "train_rows": 246008,
   "test_rows": 61503,
-  "transformed_columns": 307
+  "transformed_columns": 313
 }

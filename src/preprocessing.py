@@ -97,7 +97,10 @@ def build_preprocessor(
     )
     categorical_pipeline = Pipeline(
         steps=[
-            ("imputer", SimpleImputer(strategy="most_frequent")),
+            (
+                "imputer",
+                SimpleImputer(strategy="constant", fill_value="__MISSING__"),
+            ),
             (
                 "encoder",
                 OneHotEncoder(handle_unknown="ignore", sparse_output=True),
@@ -152,6 +155,8 @@ def save_artifacts(
         "applicant_id": "SK_ID_CURR",
         "employment_placeholder": EMPLOYMENT_PLACEHOLDER,
         "employment_placeholder_indicator": "DAYS_EMPLOYED_IS_PLACEHOLDER",
+        "numerical_imputation": "training median with missing indicators",
+        "categorical_imputation": "training-fit __MISSING__ category before one-hot encoding",
         "numerical_features": numerical_features,
         "categorical_features": categorical_features,
         "transformed_feature_names": feature_names,

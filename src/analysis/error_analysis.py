@@ -1,4 +1,4 @@
-"""False-positive/false-negative and segment error analysis."""
+"""Aggregate false-positive/false-negative and segment error analysis."""
 
 from __future__ import annotations
 
@@ -98,19 +98,17 @@ def run_error_analysis() -> tuple[pd.DataFrame, pd.DataFrame]:
     X_test = sparse.load_npz(PROCESSED / "X_test.npz").tocsr()
     X_test_pca = np.load(PROCESSED / "X_test_pca.npy", mmap_mode="r")
     y_test = np.load(PROCESSED / "y_test.npy")
-    applicant_ids = np.load(PROCESSED / "applicant_ids_test.npy")
     feature_metadata = json.loads(
         (PROCESSED / "feature_metadata.json").read_text(encoding="utf-8")
     )
     feature_names = feature_metadata["feature_names"]
-    if not (len(y_test) == len(applicant_ids) == X_test.shape[0]):
-        raise ValueError("Held-out targets, IDs, and matrix row counts differ")
+    if len(y_test) != X_test.shape[0] or len(y_test) != X_test_pca.shape[0]:
+        raise ValueError("Held-out targets and matrix row counts differ")
 
     OUTPUT.mkdir(parents=True, exist_ok=True)
     segments = _segments(X_test, feature_names)
     summary_rows: list[dict[str, object]] = []
     segment_rows: list[dict[str, object]] = []
-    error_frames: list[pd.DataFrame] = []
 
     for model_name in [*MODEL_NAMES, *(f"{name}_pca" for name in MODEL_NAMES)]:
         is_pca = model_name.endswith("_pca")
@@ -119,8 +117,12 @@ def run_error_analysis() -> tuple[pd.DataFrame, pd.DataFrame]:
             raise FileNotFoundError(f"Required model missing: {model_path}")
         model = joblib.load(model_path)
         matrix = X_test_pca if is_pca else X_test
+        if model.n_features_in_ != matrix.shape[1]:
+            raise ValueError(
+                f"{model_name} expects {model.n_features_in_} features, "
+                f"but its test matrix has {matrix.shape[1]}"
+            )
         prediction = model.predict(matrix)
-        probability = model.predict_proba(matrix)[:, 1]
         tn, fp, fn, tp = confusion_matrix(y_test, prediction, labels=[0, 1]).ravel()
         summary_rows.append(
             {
@@ -136,24 +138,6 @@ def run_error_analysis() -> tuple[pd.DataFrame, pd.DataFrame]:
             }
         )
 
-        errors = prediction != y_test
-        error_frames.append(
-            pd.DataFrame(
-                {
-                    "applicant_id": applicant_ids[errors],
-                    "model": model_name,
-                    "target": y_test[errors],
-                    "prediction": prediction[errors],
-                    "predicted_probability_class_1": probability[errors],
-                    "error_type": np.where(
-                        (y_test[errors] == 1) & (prediction[errors] == 0),
-                        "false_negative_missed_default",
-                        "false_positive",
-                    ),
-                }
-            )
-        )
-
         for segment_name, group in segments.items():
             for rates in _segment_rates(y_test, prediction, group):
                 segment_rows.append(
@@ -164,9 +148,6 @@ def run_error_analysis() -> tuple[pd.DataFrame, pd.DataFrame]:
     segment_results = pd.DataFrame(segment_rows)
     summary.to_csv(OUTPUT / "error_summary.csv", index=False)
     segment_results.to_csv(OUTPUT / "error_rates_by_segment.csv", index=False)
-    pd.concat(error_frames, ignore_index=True).to_csv(
-        OUTPUT / "misclassified_applicants.csv", index=False
-    )
 
     ax = summary.set_index("model")[
         ["false_positives", "false_negatives_missed_defaults"]

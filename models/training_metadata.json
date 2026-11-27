@@ -2,7 +2,7 @@
   "random_state": 42,
   "data_source": "data/processed/X_train.npz",
   "train_rows": 246008,
-  "train_columns": 307,
+  "train_columns": 313,
   "train_class_counts": {
     "0": 226148,
     "1": 19860
@@ -10,19 +10,20 @@
   "models": {
     "adaboost": {
       "status": "trained_and_loaded",
-      "duration_seconds": 82.616,
-      "artifact": "C:\\Users\\Pardh\\RiskAegis\\models\\adaboost.joblib",
+      "duration_seconds": 197.871,
+      "artifact": "models/adaboost.joblib",
       "parameters": {
         "estimator": null,
         "learning_rate": 0.1,
         "n_estimators": 100,
         "random_state": 42
-      }
+      },
+      "imbalance_handling": "class-balanced initial sample weights"
     },
     "gradient_boosting": {
       "status": "trained_and_loaded",
-      "duration_seconds": 186.266,
-      "artifact": "C:\\Users\\Pardh\\RiskAegis\\models\\gradient_boosting.joblib",
+      "duration_seconds": 458.739,
+      "artifact": "models/gradient_boosting.joblib",
       "parameters": {
         "ccp_alpha": 0.0,
         "criterion": "deprecated",
@@ -44,78 +45,142 @@
         "validation_fraction": 0.1,
         "verbose": 0,
         "warm_start": false
-      }
+      },
+      "imbalance_handling": "inverse-frequency sample weights"
     },
     "decision_tree": {
       "status": "trained_and_loaded",
-      "duration_seconds": 17.919,
-      "artifact": "C:\\Users\\Pardh\\RiskAegis\\models\\decision_tree.joblib",
+      "duration_seconds": 52.348,
+      "artifact": "models/decision_tree.joblib",
       "parameters": {
+        "ccp_alpha": 0.0,
         "class_weight": "balanced",
+        "criterion": "gini",
         "max_depth": 8,
+        "max_features": null,
+        "max_leaf_nodes": null,
+        "min_impurity_decrease": 0.0,
         "min_samples_leaf": 20,
-        "random_state": 42
-      }
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "random_state": 42,
+        "splitter": "best"
+      },
+      "imbalance_handling": "class_weight='balanced'"
     },
     "random_forest": {
       "status": "trained_and_loaded",
-      "duration_seconds": 55.251,
-      "artifact": "C:\\Users\\Pardh\\RiskAegis\\models\\random_forest.joblib",
+      "duration_seconds": 363.568,
+      "artifact": "models/random_forest.joblib",
       "parameters": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
         "class_weight": "balanced_subsample",
+        "criterion": "gini",
         "max_depth": 12,
+        "max_features": "sqrt",
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
         "min_samples_leaf": 10,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
         "n_estimators": 150,
         "n_jobs": -1,
-        "random_state": 42
-      }
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "imbalance_handling": "class_weight='balanced_subsample'"
     },
     "xgboost": {
       "status": "trained_and_loaded",
-      "duration_seconds": 4.883,
-      "artifact": "C:\\Users\\Pardh\\RiskAegis\\models\\xgboost.joblib",
+      "duration_seconds": 3.36,
+      "artifact": "models/xgboost.joblib",
       "parameters": {
         "objective": "binary:logistic",
+        "base_score": null,
+        "booster": null,
+        "callbacks": null,
+        "colsample_bylevel": null,
+        "colsample_bynode": null,
+        "colsample_bytree": 0.8,
+        "device": null,
+        "early_stopping_rounds": null,
+        "enable_categorical": true,
+        "eval_metric": "logloss",
+        "feature_types": null,
+        "feature_weights": null,
+        "gamma": null,
+        "grow_policy": null,
+        "importance_type": null,
+        "interaction_constraints": null,
         "learning_rate": 0.1,
+        "max_bin": null,
+        "max_cat_threshold": null,
+        "max_cat_to_onehot": null,
+        "max_delta_step": null,
         "max_depth": 6,
+        "max_leaves": null,
+        "min_child_weight": null,
+        "missing": NaN,
+        "monotone_constraints": null,
+        "multi_strategy": null,
         "n_estimators": 100,
         "n_jobs": -1,
+        "num_parallel_tree": null,
         "random_state": 42,
-        "scale_pos_weight": 11.38710976837865
-      }
+        "reg_alpha": null,
+        "reg_lambda": null,
+        "sampling_method": null,
+        "scale_pos_weight": 11.38710976837865,
+        "subsample": 0.8,
+        "tree_method": null,
+        "validate_parameters": null,
+        "verbosity": null
+      },
+      "imbalance_handling": "scale_pos_weight=negative_count/positive_count"
     }
   },
   "pca": {
     "method": "PCA randomized",
     "n_components": 50,
     "random_state": 42,
-    "explained_variance_ratio": 0.8569306459307099,
+    "explained_variance_ratio": 0.8571843823167289,
     "training_fit_size": 50000,
     "models": {
       "adaboost": {
         "status": "trained_and_loaded",
-        "duration_seconds": 135.271,
-        "artifact": "C:\\Users\\Pardh\\RiskAegis\\models\\adaboost_pca.joblib"
+        "duration_seconds": 372.65,
+        "artifact": "models/adaboost_pca.joblib",
+        "imbalance_handling": "class-balanced initial sample weights"
       },
       "gradient_boosting": {
         "status": "trained_and_loaded",
-        "duration_seconds": 350.609,
-        "artifact": "C:\\Users\\Pardh\\RiskAegis\\models\\gradient_boosting_pca.joblib"
+        "duration_seconds": 595.851,
+        "artifact": "models/gradient_boosting_pca.joblib",
+        "imbalance_handling": "inverse-frequency sample weights"
       },
       "decision_tree": {
         "status": "trained_and_loaded",
-        "duration_seconds": 8.737,
-        "artifact": "C:\\Users\\Pardh\\RiskAegis\\models\\decision_tree_pca.joblib"
+        "duration_seconds": 9.143,
+        "artifact": "models/decision_tree_pca.joblib",
+        "imbalance_handling": "class_weight='balanced'"
       },
       "random_forest": {
         "status": "trained_and_loaded",
-        "duration_seconds": 22.791,
-        "artifact": "C:\\Users\\Pardh\\RiskAegis\\models\\random_forest_pca.joblib"
+        "duration_seconds": 25.115,
+        "artifact": "models/random_forest_pca.joblib",
+        "imbalance_handling": "class_weight='balanced_subsample'"
       },
       "xgboost": {
         "status": "trained_and_loaded",
-        "duration_seconds": 1.635,
-        "artifact": "C:\\Users\\Pardh\\RiskAegis\\models\\xgboost_pca.joblib"
+        "duration_seconds": 11.549,
+        "artifact": "models/xgboost_pca.joblib",
+        "imbalance_handling": "scale_pos_weight=negative_count/positive_count"
       }
     }
   }

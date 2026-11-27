@@ -9,6 +9,7 @@ dist/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.cache/
 .coverage
 
 # Notebooks & environments
@@ -34,7 +35,13 @@ data/processed/*
 !data/processed/.gitkeep
 models/*.joblib
 models/*.pkl
+models/*.pickle
+models/*.bin
+models/*.safetensors
+models/*.pb
+models/*.model
 models/*.h5
 models/*.pt
 models/*.onnx
 !models/.gitkeep
+reports/analysis/misclassified_applicants.csv

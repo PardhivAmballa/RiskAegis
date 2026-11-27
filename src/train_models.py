@@ -2,7 +2,8 @@
 
 Inputs: data/processed/X_train.npz and y_train.npy.
 Outputs: baseline/PCA joblib models and training JSON metadata under models/.
-No test matrix or test target is read by this module during fitting.
+PCA and classifiers fit on training data only; the held-out matrix is read only
+to create PCA-transformed test data and is never used for fitting.
 """
 
 from __future__ import annotations
@@ -37,6 +38,13 @@ AVAILABLE_MODELS = (
     "gradient_boosting",
     "xgboost",
 )
+IMBALANCE_HANDLING = {
+    "decision_tree": "class_weight='balanced'",
+    "random_forest": "class_weight='balanced_subsample'",
+    "adaboost": "class-balanced initial sample weights",
+    "gradient_boosting": "inverse-frequency sample weights",
+    "xgboost": "scale_pos_weight=negative_count/positive_count",
+}
 
 
 def load_training_data() -> tuple[sparse.csr_matrix, np.ndarray]:
@@ -66,9 +74,9 @@ def load_training_data() -> tuple[sparse.csr_matrix, np.ndarray]:
 def build_baseline_models(y_train: np.ndarray) -> dict[str, Any]:
     """Create fixed-seed classifiers.
 
-    Decision Tree/Random Forest use balanced weights; Gradient Boosting uses
-    inverse-frequency sample weights; XGBoost uses scale_pos_weight; AdaBoost
-    uses its boosting-round adaptive sample weighting.
+    Decision Tree/Random Forest use built-in balanced weights; AdaBoost and
+    Gradient Boosting receive balanced initial sample weights; XGBoost uses
+    scale_pos_weight.
     """
     negative_count = int(np.sum(y_train == 0))
     positive_count = int(np.sum(y_train == 1))
@@ -116,14 +124,24 @@ def build_baseline_models(y_train: np.ndarray) -> dict[str, Any]:
 
 
 def fit_model(model: Any, name: str, X: sparse.csr_matrix | np.ndarray, y: np.ndarray) -> None:
-    """Fit with class balancing for models that support sample weights."""
-    if name == "gradient_boosting":
+    """Fit using explicit imbalance handling where model APIs support it."""
+    if name in {"adaboost", "gradient_boosting"}:
         negative = int(np.sum(y == 0))
         positive = int(np.sum(y == 1))
+        if not negative or not positive:
+            raise ValueError("Training labels must contain both classes 0 and 1")
         weights = np.where(y == 1, negative / positive, 1.0)
         model.fit(X, y, sample_weight=weights)
     else:
         model.fit(X, y)
+
+
+def _matrix_shape(matrix: sparse.csr_matrix | np.ndarray) -> tuple[int, ...]:
+    """Return a known matrix shape, guarding SciPy's optional shape typing."""
+    shape = matrix.shape
+    if shape is None:
+        raise ValueError("Training and test matrices must have a defined shape")
+    return shape
 
 
 def fit_sparse_pca(X_train: sparse.csr_matrix, n_components: int = 50) -> PCA:
@@ -131,9 +149,10 @@ def fit_sparse_pca(X_train: sparse.csr_matrix, n_components: int = 50) -> PCA:
 
     The test matrix is not used for fitting; batch transformation limits peak RAM.
     """
-    fit_size = min(50_000, X_train.shape[0])
+    train_rows = _matrix_shape(X_train)[0]
+    fit_size = min(50_000, train_rows)
     rng = np.random.default_rng(RANDOM_STATE)
-    fit_indices = rng.choice(X_train.shape[0], size=fit_size, replace=False)
+    fit_indices = rng.choice(train_rows, size=fit_size, replace=False)
     X_fit = X_train[fit_indices].toarray()
     pca = PCA(
         n_components=n_components,
@@ -147,9 +166,10 @@ def fit_sparse_pca(X_train: sparse.csr_matrix, n_components: int = 50) -> PCA:
 
 def transform_in_batches(pca: PCA, matrix: sparse.csr_matrix, batch_size: int = 10_000) -> np.ndarray:
     """Transform sparse data in chunks to reduce peak RAM use."""
+    matrix_rows = _matrix_shape(matrix)[0]
     chunks = [
         pca.transform(matrix[start:start + batch_size].toarray())
-        for start in range(0, matrix.shape[0], batch_size)
+        for start in range(0, matrix_rows, batch_size)
     ]
     return np.vstack(chunks)
 
@@ -158,8 +178,8 @@ def train_pca_models(
     X_train: sparse.csr_matrix,
     y_train: np.ndarray,
     model_names: list[str] | None = None,
-) -> dict[str, object]:
-    """Train the five baselines with 50 PCA components, using training-only PCA fitting."""
+) -> dict[str, Any]:
+    """Train PCA variants; fit PCA/models on train data, transform test only."""
     X_test = sparse.load_npz(PROCESSED_DIR / "X_test.npz").tocsr()
     pca = fit_sparse_pca(X_train)
     X_train_pca = transform_in_batches(pca, X_train)
@@ -168,19 +188,24 @@ def train_pca_models(
     np.save(PROCESSED_DIR / "X_train_pca.npy", X_train_pca)
     np.save(PROCESSED_DIR / "X_test_pca.npy", X_test_pca)
 
-    results: dict[str, object] = {
+    model_results: dict[str, Any] = {}
+    results: dict[str, Any] = {
         "method": "PCA randomized",
-        "n_components": int(pca.n_components),
+        "n_components": int(X_train_pca.shape[1]),
         "random_state": RANDOM_STATE,
         "explained_variance_ratio": float(pca.explained_variance_ratio_.sum()),
-        "training_fit_size": int(min(50_000, X_train.shape[0])),
-        "models": {},
+        "training_fit_size": int(min(50_000, _matrix_shape(X_train)[0])),
+        "models": model_results,
     }
     pca_metadata_path = MODELS_DIR / "pca_training_metadata.json"
     if pca_metadata_path.exists():
         with pca_metadata_path.open("r", encoding="utf-8") as handle:
             existing_pca = json.load(handle)
-        results["models"] = existing_pca.get("models", {})
+        existing_models = existing_pca.get("models", {})
+        if not isinstance(existing_models, dict):
+            raise ValueError("PCA training metadata 'models' must be an object")
+        model_results = existing_models
+        results["models"] = model_results
 
     models = build_baseline_models(y_train)
     requested = model_names or list(models)
@@ -192,10 +217,11 @@ def train_pca_models(
         model_path = MODELS_DIR / f"{name}_pca.joblib"
         joblib.dump(model, model_path)
         joblib.load(model_path)
-        results["models"][name] = {
+        model_results[name] = {
             "status": "trained_and_loaded",
             "duration_seconds": round(duration, 3),
-            "artifact": str(model_path),
+            "artifact": model_path.relative_to(PROJECT_ROOT).as_posix(),
+            "imbalance_handling": IMBALANCE_HANDLING[name],
         }
         print(f"{name}_pca: trained and loaded in {duration:.3f} seconds -> {model_path}")
 
@@ -204,7 +230,7 @@ def train_pca_models(
     return results
 
 
-def train_models(model_names: tuple[str, ...] | list[str] | None = None) -> dict[str, object]:
+def train_models(model_names: tuple[str, ...] | list[str] | None = None) -> dict[str, Any]:
     """Train baseline models on the saved Phase 1 training matrix."""
     X_train, y_train = load_training_data()
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
@@ -215,22 +241,26 @@ def train_models(model_names: tuple[str, ...] | list[str] | None = None) -> dict
     if unknown:
         raise ValueError(f"Unknown model names: {unknown}")
 
-    results: dict[str, object] = {
+    model_results: dict[str, Any] = {}
+    results: dict[str, Any] = {
         "random_state": RANDOM_STATE,
         "data_source": "data/processed/X_train.npz",
-        "train_rows": int(X_train.shape[0]),
-        "train_columns": int(X_train.shape[1]),
+        "train_rows": int(_matrix_shape(X_train)[0]),
+        "train_columns": int(_matrix_shape(X_train)[1]),
         "train_class_counts": {
             str(int(label)): int(count)
             for label, count in zip(*np.unique(y_train, return_counts=True))
         },
-        "models": {},
+        "models": model_results,
     }
     if (MODELS_DIR / "training_metadata.json").exists():
         with (MODELS_DIR / "training_metadata.json").open("r", encoding="utf-8") as handle:
             existing = json.load(handle)
-        results["models"] = existing.get("models", {})
-        results["pca"] = existing.get("pca", {})
+        existing_models = existing.get("models", {})
+        if not isinstance(existing_models, dict):
+            raise ValueError("Training metadata 'models' must be an object")
+        model_results = existing_models
+        results["models"] = model_results
 
     for name in requested:
         model = models[name]
@@ -244,11 +274,12 @@ def train_models(model_names: tuple[str, ...] | list[str] | None = None) -> dict
         if not hasattr(loaded, "predict"):
             raise RuntimeError(f"Saved model cannot be loaded for {name}")
 
-        results["models"][name] = {
+        model_results[name] = {
             "status": "trained_and_loaded",
             "duration_seconds": round(duration_seconds, 3),
-            "artifact": str(model_path),
+            "artifact": model_path.relative_to(PROJECT_ROOT).as_posix(),
             "parameters": model.get_params(),
+            "imbalance_handling": IMBALANCE_HANDLING[name],
         }
         print(
             f"{name}: trained and loaded in {duration_seconds:.3f} seconds "
