@@ -4,12 +4,19 @@ from __future__ import annotations
 
 import argparse
 import json
+import platform
+from datetime import datetime, timezone
 from pathlib import Path
 
 import joblib
+import matplotlib
+
+matplotlib.use("Agg")
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import sklearn
 from scipy import sparse
 from sklearn.metrics import confusion_matrix
 
@@ -40,17 +47,32 @@ CATEGORICAL_SEGMENTS = (
 
 
 def _segments(X: sparse.csr_matrix, feature_names: list[str]) -> dict[str, pd.Series]:
-    """Create reproducible quartile and one-hot category segments from held-out features."""
+    """Create reproducible quartile and one-hot category segments from held-out features.
+
+    For categorical segments with one-hot encoded columns the category label is
+    determined by the column with the **highest** value among the matching OHE
+    columns. All-zero rows are labelled ``"__unknown__"``; non-zero ties are
+    labelled ``"__ambiguous__"`` rather than picking the first column via
+    argmax, which would silently assign a spurious category label.
+
+    ``CODE_GENDER=XNA`` is a known category in the training data (applicants
+    whose gender is not recorded or is explicitly not applicable).  It appears
+    as a separate OHE column ``categorical__CODE_GENDER_XNA`` and is treated as
+    a valid segment value here.
+    """
     segments: dict[str, pd.Series] = {}
     for source_name in NUMERIC_SEGMENTS:
         feature_name = f"numerical__{source_name}"
         if feature_name not in feature_names:
             continue
         values = X[:, feature_names.index(feature_name)].toarray().ravel()
+        if values.size == 0:
+            continue
+        n_bins = min(4, len(values))
         quartiles = pd.qcut(
             pd.Series(values).rank(method="first"),
-            q=4,
-            labels=["Q1", "Q2", "Q3", "Q4"],
+            q=n_bins,
+            labels=[f"Q{index + 1}" for index in range(n_bins)],
         )
         segments[source_name] = quartiles.astype(str)
 
@@ -63,10 +85,19 @@ def _segments(X: sparse.csr_matrix, feature_names: list[str]) -> dict[str, pd.Se
             continue
         values = X[:, indices].toarray()
         categories = [feature_names[i][len(prefix):] for i in indices]
-        selected = np.argmax(values, axis=1)
-        segments[source_name] = pd.Series(
-            [categories[index] for index in selected]
-        )
+
+        # A normal one-hot row has one maximum. Preserve unknown all-zero rows
+        # and mark malformed multi-hot ties as ambiguous instead of picking an
+        # arbitrary category via argmax.
+        row_max = values.max(axis=1)
+        tied_maxima = np.isclose(values, row_max[:, None]).sum(axis=1) > 1
+        all_zero_mask = row_max == 0
+        labels = np.full(len(values), "__unknown__", dtype=object)
+        labels[tied_maxima & ~all_zero_mask] = "__ambiguous__"
+        unique_maxima = ~tied_maxima & ~all_zero_mask
+        selected = np.argmax(values[unique_maxima], axis=1)
+        labels[unique_maxima] = np.asarray(categories, dtype=object)[selected]
+        segments[source_name] = pd.Series(labels)
     return segments
 
 
@@ -77,7 +108,12 @@ def _segment_rates(y_true: np.ndarray, y_pred: np.ndarray, group: pd.Series) -> 
         mask = group.to_numpy() == value
         actual = y_true[mask]
         predicted = y_pred[mask]
-        tn, fp, fn, tp = confusion_matrix(actual, predicted, labels=[0, 1]).ravel()
+        if len(actual) == 0:
+            continue
+        cm = confusion_matrix(actual, predicted, labels=[0, 1])
+        if cm.shape != (2, 2):
+            continue
+        tn, fp, fn, tp = cm.ravel()
         rows.append(
             {
                 "segment_value": str(value),
@@ -91,6 +127,31 @@ def _segment_rates(y_true: np.ndarray, y_pred: np.ndarray, group: pd.Series) -> 
             }
         )
     return rows
+
+
+def _false_negative_overlap(
+    false_negatives: dict[str, np.ndarray],
+) -> pd.DataFrame:
+    """Return pairwise overlap and Jaccard similarity of missed-default sets."""
+    rows = []
+    names = list(false_negatives)
+    for index, model_a in enumerate(names):
+        for model_b in names[index + 1:]:
+            missed_a = false_negatives[model_a]
+            missed_b = false_negatives[model_b]
+            intersection = int(np.logical_and(missed_a, missed_b).sum())
+            union = int(np.logical_or(missed_a, missed_b).sum())
+            rows.append(
+                {
+                    "model_a": model_a,
+                    "model_b": model_b,
+                    "shared_missed_defaults": intersection,
+                    "missed_only_by_a": int(np.logical_and(missed_a, ~missed_b).sum()),
+                    "missed_only_by_b": int(np.logical_and(missed_b, ~missed_a).sum()),
+                    "jaccard_overlap": float(intersection / union) if union else 1.0,
+                }
+            )
+    return pd.DataFrame(rows)
 
 
 def run_error_analysis() -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -109,6 +170,7 @@ def run_error_analysis() -> tuple[pd.DataFrame, pd.DataFrame]:
     segments = _segments(X_test, feature_names)
     summary_rows: list[dict[str, object]] = []
     segment_rows: list[dict[str, object]] = []
+    false_negatives: dict[str, np.ndarray] = {}
 
     for model_name in [*MODEL_NAMES, *(f"{name}_pca" for name in MODEL_NAMES)]:
         is_pca = model_name.endswith("_pca")
@@ -123,6 +185,7 @@ def run_error_analysis() -> tuple[pd.DataFrame, pd.DataFrame]:
                 f"but its test matrix has {matrix.shape[1]}"
             )
         prediction = model.predict(matrix)
+        false_negatives[model_name] = (y_test == 1) & (prediction == 0)
         tn, fp, fn, tp = confusion_matrix(y_test, prediction, labels=[0, 1]).ravel()
         summary_rows.append(
             {
@@ -146,8 +209,10 @@ def run_error_analysis() -> tuple[pd.DataFrame, pd.DataFrame]:
 
     summary = pd.DataFrame(summary_rows)
     segment_results = pd.DataFrame(segment_rows)
+    overlap = _false_negative_overlap(false_negatives)
     summary.to_csv(OUTPUT / "error_summary.csv", index=False)
     segment_results.to_csv(OUTPUT / "error_rates_by_segment.csv", index=False)
+    overlap.to_csv(OUTPUT / "false_negative_overlap.csv", index=False)
 
     ax = summary.set_index("model")[
         ["false_positives", "false_negatives_missed_defaults"]
@@ -159,6 +224,48 @@ def run_error_analysis() -> tuple[pd.DataFrame, pd.DataFrame]:
     plt.tight_layout()
     plt.savefig(OUTPUT / "error_counts_by_model.png", dpi=160)
     plt.close()
+
+    model_names = list(false_negatives)
+    overlap_matrix = np.zeros((len(model_names), len(model_names)), dtype=int)
+    for row_index, model_a in enumerate(model_names):
+        for column_index, model_b in enumerate(model_names):
+            overlap_matrix[row_index, column_index] = int(
+                np.logical_and(
+                    false_negatives[model_a], false_negatives[model_b]
+                ).sum()
+            )
+    fig, ax = plt.subplots(figsize=(11, 9))
+    image = ax.imshow(overlap_matrix, cmap="Reds")
+    ax.set_xticks(range(len(model_names)), model_names, rotation=45, ha="right")
+    ax.set_yticks(range(len(model_names)), model_names)
+    ax.set_title("Cross-model overlap of missed defaults (false negatives)")
+    ax.set_xlabel("Model")
+    ax.set_ylabel("Model")
+    fig.colorbar(image, ax=ax, label="Shared missed defaults")
+    fig.tight_layout()
+    fig.savefig(OUTPUT / "false_negative_overlap.png", dpi=160)
+    plt.close(fig)
+
+    preprocessing_metadata_path = PROCESSED / "preprocessing_metadata.json"
+    preprocessing_metadata = json.loads(
+        preprocessing_metadata_path.read_text(encoding="utf-8")
+    )
+    metadata = {
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "pipeline_run_id": preprocessing_metadata.get("generated_at_utc"),
+        "python_version": platform.python_version(),
+        "scikit_learn_version": sklearn.__version__,
+        "test_rows": int(len(y_test)),
+        "transformed_features": int(X_test.shape[1]),
+        "pca_components": int(X_test_pca.shape[1]),
+        "decision_rule": "saved estimator.predict() hard labels",
+        "unknown_category_label": "__unknown__",
+        "tied_category_label": "__ambiguous__",
+        "false_negative_overlap_rows": int(len(overlap)),
+    }
+    (OUTPUT / "error_analysis_metadata.json").write_text(
+        json.dumps(metadata, indent=2), encoding="utf-8"
+    )
     return summary, segment_results
 
 

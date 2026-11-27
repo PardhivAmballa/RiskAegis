@@ -1,0 +1,26 @@
+{
+  "generated_at_utc": "2026-11-27T18:04:22.450412+00:00",
+  "pipeline_run_id": "2026-11-27T17:33:23.221871+00:00",
+  "python_version": "3.13.1",
+  "scikit_learn_version": "1.9.1",
+  "explained_split": "test",
+  "sample_rows": 200,
+  "sample_size_requested": 200,
+  "background_split": "train",
+  "background_rows": 50,
+  "background_size_requested": 50,
+  "random_state": 42,
+  "pdp_ice_response": "predict_proba class 1",
+  "pdp_ice_plots": {
+    "decision_tree": "decision_tree_pdp_ice.png",
+    "random_forest": "random_forest_pdp_ice.png",
+    "adaboost": "adaboost_pdp_ice.png",
+    "gradient_boosting": "gradient_boosting_pdp_ice.png",
+    "xgboost": "xgboost_pdp_ice.png",
+    "decision_tree_pca": "decision_tree_pca_pdp_ice.png",
+    "random_forest_pca": "random_forest_pca_pdp_ice.png",
+    "adaboost_pca": "adaboost_pca_pdp_ice.png",
+    "gradient_boosting_pca": "gradient_boosting_pca_pdp_ice.png",
+    "xgboost_pca": "xgboost_pca_pdp_ice.png"
+  }
+}

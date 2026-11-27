@@ -107,14 +107,29 @@ def load_csv(path_str: str) -> pd.DataFrame | None:
 
 
 def model_comparison() -> pd.DataFrame | None:
-    """reports/model_comparison.csv with display columns added."""
+    """Load comparison metrics with stable UI columns across evaluation schemas."""
     data = load_csv(str(REPORTS_DIR / "model_comparison.csv"))
     if data is None or "model" not in data:
         return None
     data = data.copy()
-    data["Model"] = data["model"].map(model_display_name)
-    data["Algorithm"] = data["model"].map(lambda k: model_display_name(k.removesuffix("_pca")))
-    data["Variant"] = data["model"].map(lambda k: "PCA-50" if k.endswith("_pca") else "Baseline")
+    model_keys: list[str] = []
+    for model_key in data["model"].tolist():
+        if not isinstance(model_key, str):
+            raise ValueError("Model comparison report contains a missing or non-text model key")
+        model_keys.append(model_key)
+    for metric in ("accuracy", "precision", "recall", "f1"):
+        if metric not in data:
+            for source in (f"default_{metric}", f"selected_{metric}"):
+                if source in data:
+                    data[metric] = data[source]
+                    break
+    data["Model"] = [model_display_name(key) for key in model_keys]
+    data["Algorithm"] = [
+        model_display_name(key.removesuffix("_pca")) for key in model_keys
+    ]
+    data["Variant"] = [
+        "PCA-50" if key.endswith("_pca") else "Baseline" for key in model_keys
+    ]
     return data
 
 
@@ -138,12 +153,20 @@ def feature_explanations() -> pd.DataFrame | None:
     return load_csv(str(ANALYSIS_DIR / "feature_explanations.csv"))
 
 
+def feature_ablation() -> pd.DataFrame | None:
+    return load_csv(str(ANALYSIS_DIR / "feature_ablation.csv"))
+
+
 def error_summary() -> pd.DataFrame | None:
     return load_csv(str(ANALYSIS_DIR / "error_summary.csv"))
 
 
 def error_segments() -> pd.DataFrame | None:
     return load_csv(str(ANALYSIS_DIR / "error_rates_by_segment.csv"))
+
+
+def false_negative_overlap() -> pd.DataFrame | None:
+    return load_csv(str(ANALYSIS_DIR / "false_negative_overlap.csv"))
 
 
 def clean_feature_name(name: str) -> str:

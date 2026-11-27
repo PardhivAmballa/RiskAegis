@@ -1,21 +1,37 @@
 """Held-out evaluation for saved RiskAegis models.
 
-Inputs: data/processed/X_test.npz and y_test.npy plus models/*.joblib.
+Inputs: data/processed/X_test.npz, y_test.npy, X_val.npz, y_val.npy plus
+models/*.joblib.
 Outputs: reports/model_comparison.{csv,json} and per-model classification,
-confusion-matrix, and plot artifacts under reports/evaluation/.
+confusion-matrix, ROC/PR curve, and threshold-sweep artifacts under
+reports/evaluation/.
+
+Threshold selection
+-------------------
+Decision thresholds are chosen on the **validation split** (X_val / y_val),
+not on the test set.  For each model the threshold that maximises the
+validation F1 score for class 1 is selected and then applied to the test set.
+The default 0.5 threshold is also reported for direct comparison.
 TARGET=1 metrics are highlighted as payment-difficulty recall/precision.
 """
 
 from __future__ import annotations
 
 import json
+import platform
 from pathlib import Path
+from datetime import datetime, timezone
 from typing import Any
 
 import joblib
+import matplotlib
+
+matplotlib.use("Agg")
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import sklearn
 from scipy import sparse
 from sklearn.metrics import (
     accuracy_score,
@@ -23,9 +39,11 @@ from sklearn.metrics import (
     classification_report,
     confusion_matrix,
     f1_score,
+    precision_recall_curve,
     precision_score,
     recall_score,
     roc_auc_score,
+    roc_curve,
 )
 
 
@@ -34,23 +52,163 @@ PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 MODELS_DIR = PROJECT_ROOT / "models"
 REPORTS_DIR = PROJECT_ROOT / "reports"
 RANDOM_STATE = 42
+_DEFAULT_THRESHOLD = 0.5
+
+
+def _select_threshold_on_val(
+    y_val: np.ndarray,
+    val_scores: np.ndarray,
+    n_thresholds: int = 101,
+) -> float:
+    """Return the threshold that maximises class-1 F1 on the validation split.
+
+    Searches a uniform grid of ``n_thresholds`` candidate values in [0, 1].
+    In the event of a tie (identical F1 at multiple thresholds) the highest
+    threshold is chosen to prefer precision over recall.
+
+    Parameters
+    ----------
+    y_val:
+        Ground-truth binary labels for the validation rows.
+    val_scores:
+        Predicted class-1 probabilities for the validation rows.
+    n_thresholds:
+        Number of candidate thresholds.
+
+    Returns
+    -------
+    float
+        The best threshold in [0, 1].
+    """
+    grid = np.linspace(0.0, 1.0, n_thresholds)
+    best_f1 = -1.0
+    best_threshold = _DEFAULT_THRESHOLD
+    for threshold in grid:
+        preds = (val_scores >= threshold).astype(int)
+        score = float(f1_score(y_val, preds, pos_label=1, zero_division=0))
+        if score > best_f1 or (
+            score == best_f1 and threshold > best_threshold
+        ):
+            best_f1 = score
+            best_threshold = float(threshold)
+    return best_threshold
+
+
+def _metrics_at_threshold(
+    y_true: np.ndarray,
+    y_scores: np.ndarray,
+    threshold: float,
+) -> dict[str, float]:
+    """Compute classification metrics for a given decision threshold."""
+    y_pred = (y_scores >= threshold).astype(int)
+    return {
+        "threshold": threshold,
+        "accuracy": float(accuracy_score(y_true, y_pred)),
+        "precision": float(precision_score(y_true, y_pred, pos_label=1, zero_division=0)),
+        "recall": float(recall_score(y_true, y_pred, pos_label=1, zero_division=0)),
+        "f1": float(f1_score(y_true, y_pred, pos_label=1, zero_division=0)),
+        "roc_auc": float(roc_auc_score(y_true, y_scores)),
+        "pr_auc": float(average_precision_score(y_true, y_scores)),
+    }
+
+
+def _plot_roc_pr(
+    y_test: np.ndarray,
+    test_scores_by_model: dict[str, np.ndarray],
+    out_dir: Path,
+) -> None:
+    """Save combined ROC and PR curve plots for all evaluated models."""
+    fig, axes = plt.subplots(1, 2, figsize=(14, 6))
+
+    for name, scores in test_scores_by_model.items():
+        fpr, tpr, _ = roc_curve(y_test, scores)
+        auc = roc_auc_score(y_test, scores)
+        axes[0].plot(fpr, tpr, lw=1.2, label=f"{name} (AUC={auc:.3f})")
+
+        precision, recall, _ = precision_recall_curve(y_test, scores)
+        pr_auc = average_precision_score(y_test, scores)
+        axes[1].plot(recall, precision, lw=1.2, label=f"{name} (AP={pr_auc:.3f})")
+
+    axes[0].plot(np.array([0.0, 1.0]), np.array([0.0, 1.0]), "k--", lw=0.8)
+    axes[0].set_xlabel("False Positive Rate")
+    axes[0].set_ylabel("True Positive Rate")
+    axes[0].set_title("ROC curves (test set)")
+    axes[0].legend(fontsize=7, loc="lower right")
+
+    axes[1].set_xlabel("Recall")
+    axes[1].set_ylabel("Precision")
+    axes[1].set_title("Precision-Recall curves (test set)")
+    axes[1].legend(fontsize=7, loc="upper right")
+
+    fig.tight_layout()
+    fig.savefig(out_dir / "roc_pr_curves.png", dpi=150)
+    plt.close(fig)
+
+
+def _plot_threshold_sweep(
+    name: str,
+    y_val: np.ndarray,
+    val_scores: np.ndarray,
+    selected_threshold: float,
+    out_dir: Path,
+) -> None:
+    """Save a validation-set F1 vs. threshold sweep plot for one model."""
+    grid = np.linspace(0.0, 1.0, 101)
+    f1s = np.asarray([
+        f1_score(y_val, (val_scores >= t).astype(int), pos_label=1, zero_division=0)
+        for t in grid
+    ], dtype=float)
+    fig, ax = plt.subplots(figsize=(7, 4))
+    ax.plot(grid, f1s, lw=1.5, label="Validation F1 (class 1)")
+    ax.axvline(selected_threshold, color="red", linestyle="--", lw=1.2,
+               label=f"Selected threshold = {selected_threshold:.2f}")
+    ax.axvline(_DEFAULT_THRESHOLD, color="grey", linestyle=":", lw=1.0,
+               label="Default threshold = 0.50")
+    ax.set_xlabel("Threshold")
+    ax.set_ylabel("F1 score (class 1)")
+    ax.set_title(f"{name}: validation threshold sweep")
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(out_dir / f"{name}_threshold_sweep.png", dpi=150)
+    plt.close(fig)
 
 
 def evaluate_models() -> dict[str, dict[str, object]]:
-    """Evaluate every saved model on the exact same 61,503-row test split.
+    """Evaluate every saved model on the exact same held-out test split.
 
-    Baseline models read raw 307-feature X_test; PCA models read
-    X_test_pca.npy (61,503 x 50). No training or refitting occurs here.
+    Baseline models read raw 313-feature X_test; PCA models read
+    X_test_pca.npy (N_test x 50).  Decision thresholds are chosen on the
+    separate validation split (X_val / y_val); no test-set information is used
+    during threshold selection.
     """
     y_test = np.load(PROCESSED_DIR / "y_test.npy")
     X_test = sparse.load_npz(PROCESSED_DIR / "X_test.npz").tocsr()
+
+    # Validation split for threshold selection.
+    val_npz = PROCESSED_DIR / "X_val.npz"
+    val_npy = PROCESSED_DIR / "y_val.npy"
+    has_val = val_npz.exists() and val_npy.exists()
+    if has_val:
+        y_val = np.load(val_npy)
+        X_val = sparse.load_npz(val_npz).tocsr()
+    else:
+        # Fallback: when this code is run against artifacts from before the
+        # validation-split change, report only default-threshold metrics and
+        # note that threshold selection was skipped.
+        y_val = None
+        X_val = None
+
     pca_test_path = PROCESSED_DIR / "X_test_pca.npy"
+    pca_val_path = PROCESSED_DIR / "X_val_pca.npy"
     if not pca_test_path.exists():
         raise FileNotFoundError(
             f"Required PCA test matrix missing: {pca_test_path}. "
             "Run train_models.py after preprocessing."
         )
     X_test_pca = np.load(pca_test_path)
+    has_val_pca = pca_val_path.exists() and has_val
+    X_val_pca = np.load(pca_val_path) if has_val_pca else None
+
     if X_test.shape[0] != len(y_test) or X_test_pca.shape[0] != len(y_test):
         raise ValueError("Test matrices and targets contain different row counts")
 
@@ -62,12 +220,12 @@ def evaluate_models() -> dict[str, dict[str, object]]:
         "xgboost",
     ]
     artifacts = [
-        (name, MODELS_DIR / f"{name}.joblib", X_test)
+        (name, MODELS_DIR / f"{name}.joblib", X_test, X_val)
         for name in names
     ]
     artifacts.extend(
         [
-            (f"{name}_pca", MODELS_DIR / f"{name}_pca.joblib", X_test_pca)
+            (f"{name}_pca", MODELS_DIR / f"{name}_pca.joblib", X_test_pca, X_val_pca)
             for name in names
         ]
     )
@@ -76,7 +234,9 @@ def evaluate_models() -> dict[str, dict[str, object]]:
     reports_dir = REPORTS_DIR / "evaluation"
     reports_dir.mkdir(parents=True, exist_ok=True)
 
-    for name, artifact, test_matrix in artifacts:
+    test_scores_by_model: dict[str, np.ndarray] = {}
+
+    for name, artifact, test_matrix, val_matrix in artifacts:
         if not artifact.exists():
             raise FileNotFoundError(f"Saved model missing: {artifact}")
         model = joblib.load(artifact)
@@ -85,12 +245,33 @@ def evaluate_models() -> dict[str, dict[str, object]]:
                 f"{name} expects {model.n_features_in_} features, "
                 f"but its test matrix has {test_matrix.shape[1]}"
             )
-        y_pred = model.predict(test_matrix)
-        if hasattr(model, "predict_proba"):
-            y_score = model.predict_proba(test_matrix)[:, 1]
-        else:
-            y_score = y_pred
 
+        y_score = (
+            model.predict_proba(test_matrix)[:, 1]
+            if hasattr(model, "predict_proba")
+            else model.predict(test_matrix).astype(float)
+        )
+        test_scores_by_model[name] = y_score
+
+        # --- Threshold selection on validation split ---
+        if y_val is not None and val_matrix is not None:
+            val_score = (
+                model.predict_proba(val_matrix)[:, 1]
+                if hasattr(model, "predict_proba")
+                else model.predict(val_matrix).astype(float)
+            )
+            selected_threshold = _select_threshold_on_val(y_val, val_score)
+            threshold_source = "val_f1_maximisation"
+            _plot_threshold_sweep(name, y_val, val_score, selected_threshold, reports_dir)
+        else:
+            selected_threshold = _DEFAULT_THRESHOLD
+            threshold_source = "default_0.5_no_val_split"
+
+        # --- Test-set metrics at both thresholds ---
+        metrics_default = _metrics_at_threshold(y_test, y_score, _DEFAULT_THRESHOLD)
+        metrics_selected = _metrics_at_threshold(y_test, y_score, selected_threshold)
+
+        y_pred = (y_score >= selected_threshold).astype(int)
         cm = confusion_matrix(y_test, y_pred, labels=[0, 1])
         report = classification_report(
             y_test,
@@ -100,12 +281,14 @@ def evaluate_models() -> dict[str, dict[str, object]]:
             output_dict=True,
             zero_division=0,
         )
-        metrics = {
-            "accuracy": float(accuracy_score(y_test, y_pred)),
-            "precision": float(precision_score(y_test, y_pred, pos_label=1, zero_division=0)),
-            "recall": float(recall_score(y_test, y_pred, pos_label=1, zero_division=0)),
-            "default_class_1_recall": float(recall_score(y_test, y_pred, pos_label=1, zero_division=0)),
-            "f1": float(f1_score(y_test, y_pred, pos_label=1, zero_division=0)),
+
+        metrics: dict[str, Any] = {
+            # Threshold-selected metrics (primary)
+            **{f"selected_{k}": v for k, v in metrics_selected.items()},
+            # Default-threshold metrics (reference)
+            **{f"default_{k}": v for k, v in metrics_default.items()},
+            "threshold_source": threshold_source,
+            # Rank-based metrics (threshold-independent)
             "roc_auc": float(roc_auc_score(y_test, y_score)),
             "pr_auc": float(average_precision_score(y_test, y_score)),
             "confusion_matrix": cm.tolist(),
@@ -118,12 +301,15 @@ def evaluate_models() -> dict[str, dict[str, object]]:
         )
         np.save(reports_dir / f"{name}_confusion_matrix.npy", cm)
 
+        # Confusion-matrix heatmap
         fig, ax = plt.subplots(figsize=(5, 4))
         ax.imshow(cm, cmap="Blues")
         ax.set_xticks([0, 1], ["No difficulty", "Difficulty"])
         ax.set_yticks([0, 1], ["No difficulty", "Difficulty"])
         ax.set_xlabel("Predicted")
         ax.set_ylabel("Actual")
+        thr_label = f"threshold={selected_threshold:.2f}"
+        ax.set_title(f"{name}\n({thr_label})")
         for row in range(2):
             for col in range(2):
                 ax.text(col, row, cm[row, col], ha="center", va="center")
@@ -131,23 +317,54 @@ def evaluate_models() -> dict[str, dict[str, object]]:
         fig.savefig(reports_dir / f"{name}_confusion_matrix.png", dpi=150)
         plt.close(fig)
 
+    # Combined ROC / PR curves
+    _plot_roc_pr(y_test, test_scores_by_model, reports_dir)
+
     with (REPORTS_DIR / "model_comparison.json").open("w", encoding="utf-8") as handle:
         json.dump(results, handle, indent=2)
 
     comparison_rows: list[dict[str, Any]] = []
-    for model_name, metrics in results.items():
+    for model_name, m in results.items():
         comparison_rows.append(
             {
                 "model": model_name,
                 **{
                     key: value
-                    for key, value in metrics.items()
+                    for key, value in m.items()
                     if key not in {"classification_report", "confusion_matrix"}
                 },
             }
         )
     pd.DataFrame(comparison_rows).to_csv(
         REPORTS_DIR / "model_comparison.csv", index=False
+    )
+    preprocessing_metadata_path = PROCESSED_DIR / "preprocessing_metadata.json"
+    preprocessing_metadata = (
+        json.loads(preprocessing_metadata_path.read_text(encoding="utf-8"))
+        if preprocessing_metadata_path.exists()
+        else {}
+    )
+    evaluation_metadata = {
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "pipeline_run_id": preprocessing_metadata.get("generated_at_utc"),
+        "python_version": platform.python_version(),
+        "scikit_learn_version": sklearn.__version__,
+        "train_rows": int(np.load(PROCESSED_DIR / "y_train.npy").shape[0]),
+        "validation_rows": int(len(y_val)) if y_val is not None else 0,
+        "test_rows": int(len(y_test)),
+        "transformed_features": int(X_test.shape[1]),
+        "pca_components": int(X_test_pca.shape[1]),
+        "threshold_selection": "validation F1 maximization; default 0.5 only when validation data is absent",
+        "models": {
+            name: {
+                "threshold_source": metrics["threshold_source"],
+                "selected_threshold": metrics["selected_threshold"],
+            }
+            for name, metrics in results.items()
+        },
+    }
+    (REPORTS_DIR / "evaluation_metadata.json").write_text(
+        json.dumps(evaluation_metadata, indent=2), encoding="utf-8"
     )
     return results
 

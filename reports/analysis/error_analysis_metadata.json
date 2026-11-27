@@ -1,0 +1,13 @@
+{
+  "generated_at_utc": "2026-11-27T18:04:30.423657+00:00",
+  "pipeline_run_id": "2026-11-27T17:33:23.221871+00:00",
+  "python_version": "3.13.1",
+  "scikit_learn_version": "1.9.1",
+  "test_rows": 61503,
+  "transformed_features": 313,
+  "pca_components": 50,
+  "decision_rule": "saved estimator.predict() hard labels",
+  "unknown_category_label": "__unknown__",
+  "tied_category_label": "__ambiguous__",
+  "false_negative_overlap_rows": 45
+}

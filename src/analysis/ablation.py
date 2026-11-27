@@ -4,13 +4,20 @@ from __future__ import annotations
 
 import argparse
 import json
+import platform
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import joblib
+import matplotlib
+
+matplotlib.use("Agg")
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import sklearn
 from scipy import sparse
 from sklearn.metrics import (
     average_precision_score,
@@ -33,8 +40,15 @@ MODEL_NAMES = (
     "xgboost",
 )
 
+# AMT_REQ_CREDIT_BUREAU_* columns and their imputer-generated indicators are
+# credit-bureau request counts, not loan or income amounts. The exclusion guard
+# in _group_indices() keeps both out of the "financial" group.
+_CREDIT_BUREAU_REQUEST_PREFIX = "AMT_REQ_"
+
 FEATURE_GROUPS = {
     "external_credit": ("EXT_SOURCE",),
+    # Matches AMT_CREDIT, AMT_ANNUITY, AMT_INCOME_TOTAL, AMT_GOODS_PRICE, etc.
+    # Does NOT match AMT_REQ_* (see _CREDIT_BUREAU_REQUEST_PREFIX guard below).
     "financial": ("AMT_",),
     "demographic": (
         "DAYS_BIRTH",
@@ -69,8 +83,12 @@ FEATURE_GROUPS = {
 }
 
 
-def _scores(model: Any, matrix: sparse.csr_matrix | np.ndarray, y_true: np.ndarray) -> dict[str, float]:
-    """Return the requested positive-class metrics for a held-out matrix."""
+def _scores(
+    model: Any,
+    matrix: "sparse.csr_matrix | np.ndarray",
+    y_true: np.ndarray,
+) -> dict[str, float]:
+    """Return positive-class metrics for a held-out matrix."""
     prediction = model.predict(matrix)
     probability = model.predict_proba(matrix)[:, 1]
     return {
@@ -78,49 +96,109 @@ def _scores(model: Any, matrix: sparse.csr_matrix | np.ndarray, y_true: np.ndarr
         "pr_auc": float(average_precision_score(y_true, probability)),
         "f1": float(f1_score(y_true, prediction, pos_label=1, zero_division=0)),
         "class_1_recall": float(recall_score(y_true, prediction, pos_label=1, zero_division=0)),
-        "class_1_precision": float(precision_score(y_true, prediction, pos_label=1, zero_division=0)),
+        "class_1_precision": float(
+            precision_score(y_true, prediction, pos_label=1, zero_division=0)
+        ),
     }
 
 
 def _group_indices(feature_names: list[str]) -> dict[str, list[int]]:
-    """Map transformed columns into non-overlapping human-readable groups."""
-    groups = {name: [] for name in FEATURE_GROUPS}
+    """Map transformed column names to non-overlapping human-readable groups.
+
+    Key correction vs. the original implementation
+    -----------------------------------------------
+    ``AMT_REQ_CREDIT_BUREAU_*`` features and their missingness indicators are
+    credit-bureau enquiry counts, not monetary amounts. Transformed indicator
+    names include a ``missingindicator_`` prefix, so match the request prefix
+    anywhere in the source name before assigning the broad ``AMT_`` group.
+    """
+    groups: dict[str, list[int]] = {name: [] for name in FEATURE_GROUPS}
     groups["other"] = []
+
     for index, feature in enumerate(feature_names):
+        # ColumnTransformer prefixes transformed names as "<transformer>__<source>".
         source_name = feature.split("__", 1)[-1]
         matched = False
         for group, patterns in FEATURE_GROUPS.items():
+            # Guard: AMT_REQ_* must NOT match the "financial" group.
+            if group == "financial" and _CREDIT_BUREAU_REQUEST_PREFIX in source_name:
+                continue
             if any(pattern in source_name for pattern in patterns):
                 groups[group].append(index)
                 matched = True
                 break
         if not matched:
             groups["other"].append(index)
+
     return {name: indices for name, indices in groups.items() if indices}
 
 
 def run_ablation() -> pd.DataFrame:
-    """Evaluate group masking on the saved test split; models are not refitted."""
+    """Evaluate corrected group ablation on the saved test split; models are not refitted.
+
+    Ablation methodology
+    --------------------
+    **Previous (incorrect) approach — zero-masking**
+    Setting ablated columns to 0 in the already-scaled/PCA space places every
+    masked value at the scaler's zero point, which is below the feature mean for
+    all positive-valued columns.  This creates out-of-distribution inputs: the
+    model sees a row where every financial or demographic feature is simultaneously
+    at an extreme low value.  For many tree ensembles this triggers the high-risk
+    branch unconditionally, pushing class-1 recall artificially toward 1.0 and
+    making the resulting ROC-AUC drop look larger than it really is.
+
+    **Corrected approach**
+
+    *Baseline models (sparse CSR input):*
+    Each ablated column is replaced with its **training-set column mean**
+    (computed from ``X_train``, never from ``X_test`` — no data leakage).
+    Setting a column to its training mean removes that column's predictive
+    *variance* across rows while keeping the input distribution intact.  Trees
+    whose splits on the ablated feature no longer separate any rows still produce
+    well-calibrated predictions on the remaining features, so the measured
+    performance drop is attributable solely to the loss of information in the
+    removed group.
+
+    *PCA models (dense input):*
+    Each PCA component is a linear projection of *all* original features, so
+    "masking a source group" in PCA space is ill-posed.  Instead we use
+    **permutation ablation**: the values in the target component block are
+    shuffled randomly across test rows using a fixed seed, destroying the
+    signal in those components without introducing out-of-distribution values.
+
+    Both strategies are conceptually consistent: they remove a block's predictive
+    signal while keeping the remaining data on the training distribution.
+    """
+    # ----- Load artifacts -----
     X_test = sparse.load_npz(PROCESSED / "X_test.npz").tocsr()
     X_test_pca = np.load(PROCESSED / "X_test_pca.npy", mmap_mode="r")
+    X_train = sparse.load_npz(PROCESSED / "X_train.npz").tocsr()
     y_test = np.load(PROCESSED / "y_test.npy")
     metadata = json.loads(
         (PROCESSED / "feature_metadata.json").read_text(encoding="utf-8")
     )
-    feature_names = metadata["feature_names"]
+    feature_names: list[str] = metadata["feature_names"]
+
     if X_test.shape != (len(y_test), len(feature_names)):
         raise ValueError("Held-out matrix does not match target and feature metadata")
     if X_test_pca.shape[0] != len(y_test):
         raise ValueError("PCA test matrix does not match held-out targets")
 
+    # Training-set column means — computed from X_train only (no leakage).
+    # sparse.csr_matrix.mean(axis=0) returns a (1, n_features) matrix; flatten to 1-D.
+    train_col_means: np.ndarray = np.asarray(X_train.mean(axis=0)).ravel()
+
     OUTPUT.mkdir(parents=True, exist_ok=True)
     rows: list[dict[str, object]] = []
+
     groups = _group_indices(feature_names)
     pca_groups = {
         "components_1_10": list(range(0, min(10, X_test_pca.shape[1]))),
         "components_11_25": list(range(10, min(25, X_test_pca.shape[1]))),
         "components_26_50": list(range(25, X_test_pca.shape[1])),
     }
+    # Fixed seed: permutation ablation results are fully reproducible.
+    rng = np.random.default_rng(42)
 
     for model_name in MODEL_NAMES:
         for is_pca in (False, True):
@@ -128,11 +206,13 @@ def run_ablation() -> pd.DataFrame:
             model_path = MODELS / f"{model_name}{suffix}.joblib"
             if not model_path.exists():
                 raise FileNotFoundError(f"Required model missing: {model_path}")
+
             model = joblib.load(model_path)
             matrix = X_test_pca if is_pca else X_test
             ablation_groups = pca_groups if is_pca else groups
             group_kind = "pca_component_group" if is_pca else "feature_group"
 
+            # Full-input baseline row (no ablation).
             rows.append(
                 {
                     "model": model_name + suffix,
@@ -141,16 +221,28 @@ def run_ablation() -> pd.DataFrame:
                     **_scores(model, matrix, y_test),
                 }
             )
+
             for group_name, indices in ablation_groups.items():
                 if not indices:
                     continue
+
                 if is_pca:
+                    # Permutation ablation for PCA models.
+                    # Shuffle each target component column independently so that
+                    # within-column marginal distribution is preserved but cross-row
+                    # signal is destroyed.
                     ablated = np.array(matrix, copy=True)
-                    ablated[:, indices] = 0
+                    for col_idx in indices:
+                        ablated[:, col_idx] = rng.permutation(ablated[:, col_idx])
                 else:
-                    mask = np.ones(matrix.shape[1], dtype=np.float64)
-                    mask[indices] = 0
-                    ablated = matrix.multiply(mask).tocsr()
+                    # Mean-imputation ablation for baseline models.
+                    # LIL (list-of-lists) format supports efficient column assignment;
+                    # the matrix is converted back to CSR for model prediction.
+                    ablated_lil = X_test.tolil()
+                    idx_arr = np.array(indices)
+                    ablated_lil[:, idx_arr] = train_col_means[idx_arr]
+                    ablated = ablated_lil.tocsr()
+
                 rows.append(
                     {
                         "model": model_name + suffix,
@@ -161,6 +253,7 @@ def run_ablation() -> pd.DataFrame:
                     }
                 )
 
+    # ----- Aggregate and save -----
     results = pd.DataFrame(rows)
     full_scores = results[results["ablation"] == "full_input"].set_index("model")
     results["roc_auc_change_from_full"] = results.apply(
@@ -168,15 +261,42 @@ def run_ablation() -> pd.DataFrame:
         axis=1,
     )
     results.to_csv(OUTPUT / "feature_ablation.csv", index=False)
+    preprocessing_metadata_path = PROCESSED / "preprocessing_metadata.json"
+    preprocessing_metadata = json.loads(
+        preprocessing_metadata_path.read_text(encoding="utf-8")
+    )
+    run_metadata = {
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "pipeline_run_id": preprocessing_metadata.get("generated_at_utc"),
+        "python_version": platform.python_version(),
+        "scikit_learn_version": sklearn.__version__,
+        "test_rows": int(len(y_test)),
+        "transformed_features": int(X_test.shape[1]),
+        "pca_components": int(X_test_pca.shape[1]),
+        "decision_rule": "saved estimator.predict() hard labels (default model threshold)",
+        "baseline_ablation": "replace source columns with training-split column means",
+        "pca_ablation": "permute component columns across held-out rows",
+    }
+    (OUTPUT / "ablation_metadata.json").write_text(
+        json.dumps(run_metadata, indent=2), encoding="utf-8"
+    )
+
+    # ----- Plot -----
     plot_data = results[results["ablation"] != "full_input"]
-    pivot = plot_data.pivot(index="ablation", columns="model", values="roc_auc_change_from_full")
+    pivot = plot_data.pivot(
+        index="ablation", columns="model", values="roc_auc_change_from_full"
+    )
     ax = pivot.plot(kind="bar", figsize=(14, 6), width=0.85)
     ax.set_ylabel("ROC-AUC change from full input")
-    ax.set_title("Held-out feature/component-group ablation")
+    ax.set_title(
+        "Held-out feature/component-group ablation\n"
+        "(mean-imputation for baseline models; permutation for PCA models)"
+    )
     ax.axhline(0, color="black", linewidth=0.8)
     plt.tight_layout()
     plt.savefig(OUTPUT / "feature_ablation_roc_auc.png", dpi=160)
     plt.close()
+
     return results
 
 

@@ -1,0 +1,54 @@
+{
+  "generated_at_utc": "2026-11-27T18:01:22.032470+00:00",
+  "pipeline_run_id": "2026-11-27T17:33:23.221871+00:00",
+  "python_version": "3.13.1",
+  "scikit_learn_version": "1.9.1",
+  "train_rows": 215257,
+  "validation_rows": 30751,
+  "test_rows": 61503,
+  "transformed_features": 313,
+  "pca_components": 50,
+  "threshold_selection": "validation F1 maximization; default 0.5 only when validation data is absent",
+  "models": {
+    "decision_tree": {
+      "threshold_source": "val_f1_maximisation",
+      "selected_threshold": 0.62
+    },
+    "random_forest": {
+      "threshold_source": "val_f1_maximisation",
+      "selected_threshold": 0.54
+    },
+    "adaboost": {
+      "threshold_source": "val_f1_maximisation",
+      "selected_threshold": 0.61
+    },
+    "gradient_boosting": {
+      "threshold_source": "val_f1_maximisation",
+      "selected_threshold": 0.65
+    },
+    "xgboost": {
+      "threshold_source": "val_f1_maximisation",
+      "selected_threshold": 0.64
+    },
+    "decision_tree_pca": {
+      "threshold_source": "val_f1_maximisation",
+      "selected_threshold": 0.64
+    },
+    "random_forest_pca": {
+      "threshold_source": "val_f1_maximisation",
+      "selected_threshold": 0.53
+    },
+    "adaboost_pca": {
+      "threshold_source": "val_f1_maximisation",
+      "selected_threshold": 0.6
+    },
+    "gradient_boosting_pca": {
+      "threshold_source": "val_f1_maximisation",
+      "selected_threshold": 0.64
+    },
+    "xgboost_pca": {
+      "threshold_source": "val_f1_maximisation",
+      "selected_threshold": 0.63
+    }
+  }
+}

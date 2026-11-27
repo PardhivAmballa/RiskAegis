@@ -34,6 +34,7 @@ from src.train_models import build_baseline_models, fit_model  # noqa: E402
 SYNTHETIC_ROWS = 3000
 PCA_FIXTURE_MODELS = ("decision_tree", "xgboost")
 HELDOUT_ROWS = 400
+VAL_ROWS = 200
 
 
 @dataclass(frozen=True)
@@ -105,10 +106,21 @@ def synthetic_artifacts(tmp_path_factory: pytest.TempPathFactory) -> SyntheticAr
         fit_model(model, name, X_pca, y)
         joblib.dump(model, models / f"{name}_pca.joblib")
 
-    # Held-out files in the layout written by preprocessing.py / train_models.py (test-only stand-ins).
+    # Held-out test + validation files in the layout written by preprocessing.py / train_models.py.
     sparse.save_npz(processed / "X_test.npz", X[:HELDOUT_ROWS])
     np.save(processed / "y_test.npy", y[:HELDOUT_ROWS].astype("int8"))
     np.save(processed / "X_test_pca.npy", X_pca[:HELDOUT_ROWS])
+
+    # Validation split (new): separate rows, never overlapping with test.
+    val_start = HELDOUT_ROWS
+    val_end = HELDOUT_ROWS + VAL_ROWS
+    sparse.save_npz(processed / "X_val.npz", X[val_start:val_end])
+    np.save(processed / "y_val.npy", y[val_start:val_end].astype("int8"))
+    np.save(processed / "X_val_pca.npy", X_pca[val_start:val_end])
+
+    # Train split (remaining rows, for ablation test)
+    sparse.save_npz(processed / "X_train.npz", X[val_end:])
+    np.save(processed / "y_train.npy", y[val_end:].astype("int8"))
 
     applicants_csv = root / "applicants.csv"
     labelled.drop(columns=["TARGET"]).head(200).to_csv(applicants_csv, index=False)

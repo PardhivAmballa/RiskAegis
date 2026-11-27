@@ -53,8 +53,8 @@ SCORE_NOTE = (
     "The **Default Risk Score** is the model's class-1 score (`predict_proba`). The models were "
     "trained with class re-weighting to counter the 8% default rate, so scores are shifted upward "
     "and are **not calibrated probabilities** — use them to rank applicants, not as a literal "
-    "chance of default. The classification uses the model's own decision rule (score ≥ 0.5), "
-    "which is the rule behind the recall/precision reported in the evaluation."
+    "chance of default. The classification uses the estimator's native `predict()` decision rule "
+    "(normally the 0.5 cutoff; exact ties follow the estimator)."
 )
 
 
@@ -111,7 +111,10 @@ def model_metrics_row(model_key: str) -> pd.Series | None:
     comparison = sup.model_comparison()
     if comparison is None or model_key not in set(comparison["model"]):
         return None
-    return comparison.set_index("model").loc[model_key]
+    row = comparison.set_index("model").loc[model_key]
+    if not isinstance(row, pd.Series):
+        raise ValueError(f"Model comparison report contains duplicate rows for {model_key}")
+    return row
 
 
 def majority_class_accuracy() -> float | None:
@@ -330,7 +333,7 @@ def _dashboard_distribution() -> None:
         st.warning("`reports/model_comparison.json` not found — classification shares unavailable.")
 
     st.markdown("##### Default Risk Score distribution (held-out test set)")
-    predictor, error = sup.get_predictor()
+    predictor, _ = sup.get_predictor()
     if predictor is None or not predictor.available_models():
         st.info("Score distributions need the saved preprocessor, model files and held-out matrices "
                 "(`data/processed/X_test.npz`, `y_test.npy`), which are not available in this environment. "
@@ -381,22 +384,35 @@ def _dashboard_overview() -> None:
     if prep is None:
         st.warning("`data/processed/preprocessing_metadata.json` not found — dataset statistics unavailable.")
     else:
-        train_rows, test_rows = int(prep["train_rows"]), int(prep["test_rows"])
+        train_rows = int(prep["train_rows"])
+        val_rows = int(prep.get("val_rows", 0))
+        test_rows = int(prep["test_rows"])
         numerical = prep.get("numerical_features", [])
         raw_features = len(numerical) - int("DAYS_EMPLOYED_IS_PLACEHOLDER" in numerical)
         raw_features += len(prep.get("categorical_features", []))
         cols = st.columns(4)
-        cols[0].metric("Applicants", f"{train_rows + test_rows:,}")
-        cols[1].metric("Training applicants", f"{train_rows:,}", f"{test_rows:,} held out for testing",
+        cols[0].metric("Applicants", f"{train_rows + val_rows + test_rows:,}")
+        split_note = (
+            f"{val_rows:,} validation; {test_rows:,} held out for testing"
+            if val_rows
+            else f"{test_rows:,} held out for testing"
+        )
+        cols[1].metric("Training applicants", f"{train_rows:,}", split_note,
                        delta_color="off", delta_arrow="off")
         cols[2].metric("Raw input features", f"{raw_features}")
         cols[3].metric("Model features (encoded)", f"{int(prep['transformed_columns'])}")
         counts = (train_meta or {}).get("train_class_counts")
         if counts:
             pos, neg = int(counts.get("1", 0)), int(counts.get("0", 0))
+            split_description = (
+                "stratified 70/10/20 (train/validation/test)"
+                if val_rows
+                else "stratified 80/20 (train/test)"
+            )
             st.caption(
                 f"Training split default rate (TARGET = 1): **{pos / (pos + neg):.2%}** "
-                f"({pos:,} of {pos + neg:,}). Split: stratified 80/20, seed {prep.get('random_state')}. "
+                f"({pos:,} of {pos + neg:,}). Split: {split_description}, "
+                f"seed {prep.get('random_state')}. "
                 f"TARGET = 1 means payment difficulties on early instalments — not necessarily a confirmed charge-off."
             )
 
@@ -700,11 +716,19 @@ def waterfall_chart(explanation: LocalExplanation, top_n: int = 10) -> alt.Layer
     """Horizontal waterfall: base value -> top contributions -> other features -> applicant output."""
     contrib = explanation.contributions
     top = contrib.head(top_n)
-    rest = contrib.iloc[top_n:]["contribution"].sum()
-    steps = [(f"{r.feature}", r.contribution) for r in top.itertuples()]
+    rest = float(pd.to_numeric(contrib.iloc[top_n:]["contribution"], errors="raise").sum())
+    numeric_contributions = np.asarray(
+        pd.to_numeric(top["contribution"], errors="raise"), dtype=np.float64
+    )
+    steps: list[tuple[str, float]] = [
+        (str(feature), value)
+        for feature, value in zip(
+            top["feature"].tolist(), numeric_contributions.tolist()
+        )
+    ]
     if len(contrib) > top_n:
         steps.append((f"{len(contrib) - top_n} other features", rest))
-    rows, running = [], explanation.base_value
+    rows, running = [], float(explanation.base_value)
     for order, (label, value) in enumerate(steps):
         rows.append({"order": order, "step": label, "start": running, "end": running + value,
                      "contribution": value, "effect": "Raises risk" if value >= 0 else "Lowers risk"})
@@ -938,7 +962,8 @@ def page_comparison() -> None:
         if majority is not None else "below the accuracy of always predicting 'no default'"
     )
     st.caption(
-        "Recall, precision, F1 and accuracy refer to the default class (TARGET = 1) at each model's 0.5 decision "
+        "Recall, precision, F1 and accuracy refer to the default class (TARGET = 1) at the explicit ≥0.5 "
+        "probability threshold "
         f"rule. Class re-weighting trades accuracy for recall, so accuracy is {baseline_text} — ROC-AUC and "
         "PR-AUC are the primary comparison metrics."
     )
@@ -986,6 +1011,8 @@ def page_comparison() -> None:
     else:
         st.info("Baseline and PCA results are not both available.")
 
+    _ablation_section()
+
     errors = sup.error_summary()
     if errors is not None:
         st.subheader("Errors on the test set")
@@ -1032,7 +1059,8 @@ def _error_segment_section() -> None:
         segment = st.selectbox("Segment", sorted(segments["segment"].unique()), key="err_segment",
                                help="Numeric features are split into held-out quartiles (Q1 = lowest values).")
     with c2:
-        metric = st.selectbox("Error measure", list(SEGMENT_METRICS), format_func=SEGMENT_METRICS.get,
+        metric = st.selectbox("Error measure", list(SEGMENT_METRICS),
+                              format_func=lambda key: SEGMENT_METRICS[key],
                               key="err_metric")
     with c3:
         variants = st.multiselect("Models", sorted(segments["Model"].unique(), key=lambda m: ("PCA" in m, m)),
@@ -1057,7 +1085,8 @@ def _error_segment_section() -> None:
     )
     st.altair_chart(chart, width="stretch")
     st.caption(
-        "From reports/analysis/error_rates_by_segment.csv (held-out test set, decision rule score ≥ 0.5). "
+        "From reports/analysis/error_rates_by_segment.csv (held-out test set, each estimator's native "
+        "`predict()` hard-label rule). "
         "These are descriptive error rates: small segments can be unstable (hover for row counts), and they are "
         "not a causal or fairness assessment."
     )
@@ -1073,6 +1102,92 @@ def _error_segment_section() -> None:
     if plot.exists():
         with st.expander("Saved plot: false positives vs missed defaults by model"):
             st.image(str(plot), width="stretch")
+    overlap = sup.false_negative_overlap()
+    if overlap is not None:
+        st.subheader("Cross-model missed-default overlap")
+        st.dataframe(
+            overlap.sort_values("shared_missed_defaults", ascending=False),
+            hide_index=True,
+            width="stretch",
+        )
+        overlap_plot = sup.ANALYSIS_DIR / "false_negative_overlap.png"
+        if overlap_plot.exists():
+            st.image(str(overlap_plot), width="stretch")
+        st.caption(
+            "Pairwise intersection and Jaccard similarity of each model's false-negative "
+            "set on the same held-out applicants."
+        )
+
+
+def _ablation_section() -> None:
+    """Show the selected feature/component ablation analysis and its outputs."""
+    data = sup.feature_ablation()
+    st.subheader("Feature and PCA ablation")
+    if data is None:
+        st.info(
+            "`reports/analysis/feature_ablation.csv` is unavailable. Run "
+            "`python src/analysis/ablation.py`."
+        )
+        return
+    models = sorted(data["model"].unique(), key=lambda name: (name.endswith("_pca"), name))
+    default = models.index("xgboost") if "xgboost" in models else 0
+    model_name = st.selectbox(
+        "Ablation model", models, index=default,
+        format_func=lambda value: model_display_name(value),
+        key="ablation_model",
+    )
+    subset = data[(data["model"] == model_name) & (data["ablation"] != "full_input")].copy()
+    if subset.empty:
+        st.info("No ablation groups were saved for this model.")
+        return
+    chart = (
+        alt.Chart(subset, title="ROC-AUC change from full input")
+        .mark_bar()
+        .encode(
+            y=alt.Y("ablation:N", sort="-x", title=None, axis=category_axis()),
+            x=alt.X("roc_auc_change_from_full:Q", title="ROC-AUC change"),
+            color=alt.Color("ablation_type:N", legend=alt.Legend(title="Method")),
+            tooltip=[
+                "ablation",
+                "ablation_type",
+                alt.Tooltip("roc_auc_change_from_full:Q", format=".4f"),
+                alt.Tooltip("pr_auc:Q", format=".4f"),
+                alt.Tooltip("class_1_recall:Q", format=".4f"),
+            ],
+        )
+        .properties(height=280)
+    )
+    st.altair_chart(chart, width="stretch")
+    st.dataframe(
+        subset[
+            [
+                "ablation",
+                "removed_columns",
+                "roc_auc",
+                "roc_auc_change_from_full",
+                "pr_auc",
+                "f1",
+                "class_1_recall",
+            ]
+        ].rename(
+            columns={
+                "ablation": "Feature/component group",
+                "removed_columns": "Columns",
+                "roc_auc": "ROC-AUC",
+                "roc_auc_change_from_full": "ROC-AUC change",
+                "pr_auc": "PR-AUC",
+                "f1": "F1",
+                "class_1_recall": "Class-1 recall",
+            }
+        ),
+        hide_index=True,
+        width="stretch",
+    )
+    st.caption(
+        "Baseline features are replaced by training-column means; PCA components are "
+        "permuted across held-out rows. Metrics use each estimator's default hard-label "
+        "rule. See `reports/analysis/analysis_findings.md` for interpretations."
+    )
 
 
 def page_explainability() -> None:
@@ -1090,16 +1205,27 @@ def page_explainability() -> None:
     subset = data[data["model"] == key].copy()
     subset["Feature"] = subset["feature"].map(sup.clean_feature_name)
     sample_rows = int(subset["sample_rows"].iloc[0]) if "sample_rows" in subset else None
+    background_rows = int(subset["background_rows"].iloc[0]) if "background_rows" in subset else None
+    explanation_scale = (
+        str(subset["explanation_scale"].iloc[0])
+        if "explanation_scale" in subset
+        else "not recorded"
+    )
     top_n = st.slider("Features to show", 5, 30, 15)
 
     sample_text = (f"a stratified sample of **{sample_rows} held-out applicants** (small sample — treat "
                    "rankings as indicative)" if sample_rows else "a held-out sample")
-    st.info(
-        f"SHAP values were computed on {sample_text}. Mean |SHAP| measures how strongly a feature moves this "
-        "model's score; scales differ between models (log-odds for boosting, probability for forests), so compare "
-        "rankings, not magnitudes, across models."
+    background_text = (
+        f" Background: **{background_rows} training applicants**, separate from the explained rows."
+        if background_rows
+        else ""
     )
-    if key.endswith("_pca"):
+    st.info(
+        f"SHAP values were computed on {sample_text}.{background_text} "
+        f"The output scale for this model is **{explanation_scale}**; compare feature rankings, "
+        "not SHAP magnitudes, across model families."
+    )
+    if isinstance(key, str) and key.endswith("_pca"):
         st.caption("PCA models use principal components (PC_01 …), which mix many original variables; their "
                    "explanations do not map to individual applicant fields.")
     shap_max = subset["mean_abs_shap"].abs().max()
@@ -1136,6 +1262,19 @@ def page_explainability() -> None:
             st.image(str(image), width="stretch")
         else:
             st.caption(f"`{sup.relative(image)}` is not available.")
+
+    pdp_image = sup.ANALYSIS_DIR / f"{key}_pdp_ice.png"
+    with st.expander("How feature changes affect predicted default scores (PDP and ICE)"):
+        if pdp_image.exists():
+            st.image(str(pdp_image), width="stretch")
+            st.caption(
+                "Curves show class-1 predict_proba responses over selected held-out feature "
+                "ranges; ICE lines are individual applicants and the PDP is their average."
+            )
+        else:
+            st.info(
+                "PDP/ICE plots are unavailable. Run `python src/analysis/explainability.py`."
+            )
 
     with st.expander("Full explanation table"):
         st.dataframe(
@@ -1257,7 +1396,7 @@ def page_policy(predictor: RiskPredictor) -> None:
     with c1:
         threshold = st.slider("Decline applicants with Default Risk Score ≥", 0.0, 1.0, 0.5, 0.01,
                               key="policy_threshold",
-                              help="0.50 reproduces the model's own predict() rule used in the evaluation.")
+                              help=                              "0.50 approximates the model's default rule; exact probability ties may follow estimator-specific handling.")
     with c2:
         cost_fn = st.number_input("Cost of a missed default (FN)", min_value=0.0, value=10.0, step=1.0,
                                   key="policy_cost_fn")
@@ -1296,6 +1435,9 @@ def page_policy(predictor: RiskPredictor) -> None:
         st.altair_chart(hist + rule, width="stretch")
         return
 
+    if outcome.fn is None or outcome.fp is None:
+        raise RuntimeError("Labeled applicants did not produce confusion-matrix counts")
+
     cols[2].metric("Recall (defaults caught)", f"{outcome.recall:.1%}")
     cols[3].metric("Precision", f"{outcome.precision:.1%}",
                    help="Share of declined applicants who actually had payment difficulties.")
@@ -1317,6 +1459,8 @@ def page_policy(predictor: RiskPredictor) -> None:
     references = policy.reference_policies(labels, cost_fn, cost_fp)
     approve_all = float(references.loc[references["policy"] == "Approve everyone", "cost"].iloc[0])
     model_rule = policy.threshold_outcome(scores, 0.5, labels)
+    if model_rule.fn is None or model_rule.fp is None:
+        raise RuntimeError("Labeled applicants did not produce default-rule confusion counts")
 
     cols = st.columns(4)
     cols[0].metric("Cost at threshold", f"{current_cost:,.0f}",

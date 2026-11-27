@@ -76,7 +76,8 @@ def test_prediction_pages_explain_missing_artifacts(app_env, tmp_path, page):
 
 def test_dashboard_matches_committed_files(app_env, tmp_path):
     app_env(tmp_path, tmp_path)
-    shown = metrics(open_page(DASHBOARD))
+    dashboard = open_page(DASHBOARD)
+    shown = metrics(dashboard)
 
     prep = json.loads((REPO / "data/processed/preprocessing_metadata.json").read_text(encoding="utf-8"))
     training = json.loads((REPO / "models/training_metadata.json").read_text(encoding="utf-8"))
@@ -85,10 +86,18 @@ def test_dashboard_matches_committed_files(app_env, tmp_path):
     numerical = prep["numerical_features"]
     raw_features = len(numerical) - ("DAYS_EMPLOYED_IS_PLACEHOLDER" in numerical) + len(prep["categorical_features"])
 
-    assert shown["Applicants"] == f"{prep['train_rows'] + prep['test_rows']:,}"
+    val_rows = prep.get("val_rows", 0)
+    assert shown["Applicants"] == f"{prep['train_rows'] + val_rows + prep['test_rows']:,}"
     assert shown["Training applicants"] == f"{prep['train_rows']:,}"
     held_out = next(m for m in open_page(DASHBOARD).metric if m.label == "Training applicants")
-    assert held_out.delta == f"{prep['test_rows']:,} held out for testing"
+    expected_split_note = (
+        f"{val_rows:,} validation; {prep['test_rows']:,} held out for testing"
+        if val_rows
+        else f"{prep['test_rows']:,} held out for testing"
+    )
+    assert held_out.delta == expected_split_note
+    expected_split = "stratified 70/10/20" if val_rows else "stratified 80/20"
+    assert any(expected_split in str(caption.value) for caption in dashboard.caption)
     assert shown["Raw input features"] == str(raw_features)
     assert shown["Model features (encoded)"] == str(prep["transformed_columns"])
     assert shown["Models trained"] == str(len(training["models"]) + len(pca["models"]))
@@ -102,11 +111,15 @@ def test_comparison_and_explainability_interactions(app_env, tmp_path):
     at = open_page(COMPARISON)
     at.selectbox(key="cm_model").set_value("xgboost_pca").run()
     assert not at.exception
+    if (REPO / "reports/analysis/feature_ablation.csv").exists():
+        at.selectbox(key="ablation_model").set_value("xgboost").run()
+        assert not at.exception
+        assert any("Feature and PCA ablation" in str(item.value) for item in at.subheader)
 
     at = open_page(EXPLAIN)
     at.selectbox(key="xai_model").set_value("adaboost").run()
-    assert not at.exception
-    assert any("numerically implausible" in w.value for w in at.warning)
+    assert not at.exception and not at.warning
+    assert any("SHAP values were computed" in item.value for item in at.info)
     at.selectbox(key="xai_model").set_value("xgboost_pca").run()
     assert not at.exception and not at.warning
 

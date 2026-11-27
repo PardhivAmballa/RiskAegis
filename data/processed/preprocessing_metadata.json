@@ -1,6 +1,11 @@
 {
+  "generated_at_utc": "2026-11-27T17:33:23.221871+00:00",
+  "python_version": "3.13.1",
+  "scikit_learn_version": "1.9.1",
   "random_state": 42,
   "test_size": 0.2,
+  "val_size": 0.1,
+  "val_note": "Validation split carved from training rows after test split. Used for threshold selection in evaluate.py; never for fitting.",
   "target": "TARGET",
   "target_definition": "1 indicates payment difficulties in early installments; not necessarily a confirmed charge-off",
   "applicant_id": "SK_ID_CURR",
@@ -448,7 +453,8 @@
     "categorical__EMERGENCYSTATE_MODE_Yes",
     "categorical__EMERGENCYSTATE_MODE___MISSING__"
   ],
-  "train_rows": 246008,
+  "train_rows": 215257,
+  "val_rows": 30751,
   "test_rows": 61503,
   "transformed_columns": 313
 }

@@ -2,18 +2,33 @@
 
 Inputs: application_train.csv. Outputs: CSR matrices, NumPy targets/IDs,
 the fitted ColumnTransformer, and JSON metadata under data/processed/.
-All fitting is performed only on the 80% training split.
+The preprocessing transform is fitted only on the 70% training split; the
+validation and test splits are transformed without refitting.
+
+Inference path
+--------------
+``apply_feature_handling`` is the only function called at inference time
+(by ``src/predict.py``).  It is deterministic, requires no fitted state, and
+does NOT require ``TARGET`` or ``SK_ID_CURR``.
+
+``prepare_features`` is the training-time entry point. It also accepts
+unlabelled rows when inference callers explicitly set ``require_target=False``.
+By default, it requires a target and returns ``(features, target, ids_or_None)``.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import platform
+from datetime import datetime, timezone
 from pathlib import Path
+from typing import Optional
 
 import joblib
 import numpy as np
 import pandas as pd
+import sklearn
 from scipy import sparse
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
@@ -55,15 +70,51 @@ def load_application_data(path: Path | None = None, nrows: int | None = None) ->
     return data
 
 
-def prepare_features(data: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series, pd.Series]:
+def prepare_features(
+    data: pd.DataFrame,
+    require_target: bool = True,
+) -> tuple[pd.DataFrame, Optional[pd.Series], Optional[pd.Series]]:
     """Separate IDs/target and return model features.
 
     SK_ID_CURR and TARGET are never model inputs. DAYS_EMPLOYED=365243 is
     converted to missing and retained as DAYS_EMPLOYED_IS_PLACEHOLDER.
+
+    Parameters
+    ----------
+    data:
+        Input DataFrame.  For training it must contain ``TARGET`` and
+        ``SK_ID_CURR``.  For inference it may omit ``TARGET`` (and optionally
+        ``SK_ID_CURR``).
+    require_target:
+        If ``True`` (the default for training callers) a missing ``TARGET``
+        column raises ``ValueError``.  Set to ``False`` only when calling
+        from inference code that deliberately supplies unlabelled rows.
+
+    Returns
+    -------
+    features : pd.DataFrame
+        Feature DataFrame without IDs or target.
+    target : pd.Series or None
+        Binary target series, or ``None`` when ``TARGET`` is absent.
+    applicant_ids : pd.Series or None
+        ``SK_ID_CURR`` series, or ``None`` when the column is absent.
     """
-    applicant_ids = data["SK_ID_CURR"].copy()
-    target = data["TARGET"].astype("int8").copy()
-    features = apply_feature_handling(data.drop(columns=["SK_ID_CURR", "TARGET"]))
+    if require_target and "TARGET" not in data.columns:
+        raise ValueError(
+            "TARGET column is required for training. "
+            "Pass require_target=False for inference on unlabelled data."
+        )
+
+    applicant_ids: Optional[pd.Series] = None
+    if "SK_ID_CURR" in data.columns:
+        applicant_ids = data["SK_ID_CURR"].copy()
+
+    target: Optional[pd.Series] = None
+    drop_cols = [c for c in ("SK_ID_CURR", "TARGET") if c in data.columns]
+    if "TARGET" in data.columns:
+        target = data["TARGET"].astype("int8").copy()
+
+    features = apply_feature_handling(data.drop(columns=drop_cols))
     return features, target, applicant_ids
 
 
@@ -131,10 +182,13 @@ def build_preprocessor(
 def save_artifacts(
     preprocessor: ColumnTransformer,
     X_train: sparse.spmatrix,
+    X_val: sparse.spmatrix,
     X_test: sparse.spmatrix,
     y_train: pd.Series,
+    y_val: pd.Series,
     y_test: pd.Series,
     applicant_ids_train: pd.Series,
+    applicant_ids_val: pd.Series,
     applicant_ids_test: pd.Series,
     numerical_features: list[str],
     categorical_features: list[str],
@@ -142,22 +196,41 @@ def save_artifacts(
 ) -> None:
     """Persist reusable outputs.
 
-    X_train/X_test are CSR float matrices; y and applicant arrays are 1-D NumPy
-    arrays; preprocessor.joblib is fitted only on training data.
+    X_train/X_val/X_test are CSR float matrices; y and applicant arrays are
+    1-D NumPy arrays; preprocessor.joblib is fitted only on training data.
+
+    Validation split (X_val / y_val) is used for threshold selection in
+    evaluate.py.  It is **never** used to fit any model or preprocessor step.
     """
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
     sparse.save_npz(PROCESSED_DIR / "X_train.npz", sparse.csr_matrix(X_train))
+    sparse.save_npz(PROCESSED_DIR / "X_val.npz", sparse.csr_matrix(X_val))
     sparse.save_npz(PROCESSED_DIR / "X_test.npz", sparse.csr_matrix(X_test))
     np.save(PROCESSED_DIR / "y_train.npy", y_train.to_numpy())
+    np.save(PROCESSED_DIR / "y_val.npy", y_val.to_numpy())
     np.save(PROCESSED_DIR / "y_test.npy", y_test.to_numpy())
     np.save(PROCESSED_DIR / "applicant_ids_train.npy", applicant_ids_train.to_numpy())
+    np.save(PROCESSED_DIR / "applicant_ids_val.npy", applicant_ids_val.to_numpy())
     np.save(PROCESSED_DIR / "applicant_ids_test.npy", applicant_ids_test.to_numpy())
     joblib.dump(preprocessor, PROCESSED_DIR / "preprocessor.joblib")
 
+    n_transformed = int(X_train.shape[1])
+    run_metadata = {
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "python_version": platform.python_version(),
+        "scikit_learn_version": sklearn.__version__,
+    }
+
     metadata = {
+        **run_metadata,
         "random_state": RANDOM_STATE,
         "test_size": 0.20,
+        "val_size": 0.10,
+        "val_note": (
+            "Validation split carved from training rows after test split. "
+            "Used for threshold selection in evaluate.py; never for fitting."
+        ),
         "target": "TARGET",
         "target_definition": (
             "1 indicates payment difficulties in early installments; "
@@ -172,8 +245,9 @@ def save_artifacts(
         "categorical_features": categorical_features,
         "transformed_feature_names": feature_names,
         "train_rows": int(X_train.shape[0]),
+        "val_rows": int(X_val.shape[0]),
         "test_rows": int(X_test.shape[0]),
-        "transformed_columns": int(X_train.shape[1]),
+        "transformed_columns": n_transformed,
     }
     with (PROCESSED_DIR / "preprocessing_metadata.json").open(
         "w", encoding="utf-8"
@@ -191,22 +265,56 @@ def save_artifacts(
     ) as handle:
         json.dump(feature_metadata, handle, indent=2)
 
+    # Keep artifact_manifest in sync with actual shapes.
+    manifest = {
+        "X_train.npz": f"scipy CSR sparse matrix; shape ({X_train.shape[0]}, {n_transformed})",
+        "X_val.npz": f"scipy CSR sparse matrix; shape ({X_val.shape[0]}, {n_transformed})",
+        "X_test.npz": f"scipy CSR sparse matrix; shape ({X_test.shape[0]}, {n_transformed})",
+        "X_train_pca.npy": f"NumPy float array; shape ({X_train.shape[0]}, 50) — written by train_models.py",
+        "X_val_pca.npy": f"NumPy float array; shape ({X_val.shape[0]}, 50) — written by train_models.py",
+        "X_test_pca.npy": f"NumPy float array; shape ({X_test.shape[0]}, 50) — written by train_models.py",
+        "y_train.npy": f"NumPy int8 target; shape ({X_train.shape[0]},)",
+        "y_val.npy": f"NumPy int8 target; shape ({X_val.shape[0]},)",
+        "y_test.npy": f"NumPy int8 target; shape ({X_test.shape[0]},)",
+        "applicant_ids_train.npy": f"NumPy SK_ID_CURR array; shape ({X_train.shape[0]},)",
+        "applicant_ids_val.npy": f"NumPy SK_ID_CURR array; shape ({X_val.shape[0]},)",
+        "applicant_ids_test.npy": f"NumPy SK_ID_CURR array; shape ({X_test.shape[0]},)",
+        "preprocessor.joblib": "fitted sklearn ColumnTransformer; training data only",
+        "preprocessing_metadata.json": "split, target, placeholder, and feature metadata",
+        "feature_metadata.json": "numerical/categorical names and excluded identifiers",
+        "leakage_guard": "SK_ID_CURR and TARGET excluded from model inputs",
+    }
+    with (PROCESSED_DIR / "artifact_manifest.json").open("w", encoding="utf-8") as handle:
+        json.dump(manifest, handle, indent=2)
+
 
 def preprocess_application_data(
     nrows: int | None = None,
 ) -> dict[str, object]:
-    """Run Home Credit preprocessing and persist all reusable outputs."""
+    """Run Home Credit preprocessing and persist all reusable outputs.
+
+    Split strategy (leakage-safe)
+    -----------------------------
+    1. Stratified 80/20 train+val / test split.
+    2. The 80% portion is further split 10% (of original) to form a validation
+       set.  Final proportions: ~70% train, ~10% val, ~20% test.
+    3. The preprocessor (imputers + scaler + encoder) is fitted on training
+       rows only and then applied to val and test without refitting.
+    4. The validation split is saved as X_val / y_val for threshold selection
+       in evaluate.py; it is never used for model fitting.
+    """
     data = load_application_data(nrows=nrows)
     features, target, applicant_ids = prepare_features(data)
     numerical_features, categorical_features = identify_feature_types(features)
 
+    # --- Step 1: carve out final held-out test set (20%) ---
     (
-        features_train,
+        features_trainval,
         features_test,
-        y_train,
+        y_trainval,
         y_test,
-        applicant_ids_train,
-        applicant_ids_test,
+        ids_trainval,
+        ids_test,
     ) = train_test_split(
         features,
         target,
@@ -216,41 +324,71 @@ def preprocess_application_data(
         stratify=target,
     )
 
+    # --- Step 2: split remaining 80% into train (87.5% of 80% ≈ 70%) and val ---
+    # val_size relative to trainval such that val ≈ 10% of full dataset.
+    val_fraction_of_trainval = 0.10 / 0.80  # ≈ 0.125
+    (
+        features_train,
+        features_val,
+        y_train,
+        y_val,
+        ids_train,
+        ids_val,
+    ) = train_test_split(
+        features_trainval,
+        y_trainval,
+        ids_trainval,
+        test_size=val_fraction_of_trainval,
+        random_state=RANDOM_STATE,
+        stratify=y_trainval,
+    )
+
+    # --- Step 3: fit preprocessor on training rows only ---
     preprocessor = build_preprocessor(numerical_features, categorical_features)
     X_train = preprocessor.fit_transform(features_train)
+    X_val = preprocessor.transform(features_val)
     X_test = preprocessor.transform(features_test)
-    if sparse.issparse(X_train):
-        X_train = sparse.csr_matrix(X_train)
-    if sparse.issparse(X_test):
-        X_test = sparse.csr_matrix(X_test)
+
+    X_train = sparse.csr_matrix(X_train)
+    X_val = sparse.csr_matrix(X_val)
+    X_test = sparse.csr_matrix(X_test)
+
+    train_shape = X_train.shape
+    val_shape = X_val.shape
+    test_shape = X_test.shape
+    if train_shape is None or val_shape is None or test_shape is None:
+        raise ValueError("Preprocessed matrices must have defined shapes")
 
     try:
         feature_names = preprocessor.get_feature_names_out().tolist()
     except AttributeError:
-        feature_names = [
-            f"{index}" for index in range(X_train.shape[1])
-        ]
+        feature_names = [f"{index}" for index in range(train_shape[1])]
 
     save_artifacts(
         preprocessor,
         X_train,
+        X_val,
         X_test,
         y_train,
+        y_val,
         y_test,
-        applicant_ids_train,
-        applicant_ids_test,
+        ids_train,
+        ids_val,
+        ids_test,
         numerical_features,
         categorical_features,
         feature_names,
     )
 
     return {
-        "train_rows": X_train.shape[0],
-        "test_rows": X_test.shape[0],
-        "transformed_columns": X_train.shape[1],
+        "train_rows": train_shape[0],
+        "val_rows": val_shape[0],
+        "test_rows": test_shape[0],
+        "transformed_columns": train_shape[1],
         "numerical_features": len(numerical_features),
         "categorical_features": len(categorical_features),
         "train_target_counts": y_train.value_counts().sort_index().to_dict(),
+        "val_target_counts": y_val.value_counts().sort_index().to_dict(),
         "test_target_counts": y_test.value_counts().sort_index().to_dict(),
         "output_dir": str(PROCESSED_DIR),
     }

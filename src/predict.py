@@ -184,7 +184,7 @@ class RiskPredictor:
 
         self.numerical_features: list[str] = []
         self.categorical_features: list[str] = []
-        for name, _transformer, columns in self.preprocessor.transformers_:
+        for name, _, columns in self.preprocessor.transformers_:
             if name == "numerical":
                 self.numerical_features = [str(c) for c in columns]
             elif name == "categorical":
@@ -362,9 +362,12 @@ class RiskPredictor:
         """Apply the saved, training-fitted ColumnTransformer."""
         matrix = self.preprocessor.transform(features)
         matrix = sparse.csr_matrix(matrix)
-        if matrix.shape[1] != self.n_transformed:
+        matrix_shape = matrix.shape
+        if matrix_shape is None:
+            raise ArtifactError("Preprocessor produced a matrix with no defined shape")
+        if matrix_shape[1] != self.n_transformed:
             raise ArtifactError(
-                f"Preprocessor produced {matrix.shape[1]} columns; expected {self.n_transformed}"
+                f"Preprocessor produced {matrix_shape[1]} columns; expected {self.n_transformed}"
             )
         return matrix
 

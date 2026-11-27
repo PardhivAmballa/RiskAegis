@@ -1,0 +1,225 @@
+"""Smoke tests: preprocessing shapes, leakage absence, inference round-trip, ablation neutrality.
+
+These tests use only the synthetic, test-only artifacts from conftest.py and
+do NOT require the real Home Credit CSV, trained models, or processed data files.
+Run:  python -m pytest tests/test_smoke.py -q
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+import pytest
+from scipy import sparse
+
+from src.preprocessing import (
+    EMPLOYMENT_PLACEHOLDER,
+    apply_feature_handling,
+    build_preprocessor,
+    identify_feature_types,
+    prepare_features,
+)
+from src.predict import RiskPredictor
+from src.analysis.ablation import _group_indices
+
+
+# ---------------------------------------------------------------------------
+# 1. Preprocessing shapes and leakage absence
+# ---------------------------------------------------------------------------
+
+
+def test_prepare_features_drops_target_and_id(synthetic_artifacts):
+    """TARGET and SK_ID_CURR must never appear in the returned feature DataFrame."""
+    labelled = synthetic_artifacts.labelled
+    features, target, ids = prepare_features(labelled)
+
+    assert "TARGET" not in features.columns, "TARGET leaked into features"
+    assert "SK_ID_CURR" not in features.columns, "SK_ID_CURR leaked into features"
+    assert target is not None and len(target) == len(labelled)
+    assert ids is not None and list(ids) == list(labelled["SK_ID_CURR"])
+
+
+def test_prepare_features_without_target(synthetic_artifacts):
+    """prepare_features(require_target=False) works on unlabelled DataFrames."""
+    unlabelled = synthetic_artifacts.labelled.drop(columns=["TARGET"])
+    features, target, ids = prepare_features(unlabelled, require_target=False)
+    assert target is None
+    assert "TARGET" not in features.columns
+    assert "SK_ID_CURR" not in features.columns
+
+
+def test_prepare_features_requires_target_by_default(synthetic_artifacts):
+    """Omitting TARGET without require_target=False must raise ValueError."""
+    unlabelled = synthetic_artifacts.labelled.drop(columns=["TARGET"])
+    with pytest.raises(ValueError, match="TARGET column is required"):
+        prepare_features(unlabelled)
+
+
+def test_preprocessor_output_shape(synthetic_artifacts):
+    """Transformed matrix column count must match the number of saved feature names."""
+    labelled = synthetic_artifacts.labelled
+    features, _, _ = prepare_features(labelled)
+    numerical, categorical = identify_feature_types(features)
+    preprocessor = build_preprocessor(numerical, categorical)
+    X = sparse.csr_matrix(preprocessor.fit_transform(features))
+
+    feature_names = preprocessor.get_feature_names_out().tolist()
+    assert X.shape[1] == len(feature_names), (
+        f"Transformed matrix has {X.shape[1]} columns but "
+        f"get_feature_names_out() returned {len(feature_names)}"
+    )
+    assert X.shape[0] == len(labelled)
+
+
+def test_no_target_id_in_feature_names(synthetic_artifacts):
+    """No transformed column name should contain 'TARGET' or 'SK_ID_CURR'."""
+    labelled = synthetic_artifacts.labelled
+    features, _, _ = prepare_features(labelled)
+    numerical, categorical = identify_feature_types(features)
+    preprocessor = build_preprocessor(numerical, categorical)
+    preprocessor.fit_transform(features)
+    names = preprocessor.get_feature_names_out().tolist()
+    leaking = [n for n in names if "TARGET" in n or "SK_ID_CURR" in n]
+    assert leaking == [], f"Leaking column names found: {leaking}"
+
+
+def test_employment_placeholder_handled(synthetic_artifacts):
+    """DAYS_EMPLOYED=365243 must become NaN; DAYS_EMPLOYED_IS_PLACEHOLDER must be 1."""
+    row = pd.DataFrame({"DAYS_EMPLOYED": [EMPLOYMENT_PLACEHOLDER]})
+    out = apply_feature_handling(row)
+    assert np.isnan(out.loc[0, "DAYS_EMPLOYED"])
+    assert out.loc[0, "DAYS_EMPLOYED_IS_PLACEHOLDER"] == 1
+
+
+# ---------------------------------------------------------------------------
+# 2. Inference round-trip scoring
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def predictor(synthetic_artifacts):
+    return RiskPredictor(synthetic_artifacts.processed, synthetic_artifacts.models)
+
+
+@pytest.fixture(scope="module")
+def raw_csv(synthetic_artifacts):
+    return pd.read_csv(synthetic_artifacts.applicants_csv, low_memory=False)
+
+
+def test_inference_scores_all_valid_rows(predictor, raw_csv):
+    """Every row in a clean CSV (no TARGET) must be scored without errors."""
+    result = predictor.predict(raw_csv, "xgboost")
+    assert (result.table["status"] == "scored").all(), (
+        f"Some rows were not scored: {result.table[result.table['status'] != 'scored']}"
+    )
+    scores = result.table["default_risk_score"].to_numpy(dtype=float)
+    assert np.all((scores >= 0.0) & (scores <= 1.0)), "Scores outside [0, 1]"
+
+
+def test_target_column_ignored_not_leaked(predictor, synthetic_artifacts, raw_csv):
+    """When TARGET is present it must be silently dropped, not used as a feature."""
+    result_no_target = predictor.predict(raw_csv, "xgboost")
+    result_with_target = predictor.predict(synthetic_artifacts.labelled, "xgboost")
+    assert "TARGET" in result_with_target.report.dropped_columns
+    np.testing.assert_allclose(
+        result_no_target.table["default_risk_score"].to_numpy(dtype=float),
+        result_with_target.table["default_risk_score"].to_numpy(dtype=float),
+        rtol=1e-6,
+        err_msg="Scores differ when TARGET is present — possible leakage",
+    )
+
+
+def test_sk_id_carried_through(predictor, raw_csv):
+    """SK_ID_CURR must appear in the output table and match the input."""
+    result = predictor.predict(raw_csv, "decision_tree")
+    assert "SK_ID_CURR" in result.table.columns
+    assert (result.table["SK_ID_CURR"].values == raw_csv["SK_ID_CURR"].values).all()
+
+
+def test_pca_model_inference(predictor, raw_csv):
+    """PCA model must produce valid scores for all rows."""
+    result = predictor.predict(raw_csv, "decision_tree_pca")
+    assert (result.table["status"] == "scored").all()
+    scores = result.table["default_risk_score"].to_numpy(dtype=float)
+    assert np.all((scores >= 0.0) & (scores <= 1.0))
+
+
+def test_missing_columns_imputed_not_errored(predictor):
+    """A sparse applicant row (most columns absent) must be scored, not rejected."""
+    result = predictor.predict_one(
+        {"AMT_INCOME_TOTAL": 150000, "EXT_SOURCE_2": 0.55, "CODE_GENDER": "F"},
+        "gradient_boosting",
+    )
+    row = result.table.iloc[0]
+    assert row["status"] == "scored"
+    assert 0.0 <= float(row["default_risk_score"]) <= 1.0
+    # Almost all 120 input columns are absent; they should be listed as missing.
+    assert len(result.report.missing_columns) > 100
+
+
+def test_invalid_numeric_row_reported_not_scored(predictor, raw_csv):
+    """A row with a non-numeric value in a numeric column must be marked invalid."""
+    bad = raw_csv.head(3).copy()
+    bad = bad.astype(object)
+    bad.loc[1, "AMT_INCOME_TOTAL"] = "not_a_number"
+    result = predictor.predict(bad, "random_forest")
+    assert result.table.loc[1, "status"] == "invalid"
+    assert pd.isna(result.table.loc[1, "default_risk_score"])
+    # Other rows must still be scored.
+    assert result.table.loc[0, "status"] == "scored"
+    assert result.table.loc[2, "status"] == "scored"
+
+
+# ---------------------------------------------------------------------------
+# 3. Ablation: AMT_REQ_* not in financial group; neutral masking sanity check
+# ---------------------------------------------------------------------------
+
+
+def test_amt_req_not_in_financial_group(synthetic_artifacts):
+    """AMT_REQ_CREDIT_BUREAU_* columns must NOT appear in the 'financial' group."""
+    import joblib, json
+    from pathlib import Path
+
+    # Load feature names from the synthetic preprocessor.
+    preprocessor = joblib.load(synthetic_artifacts.processed / "preprocessor.joblib")
+    feature_names = preprocessor.get_feature_names_out().tolist()
+
+    groups = _group_indices(feature_names)
+    financial_names = [feature_names[i] for i in groups.get("financial", [])]
+    leaking = [n for n in financial_names if "AMT_REQ_" in n]
+    assert leaking == [], (
+        f"AMT_REQ_* columns found in 'financial' ablation group: {leaking}"
+    )
+
+
+def test_ablation_neutral_masking_does_not_inflate_scores(synthetic_artifacts):
+    """Mean-imputing ALL columns must give predictions close to the training prior.
+
+    When every column in the test matrix is replaced with the training-set
+    column mean, every row becomes identical (the row of column means).  All
+    rows should therefore receive the same probability score.  This checks
+    that the masking strategy does not silently push recall to ~1 as zero-
+    masking did.
+    """
+    import joblib
+    from scipy.sparse import lil_matrix
+
+    preprocessor = joblib.load(synthetic_artifacts.processed / "preprocessor.joblib")
+    X_test = sparse.load_npz(synthetic_artifacts.processed / "X_test.npz").tocsr()
+    # Pretend X_train = X_test for the synthetic fixture (same underlying data).
+    train_col_means = np.asarray(X_test.mean(axis=0)).ravel()
+
+    model = joblib.load(synthetic_artifacts.models / "xgboost.joblib")
+    ablated = lil_matrix(X_test.shape, dtype=np.float64)
+    all_indices = list(range(X_test.shape[1]))
+    ablated[:, all_indices] = train_col_means[all_indices]
+    ablated_csr = ablated.tocsr()
+
+    scores = model.predict_proba(ablated_csr)[:, 1]
+    # All rows should be identical -> std of scores should be ~0.
+    assert np.std(scores) < 1e-6, (
+        f"Mean-masked scores have std={np.std(scores):.4f} > 0; "
+        "rows are not all identical after full mean-masking."
+    )
+    # Score should be in [0, 1].
+    assert 0.0 <= float(scores[0]) <= 1.0

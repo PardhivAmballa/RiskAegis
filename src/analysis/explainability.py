@@ -4,15 +4,23 @@ from __future__ import annotations
 
 import argparse
 import json
+import platform
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import joblib
+import matplotlib
+
+matplotlib.use("Agg")
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import shap
+import sklearn
 from scipy import sparse
+from sklearn.inspection import PartialDependenceDisplay
 from sklearn.model_selection import train_test_split
 
 
@@ -30,8 +38,16 @@ MODEL_NAMES = (
 
 
 def _stratified_indices(y: np.ndarray, sample_size: int, random_state: int) -> np.ndarray:
-    """Select a reproducible minority-class-aware sample from the held-out set."""
+    """Select a reproducible, stratified subset of a split."""
+    if sample_size < 1:
+        raise ValueError("sample_size must be positive")
+    if len(y) == 0:
+        raise ValueError("Cannot sample an empty target")
     size = min(sample_size, len(y))
+    if size == len(y):
+        return np.arange(len(y))
+    if size < len(np.unique(y)):
+        raise ValueError("sample_size must be at least the number of target classes")
     selected, _ = train_test_split(
         np.arange(len(y)),
         train_size=size,
@@ -39,6 +55,16 @@ def _stratified_indices(y: np.ndarray, sample_size: int, random_state: int) -> n
         stratify=y,
     )
     return np.sort(selected)
+
+
+def _explanation_scale(model_name: str) -> str:
+    """Describe the additive output scale used by the selected explainer."""
+    base_name = model_name.removesuffix("_pca")
+    return (
+        "raw margin (log-odds)"
+        if base_name in {"gradient_boosting", "xgboost"}
+        else "class-1 probability"
+    )
 
 
 def _positive_class_values(values: Any, rows: int, columns: int) -> np.ndarray:
@@ -71,43 +97,97 @@ def _compute_shap(model: Any, name: str, background: np.ndarray, samples: np.nda
             l1_reg="num_features(20)",
         )
     else:
-        explainer = shap.TreeExplainer(model)
+        explainer = shap.TreeExplainer(
+            model,
+            data=background,
+            feature_perturbation="interventional",
+        )
         values = explainer.shap_values(samples)
     return _positive_class_values(values, samples.shape[0], samples.shape[1])
 
 
-def run_explainability(sample_size: int = 120, random_state: int = 42) -> pd.DataFrame:
-    """Save SHAP and native importance summaries for each baseline/PCA model."""
+def _save_pdp_ice(
+    model: Any,
+    model_name: str,
+    samples: np.ndarray,
+    feature_names: list[str],
+    random_state: int,
+) -> str:
+    """Save probability-scale PDP and ICE curves for two representative features."""
+    if model_name.endswith("_pca"):
+        feature_indices = list(range(min(2, samples.shape[1])))
+    else:
+        feature_indices = [
+            feature_names.index(name)
+            for name in ("numerical__EXT_SOURCE_2", "numerical__EXT_SOURCE_3")
+            if name in feature_names
+        ][:2]
+    if not feature_indices:
+        raise ValueError(f"No suitable PDP/ICE features found for {model_name}")
+
+    display = PartialDependenceDisplay.from_estimator(
+        model,
+        samples,
+        features=feature_indices,
+        kind="both",
+        response_method="predict_proba",
+        target=1,
+        subsample=min(60, len(samples)),
+        random_state=random_state,
+        grid_resolution=20,
+        n_jobs=1,
+    )
+    display.figure_.suptitle(
+        f"{model_name}: probability response (PDP and ICE)", y=1.02
+    )
+    display.figure_.tight_layout()
+    filename = f"{model_name}_pdp_ice.png"
+    display.figure_.savefig(OUTPUT / filename, dpi=160, bbox_inches="tight")
+    plt.close(display.figure_)
+    return filename
+
+
+def run_explainability(
+    sample_size: int = 200,
+    background_size: int = 50,
+    random_state: int = 42,
+) -> pd.DataFrame:
+    """Save SHAP, native importance, and PDP/ICE outputs for baseline/PCA models.
+
+    SHAP is summarized on a stratified held-out sample. The explainer
+    background is sampled independently from the training split, never from
+    the rows being explained. PDP/ICE curves show class-1 probability changes.
+    """
+    X_train = sparse.load_npz(PROCESSED / "X_train.npz").tocsr()
     X_test = sparse.load_npz(PROCESSED / "X_test.npz").tocsr()
+    X_train_pca = np.load(PROCESSED / "X_train_pca.npy", mmap_mode="r")
     X_test_pca = np.load(PROCESSED / "X_test_pca.npy", mmap_mode="r")
+    y_train = np.load(PROCESSED / "y_train.npy")
     y_test = np.load(PROCESSED / "y_test.npy")
     feature_names = json_feature_names()
-    if X_test.shape[1] != len(feature_names):
-        raise ValueError("Feature metadata does not match the saved test matrix")
+    if X_train.shape[1] != len(feature_names) or X_test.shape[1] != len(feature_names):
+        raise ValueError("Feature metadata does not match the saved matrices")
+    if len(y_train) != X_train.shape[0] or len(y_test) != X_test.shape[0]:
+        raise ValueError("Targets and feature matrices contain different row counts")
 
     sample_indices = _stratified_indices(y_test, sample_size, random_state)
     X_sample = X_test[sample_indices].toarray()
     X_sample_pca = np.asarray(X_test_pca[sample_indices])
-    y_sample = y_test[sample_indices]
-    rng = np.random.default_rng(random_state)
-    background_size = min(30, len(sample_indices))
-    background_indices = rng.choice(len(sample_indices), background_size, replace=False)
+    background_indices = _stratified_indices(
+        y_train, background_size, random_state + 1
+    )
     background = {
-        "baseline": X_sample[background_indices],
-        "pca": X_sample_pca[background_indices],
+        "baseline": X_train[background_indices].toarray(),
+        "pca": np.asarray(X_train_pca[background_indices]),
     }
 
     OUTPUT.mkdir(parents=True, exist_ok=True)
     rows: list[dict[str, object]] = []
+    plot_files: dict[str, str] = {}
     model_names = [*MODEL_NAMES, *(f"{name}_pca" for name in MODEL_NAMES)]
     for model_name in model_names:
         is_pca = model_name.endswith("_pca")
-        input_matrix = X_test_pca if is_pca else X_test
-        samples = (
-            X_sample_pca
-            if is_pca
-            else X_sample
-        )
+        samples = X_sample_pca if is_pca else X_sample
         model_path = MODELS / f"{model_name}.joblib"
         if not model_path.exists():
             raise FileNotFoundError(f"Required model missing: {model_path}")
@@ -141,6 +221,8 @@ def run_explainability(sample_size: int = 120, random_state: int = 42) -> pd.Dat
                     "mean_abs_shap": float(shap_importance),
                     "model_feature_importance": float(model_importance),
                     "sample_rows": len(samples),
+                    "background_rows": len(background["pca" if is_pca else "baseline"]),
+                    "explanation_scale": _explanation_scale(model_name),
                 }
             )
 
@@ -152,11 +234,36 @@ def run_explainability(sample_size: int = 120, random_state: int = 42) -> pd.Dat
         fig.tight_layout()
         fig.savefig(OUTPUT / f"{model_name}_shap_summary.png", dpi=160)
         plt.close(fig)
+        plot_files[model_name] = _save_pdp_ice(
+            model, model_name, samples, names, random_state
+        )
 
     result = pd.DataFrame(rows).sort_values(
         ["model", "mean_abs_shap"], ascending=[True, False]
     )
     result.to_csv(OUTPUT / "feature_explanations.csv", index=False)
+    preprocessing_metadata_path = PROCESSED / "preprocessing_metadata.json"
+    preprocessing_metadata = json.loads(
+        preprocessing_metadata_path.read_text(encoding="utf-8")
+    )
+    metadata = {
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "pipeline_run_id": preprocessing_metadata.get("generated_at_utc"),
+        "python_version": platform.python_version(),
+        "scikit_learn_version": sklearn.__version__,
+        "explained_split": "test",
+        "sample_rows": len(sample_indices),
+        "sample_size_requested": sample_size,
+        "background_split": "train",
+        "background_rows": len(background_indices),
+        "background_size_requested": background_size,
+        "random_state": random_state,
+        "pdp_ice_response": "predict_proba class 1",
+        "pdp_ice_plots": plot_files,
+    }
+    (OUTPUT / "explainability_metadata.json").write_text(
+        json.dumps(metadata, indent=2), encoding="utf-8"
+    )
     return result
 
 
@@ -171,10 +278,13 @@ def json_feature_names() -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sample-size", type=int, default=120)
+    parser.add_argument("--sample-size", type=int, default=200)
+    parser.add_argument("--background-size", type=int, default=50)
     parser.add_argument("--random-state", type=int, default=42)
     args = parser.parse_args()
-    result = run_explainability(args.sample_size, args.random_state)
+    result = run_explainability(
+        args.sample_size, args.background_size, args.random_state
+    )
     print(f"Saved {len(result)} feature/model rows to {OUTPUT}")
 
 
