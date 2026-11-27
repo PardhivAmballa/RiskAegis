@@ -1,0 +1,150 @@
+"""Threshold and cost-sensitive lending-policy calculations (pure functions).
+
+Convention: an applicant is flagged as HIGH RISK (declined) when its model score
+is >= threshold, and approved otherwise. With TARGET = 1 meaning payment
+difficulties:
+
+- false negative (FN): approved applicant who had payment difficulties
+- false positive (FP): declined applicant who did not
+
+Costs are relative cost units supplied by the user (e.g. 10:1), not monetary
+losses. Scores are uncalibrated model scores, not default probabilities.
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+
+import numpy as np
+import pandas as pd
+
+DEFAULT_THRESHOLDS = np.round(np.linspace(0.0, 1.0, 101), 2)
+
+
+@dataclass(frozen=True)
+class ThresholdOutcome:
+    threshold: float
+    n: int
+    high_risk: int
+    low_risk: int
+    tp: int | None = None
+    fp: int | None = None
+    tn: int | None = None
+    fn: int | None = None
+    precision: float | None = None
+    recall: float | None = None
+    f1: float | None = None
+    false_positive_rate: float | None = None
+
+    def as_dict(self) -> dict[str, float | int | None]:
+        return asdict(self)
+
+
+def _validate(scores: np.ndarray, y_true: np.ndarray | None) -> tuple[np.ndarray, np.ndarray | None]:
+    scores = np.asarray(scores, dtype=float)
+    if scores.ndim != 1 or scores.size == 0:
+        raise ValueError("scores must be a non-empty 1-D array")
+    if not np.isfinite(scores).all():
+        raise ValueError("scores contain NaN or infinite values")
+    if y_true is None:
+        return scores, None
+    y = np.asarray(y_true)
+    if y.shape != scores.shape:
+        raise ValueError("y_true and scores must have the same length")
+    if not np.isin(y, (0, 1)).all():
+        raise ValueError("y_true must contain only 0 and 1")
+    return scores, y.astype(int)
+
+
+def classify(scores: np.ndarray, threshold: float) -> np.ndarray:
+    """1 = high risk (declined), 0 = low risk (approved)."""
+    return (np.asarray(scores, dtype=float) >= threshold).astype(int)
+
+
+def _safe_ratio(numerator: float, denominator: float) -> float:
+    return float(numerator / denominator) if denominator else 0.0
+
+
+def threshold_outcome(scores: np.ndarray, threshold: float, y_true: np.ndarray | None = None) -> ThresholdOutcome:
+    """Counts at one threshold, plus confusion-matrix metrics when labels are given."""
+    scores, y = _validate(scores, y_true)
+    flagged = classify(scores, threshold)
+    high = int(flagged.sum())
+    base = {"threshold": float(threshold), "n": int(scores.size), "high_risk": high, "low_risk": int(scores.size - high)}
+    if y is None:
+        return ThresholdOutcome(**base)
+    tp = int(((flagged == 1) & (y == 1)).sum())
+    fp = int(((flagged == 1) & (y == 0)).sum())
+    tn = int(((flagged == 0) & (y == 0)).sum())
+    fn = int(((flagged == 0) & (y == 1)).sum())
+    precision = _safe_ratio(tp, tp + fp)
+    recall = _safe_ratio(tp, tp + fn)
+    f1 = _safe_ratio(2 * precision * recall, precision + recall)
+    return ThresholdOutcome(**base, tp=tp, fp=fp, tn=tn, fn=fn, precision=precision, recall=recall, f1=f1,
+                            false_positive_rate=_safe_ratio(fp, fp + tn))
+
+
+def policy_cost(fn: int, fp: int, cost_fn: float, cost_fp: float) -> float:
+    """Total relative cost of a policy: FN x cost_fn + FP x cost_fp."""
+    if cost_fn < 0 or cost_fp < 0:
+        raise ValueError("costs must be non-negative")
+    return float(fn * cost_fn + fp * cost_fp)
+
+
+def threshold_sweep(
+    scores: np.ndarray,
+    y_true: np.ndarray,
+    cost_fn: float,
+    cost_fp: float,
+    thresholds: np.ndarray = DEFAULT_THRESHOLDS,
+) -> pd.DataFrame:
+    """One row per threshold with confusion counts, metrics and relative cost."""
+    scores, y = _validate(scores, y_true)
+    rows = []
+    for threshold in thresholds:
+        outcome = threshold_outcome(scores, float(threshold), y)
+        row = outcome.as_dict()
+        row["cost"] = policy_cost(outcome.fn, outcome.fp, cost_fn, cost_fp)
+        row["cost_per_applicant"] = row["cost"] / outcome.n
+        row["approval_rate"] = outcome.low_risk / outcome.n
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def optimal_threshold(sweep: pd.DataFrame) -> pd.Series:
+    """Lowest-cost row; ties resolved towards the higher threshold (more approvals)."""
+    best = sweep["cost"].min()
+    return sweep[sweep["cost"] == best].sort_values("threshold").iloc[-1]
+
+
+def reference_policies(y_true: np.ndarray, cost_fn: float, cost_fp: float) -> pd.DataFrame:
+    """Approve-everyone and decline-everyone policies for comparison."""
+    y = np.asarray(y_true).astype(int)
+    positives, negatives = int(y.sum()), int((1 - y).sum())
+    return pd.DataFrame([
+        {"policy": "Approve everyone", "fn": positives, "fp": 0,
+         "cost": policy_cost(positives, 0, cost_fn, cost_fp), "approval_rate": 1.0},
+        {"policy": "Decline everyone", "fn": 0, "fp": negatives,
+         "cost": policy_cost(0, negatives, cost_fn, cost_fp), "approval_rate": 0.0},
+    ])
+
+
+def cost_ratio_sensitivity(
+    scores: np.ndarray,
+    y_true: np.ndarray,
+    ratios: tuple[float, ...] = (1, 2, 5, 10, 20, 50),
+    thresholds: np.ndarray = DEFAULT_THRESHOLDS,
+) -> pd.DataFrame:
+    """Cost-minimising threshold for several FN:FP cost ratios (FP cost fixed at 1)."""
+    rows = []
+    for ratio in ratios:
+        best = optimal_threshold(threshold_sweep(scores, y_true, float(ratio), 1.0, thresholds))
+        rows.append({
+            "cost_ratio_fn_to_fp": f"{ratio:g}:1",
+            "optimal_threshold": float(best["threshold"]),
+            "approval_rate": float(best["approval_rate"]),
+            "recall": float(best["recall"]),
+            "precision": float(best["precision"]),
+            "cost_per_applicant": float(best["cost_per_applicant"]),
+        })
+    return pd.DataFrame(rows)
