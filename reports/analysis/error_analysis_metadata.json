@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "2026-11-27T18:04:30.423657+00:00",
-  "pipeline_run_id": "2026-11-27T17:33:23.221871+00:00",
+  "generated_at_utc": "2026-11-28T16:22:20.453042+00:00",
+  "pipeline_run_id": "2026-11-28T15:55:36.362442+00:00",
   "python_version": "3.13.1",
   "scikit_learn_version": "1.9.1",
   "test_rows": 61503,
