@@ -83,6 +83,8 @@ class LocalExplanation:
     contributions: pd.DataFrame  # feature, applicant_value, contribution, direction, description
 
 
+# Says why a model cannot get a reliable per-applicant explanation (PCA or AdaBoost models).
+# Returns None for the four tree models, where exact Tree SHAP is available.
 def unavailable_reason(model_key: str) -> str | None:
     """Why a model cannot be explained locally, or None if Tree SHAP applies."""
     if model_key.endswith("_pca"):
@@ -96,6 +98,8 @@ def unavailable_reason(model_key: str) -> str | None:
     return None
 
 
+# Loads plain-English meanings of the application columns for the explanation table.
+# Uses HomeCredit_columns_description.csv if present, otherwise a built-in list of key columns.
 def load_descriptions(raw_dir: Path) -> dict[str, str]:
     """Column descriptions from HomeCredit_columns_description.csv if present, else the built-in subset."""
     descriptions = dict(FEATURE_DESCRIPTIONS)
@@ -110,6 +114,8 @@ def load_descriptions(raw_dir: Path) -> dict[str, str]:
     return descriptions
 
 
+# Maps a transformed column name (e.g. one-hot 'CODE_GENDER_F') back to its original column.
+# Lets contributions be added up per application field instead of per encoded column.
 def raw_feature_of(transformed: str, categorical_features: list[str]) -> str:
     """Map a ColumnTransformer output name to the raw application column it came from."""
     if transformed.startswith("numerical__missingindicator_"):
@@ -125,6 +131,8 @@ def raw_feature_of(transformed: str, categorical_features: list[str]) -> str:
     return "DAYS_EMPLOYED" if name == PLACEHOLDER_INDICATOR else name
 
 
+# Creates a SHAP TreeExplainer for one saved tree model.
+# Raises ExplanationUnavailable for unsupported models or if the shap package is missing.
 def build_tree_explainer(predictor: RiskPredictor, model_key: str) -> Any:
     reason = unavailable_reason(model_key)
     if reason:
@@ -136,6 +144,8 @@ def build_tree_explainer(predictor: RiskPredictor, model_key: str) -> Any:
     return shap.TreeExplainer(predictor.load_model(model_key))
 
 
+# Explains one applicant's score with exact Tree SHAP, grouped back to application fields.
+# Only returns a result if the SHAP values add up to the model's real output; otherwise raises.
 def explain_applicant(
     predictor: RiskPredictor,
     model_key: str,
@@ -186,6 +196,8 @@ def explain_applicant(
     )
     row = applicant.rename(columns=lambda c: str(c).strip()).iloc[0]
 
+    # Returns the applicant's own value for a column, or 'not provided (imputed)' if it was blank.
+    # Shown next to each contribution so users can see which values the pipeline filled in.
     def shown_value(column: str) -> str:
         value = row.get(column, np.nan)
         return "not provided (imputed)" if pd.isna(value) else str(value)

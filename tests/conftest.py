@@ -45,6 +45,8 @@ class SyntheticArtifacts:
     labelled: pd.DataFrame
 
 
+# Creates fake applicant rows that follow the real 120-column Home Credit layout.
+# Used only by tests; the values are random, so results say nothing about real model quality.
 def _synthetic_frame(rng: np.random.Generator) -> pd.DataFrame:
     meta = json.loads((REPO / "data/processed/preprocessing_metadata.json").read_text(encoding="utf-8"))
     numerical = [c for c in meta["numerical_features"] if c != "DAYS_EMPLOYED_IS_PLACEHOLDER"]
@@ -75,6 +77,8 @@ def _synthetic_frame(rng: np.random.Generator) -> pd.DataFrame:
     return pd.DataFrame(columns)
 
 
+# Builds a small test-only preprocessor, models and data files in a temporary folder.
+# Shared by all tests in one session, so the slow setup runs only once.
 @pytest.fixture(scope="session")
 def synthetic_artifacts(tmp_path_factory: pytest.TempPathFactory) -> SyntheticArtifacts:
     root = tmp_path_factory.mktemp("synthetic_artifacts")

@@ -87,6 +87,8 @@ class InputValidationError(ValueError):
     """Applicant input cannot be scored."""
 
 
+# Turns a model key like 'xgboost_pca' into a readable name like 'XGBoost (PCA-50)'.
+# Used for model labels everywhere in the UI and in prediction outputs.
 def model_display_name(key: str) -> str:
     """Human-readable name for a model key such as 'xgboost_pca'."""
     base = key[:-4] if key.endswith("_pca") else key
@@ -101,6 +103,8 @@ class ModelSpec:
     uses_pca: bool
     path: Path
 
+    # Returns the readable display name of this model.
+    # Lets the UI show 'Random Forest' instead of the file key 'random_forest'.
     @property
     def label(self) -> str:
         return model_display_name(self.key)
@@ -116,10 +120,14 @@ class ValidationReport:
     row_errors: dict[int, list[str]] = field(default_factory=dict)
     unseen_categories: dict[str, list[str]] = field(default_factory=dict)
 
+    # Lists the row positions that passed validation and can be scored.
+    # Rows with any recorded error are left out.
     @property
     def valid_positions(self) -> list[int]:
         return [i for i in range(self.n_rows) if i not in self.row_errors]
 
+    # Returns how many rows passed validation.
+    # Shown as 'Valid rows' on the Batch Prediction page.
     @property
     def n_valid(self) -> int:
         return self.n_rows - len(self.row_errors)
@@ -132,6 +140,8 @@ class PredictionResult:
     model: ModelSpec
 
 
+# Loads a saved .joblib file and records any warnings, such as a library version mismatch.
+# Turns loading failures into ArtifactError so the UI shows a clear message instead of crashing.
 def _load_joblib(path: Path) -> tuple[Any, list[str]]:
     """joblib.load while recording (not hiding) deserialization warnings.
 
@@ -151,6 +161,8 @@ def _load_joblib(path: Path) -> tuple[Any, list[str]]:
     return obj, messages
 
 
+# Finds which predict_proba column belongs to class 1 (payment difficulty).
+# Raises ArtifactError if a model was trained without class 1.
 def _positive_column(model: Any) -> int:
     classes = list(getattr(model, "classes_", [0, 1]))
     if 1 not in classes:
@@ -161,6 +173,8 @@ def _positive_column(model: Any) -> int:
 class RiskPredictor:
     """Scores raw applicant records with the saved preprocessing and models."""
 
+    # Loads the saved preprocessor and reads the expected columns, categories and training medians.
+    # Raises ArtifactError if preprocessor.joblib is missing or is not the expected kind of object.
     def __init__(self, processed_dir: Path = PROCESSED_DIR, models_dir: Path = MODELS_DIR):
         self.processed_dir = Path(processed_dir)
         self.models_dir = Path(models_dir)
@@ -208,6 +222,9 @@ class RiskPredictor:
         self.n_transformed = len(self.preprocessor.get_feature_names_out())
 
     # ------------------------------------------------------------------ models
+
+    # Lists the models whose .joblib files exist (PCA models also need pca.joblib).
+    # Fills the model selector, so users can only pick models that can actually run.
     def available_models(self) -> list[ModelSpec]:
         """Models whose saved artifacts exist (PCA models also need pca.joblib)."""
         specs: list[ModelSpec] = []
@@ -223,17 +240,23 @@ class RiskPredictor:
                     specs.append(ModelSpec(f"{name}_pca", name, True, path))
         return specs
 
+    # Lists the expected model and PCA files that are missing from the models folder.
+    # Shown in the UI to explain why some models cannot be used.
     def missing_artifacts(self) -> list[str]:
         expected = [f"{n}.joblib" for n in AVAILABLE_MODELS]
         expected += [PCA_FILE] + [f"{n}_pca.joblib" for n in AVAILABLE_MODELS]
         return [f for f in expected if not (self.models_dir / f).exists()]
 
+    # Returns the details (file path, PCA or not) of one available model.
+    # Raises ArtifactError if that model's files are not present.
     def get_spec(self, key: str) -> ModelSpec:
         for spec in self.available_models():
             if spec.key == key:
                 return spec
         raise ArtifactError(f"Model '{key}' is not available in {self.models_dir}")
 
+    # Loads a model once and keeps it in memory, after checking its feature count and class labels.
+    # Later predictions reuse the loaded model instead of reading the file again.
     def load_model(self, key: str) -> Any:
         """Load (once) and sanity-check a saved model."""
         with self._lock:
@@ -254,6 +277,8 @@ class RiskPredictor:
             self._models[key] = model
             return model
 
+    # Loads pca.joblib once and checks it expects the same number of features as the preprocessor.
+    # Needed to turn applicant rows into the 50 components used by the PCA models.
     def _load_pca(self) -> Any:
         if self._pca is None:
             path = self.models_dir / PCA_FILE
@@ -270,6 +295,9 @@ class RiskPredictor:
         return self._pca
 
     # -------------------------------------------------------------- validation
+
+    # Checks uploaded or typed applicant data: column names, numeric values and empty rows.
+    # Returns features in training order plus a report of problems; bad rows are marked, not guessed.
     def validate(self, data: pd.DataFrame) -> tuple[pd.DataFrame, ValidationReport]:
         """Check columns and types; return raw-schema features in training order.
 
@@ -358,6 +386,8 @@ class RiskPredictor:
         )
         return features, report
 
+    # Applies the saved, training-fitted preprocessor to validated applicant rows.
+    # Returns the encoded sparse matrix and checks it is as wide as it was during training.
     def transform(self, features: pd.DataFrame) -> sparse.csr_matrix:
         """Apply the saved, training-fitted ColumnTransformer."""
         matrix = self.preprocessor.transform(features)
@@ -372,6 +402,9 @@ class RiskPredictor:
         return matrix
 
     # -------------------------------------------------------------- prediction
+
+    # Scores every valid row with the chosen model and gives a risk score and a high/low risk label.
+    # Invalid rows stay in the output table with their reasons and no score.
     def predict(self, data: pd.DataFrame, model_key: str) -> PredictionResult:
         """Score every valid row; invalid rows are kept in the output with reasons."""
         spec = self.get_spec(model_key)
@@ -401,10 +434,15 @@ class RiskPredictor:
         table["issues"] = ["; ".join(report.row_errors.get(i, [])) for i in range(report.n_rows)]
         return PredictionResult(table=table, report=report, model=spec)
 
+    # Scores a single applicant given as a dictionary of field values.
+    # A convenience wrapper around predict() used by the Single Applicant page.
     def predict_one(self, record: dict[str, Any], model_key: str) -> PredictionResult:
         return self.predict(pd.DataFrame([record]), model_key)
 
     # -------------------------------------------------------- held-out data
+
+    # Checks whether the saved labelled test files needed for this model exist.
+    # Returns (True, '') or (False, reason) so the UI can explain what is missing.
     def heldout_available(self, model_key: str) -> tuple[bool, str]:
         """Whether the saved labelled test split exists for this model's input space."""
         spec = self.get_spec(model_key)
@@ -414,6 +452,8 @@ class RiskPredictor:
             return False, "Missing held-out files in data/processed/: " + ", ".join(missing)
         return True, ""
 
+    # Scores the saved held-out test set with one model, exactly as evaluate.py does.
+    # Returns the true labels and the scores used by the Risk Policy Simulator and the dashboard.
     def heldout_scores(self, model_key: str) -> tuple[np.ndarray, np.ndarray]:
         """(y_test, class-1 scores) of a saved model on the saved held-out split.
 
@@ -438,6 +478,8 @@ class RiskPredictor:
         return y_test.astype(int), scores
 
 
+# Command-line entry point: scores a CSV of applicants and prints or saves the predictions.
+# Example: python src/predict.py --input applicants.csv --model xgboost --output scored.csv
 def main() -> None:
     parser = argparse.ArgumentParser(description="Score applicants with a saved RiskAegis model")
     parser.add_argument("--input", required=True, type=Path, help="CSV of raw applicant rows")

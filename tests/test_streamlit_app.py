@@ -28,10 +28,14 @@ DASHBOARD, SINGLE, BATCH, COMPARISON, EXPLAIN = (
 TIMEOUT = 180
 
 
+# Test fixture that points the app at chosen artifact folders for each test.
+# Also clears Streamlit caches so one test cannot reuse another test's data.
 @pytest.fixture
 def app_env(monkeypatch):
     """Point the app at artifact dirs and reset module/cache state between runs."""
 
+    # Sets the artifact folders, starts in the project folder and forces a fresh app_support import.
+    # Called by each test with the folders that test needs.
     def configure(processed: Path, models: Path) -> None:
         monkeypatch.chdir(REPO)  # the app is launched from the repository root
         monkeypatch.setenv("RISKAEGIS_PROCESSED_DIR", str(processed))
@@ -46,6 +50,8 @@ def app_env(monkeypatch):
     st.cache_resource.clear()
 
 
+# Starts the app headlessly and switches to the given page in the sidebar.
+# Fails the test straight away if the page raises an exception.
 def open_page(page: str) -> AppTest:
     at = AppTest.from_file(str(APP), default_timeout=TIMEOUT).run()
     assert not at.exception, [e.value for e in at.exception]
@@ -54,11 +60,16 @@ def open_page(page: str) -> AppTest:
     return at
 
 
+# Collects all metric cards on the current page as {label: value}.
+# Makes it easy to compare displayed numbers with the expected values.
 def metrics(at: AppTest) -> dict[str, str]:
     return {m.label: m.value for m in at.metric}
 
 
 # --------------------------------------------------------- without artifacts
+
+# Checks the Dashboard, Comparison and Explainability pages open without errors.
+# Uses empty artifact folders, so only the committed reports are available.
 @pytest.mark.parametrize("page", [DASHBOARD, COMPARISON, EXPLAIN])
 def test_report_pages_render(app_env, tmp_path, page):
     app_env(tmp_path, tmp_path)
@@ -66,6 +77,8 @@ def test_report_pages_render(app_env, tmp_path, page):
     assert not at.error
 
 
+# Checks prediction pages show 'Prediction is unavailable' when artifacts are missing.
+# Also checks that no score of any kind is displayed.
 @pytest.mark.parametrize("page", [SINGLE, BATCH])
 def test_prediction_pages_explain_missing_artifacts(app_env, tmp_path, page):
     app_env(tmp_path, tmp_path)
@@ -74,6 +87,8 @@ def test_prediction_pages_explain_missing_artifacts(app_env, tmp_path, page):
     assert not at.metric  # no score of any kind is shown
 
 
+# Checks every Dashboard metric card equals the value in the committed metadata and reports.
+# Proves the dashboard shows real saved numbers, not made-up ones.
 def test_dashboard_matches_committed_files(app_env, tmp_path):
     app_env(tmp_path, tmp_path)
     dashboard = open_page(DASHBOARD)
@@ -106,6 +121,8 @@ def test_dashboard_matches_committed_files(app_env, tmp_path):
     assert shown["Best PR-AUC"] == f"{comparison['pr_auc'].max():.4f}"
 
 
+# Checks switching models on the Comparison and Explainability pages causes no errors.
+# Also checks no SHAP reliability warning appears for these models.
 def test_comparison_and_explainability_interactions(app_env, tmp_path):
     app_env(tmp_path, tmp_path)
     at = open_page(COMPARISON)
@@ -118,13 +135,17 @@ def test_comparison_and_explainability_interactions(app_env, tmp_path):
 
     at = open_page(EXPLAIN)
     at.selectbox(key="xai_model").set_value("adaboost").run()
-    assert not at.exception and not at.warning
+    # Only the saved-results notice may warn here (no model files in tmp_path); no SHAP warning.
+    assert not at.exception and not any("numerically implausible" in w.value for w in at.warning)
     assert any("SHAP values were computed" in item.value for item in at.info)
     at.selectbox(key="xai_model").set_value("xgboost_pca").run()
-    assert not at.exception and not at.warning
+    assert not at.exception and not any("numerically implausible" in w.value for w in at.warning)
 
 
 # ------------------------------------------------------ synthetic artifacts
+
+# Checks the score shown on the Single Applicant page equals the predictor's own score.
+# Runs for XGBoost, its PCA version and AdaBoost.
 @pytest.mark.parametrize("model_key", ["xgboost", "xgboost_pca", "adaboost"])
 def test_single_prediction_matches_predictor(app_env, synthetic_artifacts, model_key):
     app_env(synthetic_artifacts.processed, synthetic_artifacts.models)
@@ -149,6 +170,8 @@ def test_single_prediction_matches_predictor(app_env, synthetic_artifacts, model
     assert any(expected["risk_classification"] in m.value for m in at.markdown)
 
 
+# Checks the form shows friendly errors for missing years employed or an empty form.
+# No score may be shown in either case.
 @pytest.mark.parametrize(
     "employment, expected_error",
     [("Employed — enter duration", "Enter the years employed"),
@@ -164,6 +187,8 @@ def test_single_prediction_form_errors(app_env, synthetic_artifacts, employment,
     assert "Default Risk Score" not in metrics(at)
 
 
+# Runs the real app with the file uploader replaced by a fixed CSV file.
+# Needed because Streamlit's test tool cannot upload files by itself.
 def _batch_app_script():
     """Runs the real app with st.file_uploader returning the file named in RA_UPLOAD.
 
@@ -187,6 +212,8 @@ def _batch_app_script():
     runpy.run_path(os.environ["RA_APP"], run_name="__main__")
 
 
+# Checks the whole batch flow: validation counts, scoring, results table and downloads.
+# Also checks that a different uploaded file never shows the previous file's results.
 def test_batch_prediction_flow(app_env, synthetic_artifacts, tmp_path, monkeypatch):
     app_env(synthetic_artifacts.processed, synthetic_artifacts.models)
     frame = pd.read_csv(synthetic_artifacts.applicants_csv).astype({"AMT_CREDIT": object})
@@ -236,10 +263,14 @@ def test_batch_prediction_flow(app_env, synthetic_artifacts, tmp_path, monkeypat
 POLICY = "🎯  Risk Policy Simulator"
 
 
+# Returns the labels of all download buttons on the current page.
+# Used to check that the report download buttons are present.
 def _download_labels(at: AppTest) -> list[str]:
     return [element.proto.label for element in at.get("download_button")]
 
 
+# Checks the Risk Policy Simulator shows 'Prediction is unavailable' without artifacts.
+# No metrics may be shown.
 def test_policy_page_without_artifacts(app_env, tmp_path):
     app_env(tmp_path, tmp_path)
     at = open_page(POLICY)
@@ -247,6 +278,8 @@ def test_policy_page_without_artifacts(app_env, tmp_path):
     assert not at.metric
 
 
+# Checks the simulator's counts, metrics and costs match src/policy.py computed directly.
+# Also checks the cheapest threshold updates when the cost ratio changes.
 def test_policy_heldout_matches_policy_module(app_env, synthetic_artifacts):
     from src import policy
 
@@ -273,6 +306,8 @@ def test_policy_heldout_matches_policy_module(app_env, synthetic_artifacts):
     assert metrics(at)["Lowest-cost threshold"] == f"{best_1_1['threshold']:.2f}"
 
 
+# Checks the simulator works with an uploaded CSV, both with and without a TARGET column.
+# Without TARGET only the counts are shown, plus an explanation.
 @pytest.mark.parametrize("labelled", [True, False], ids=["with-TARGET", "without-TARGET"])
 def test_policy_upload(app_env, synthetic_artifacts, tmp_path, monkeypatch, labelled):
     from src import policy
@@ -307,6 +342,8 @@ def test_policy_upload(app_env, synthetic_artifacts, tmp_path, monkeypatch, labe
         st.file_uploader = original_uploader
 
 
+# Fills in credit amount and EXT_SOURCE_2, chooses a model and submits the form.
+# Shared by the explanation tests; fails if the page shows an error.
 def _predict_single(at: AppTest, model_key: str) -> AppTest:
     at.selectbox(key="single_model").set_value(model_key)
     at.number_input(key="sp_credit").set_value(600000.0)
@@ -316,6 +353,8 @@ def _predict_single(at: AppTest, model_key: str) -> AppTest:
     return at
 
 
+# Checks the explanation table matches the explainer and the report buttons appear.
+# Also checks that ticking the report option keeps the result on screen.
 def test_single_prediction_explanation_and_report(app_env, synthetic_artifacts):
     from src.local_explain import explain_applicant
 
@@ -336,6 +375,8 @@ def test_single_prediction_explanation_and_report(app_env, synthetic_artifacts):
     assert "Download report (HTML)" in _download_labels(at)
 
 
+# Checks AdaBoost and PCA models show a score plus the reason no explanation is given.
+# The report download must still be available.
 @pytest.mark.parametrize("model_key, text", [("adaboost", "Kernel SHAP"), ("xgboost_pca", "principal components")])
 def test_single_prediction_explanation_unavailable(app_env, synthetic_artifacts, model_key, text):
     app_env(synthetic_artifacts.processed, synthetic_artifacts.models)
@@ -345,6 +386,8 @@ def test_single_prediction_explanation_unavailable(app_env, synthetic_artifacts,
     assert "Download report (HTML)" in _download_labels(at)
 
 
+# Checks the four Dashboard tabs exist and the ranking options work.
+# Also checks the score histogram explains that local artifacts are missing.
 def test_dashboard_tabs_without_artifacts(app_env, tmp_path):
     app_env(tmp_path, tmp_path)
     at = open_page(DASHBOARD)
@@ -358,6 +401,8 @@ def test_dashboard_tabs_without_artifacts(app_env, tmp_path):
     assert any("not available in this environment" in i.value for i in at.info)
 
 
+# Checks the score distribution appears when held-out data and models are available.
+# Uses the synthetic test artifacts.
 def test_dashboard_distribution_with_heldout(app_env, synthetic_artifacts):
     app_env(synthetic_artifacts.processed, synthetic_artifacts.models)
     at = open_page(DASHBOARD)
@@ -367,6 +412,9 @@ def test_dashboard_distribution_with_heldout(app_env, synthetic_artifacts):
 
 
 # ================================================= PDF-backed results views
+
+# Checks the Data & EDA tab shows the metadata values and all five figures.
+# Also checks '__MISSING__' is shown literally rather than as bold text.
 def test_dashboard_eda_tab_uses_committed_files(app_env, tmp_path):
     app_env(tmp_path, tmp_path)
     at = open_page(DASHBOARD)
@@ -382,6 +430,8 @@ def test_dashboard_eda_tab_uses_committed_files(app_env, tmp_path):
     assert not at.exception and not at.error
 
 
+# Checks the gender segment table matches the committed error-analysis CSV.
+# Also checks that clearing all models shows a message instead of an empty chart.
 def test_error_segments_match_committed_csv(app_env, tmp_path):
     app_env(tmp_path, tmp_path)
     at = open_page(COMPARISON)
@@ -396,3 +446,59 @@ def test_error_segments_match_committed_csv(app_env, tmp_path):
 
     at.multiselect(key="err_models").set_value([]).run()
     assert any("Select at least one model" in i.value for i in at.info)
+
+
+# ======================================== saved-results provenance notice
+
+# Writes empty placeholder model files plus metadata saying they were trained on `run_id`.
+# The notice only checks that files exist and compares run IDs; it never loads them.
+def _placeholder_models(directory: Path, run_id: str) -> Path:
+    directory.mkdir(parents=True, exist_ok=True)
+    for suffix in ("", "_pca"):
+        for name in ("decision_tree", "random_forest", "adaboost", "gradient_boosting", "xgboost"):
+            (directory / f"{name}{suffix}.joblib").write_text("", encoding="utf-8")
+    (directory / "training_metadata.json").write_text(json.dumps({"pipeline_run_id": run_id}), encoding="utf-8")
+    return directory
+
+
+# Writes a processed-data folder whose preprocessing metadata names run `run_id`.
+# Used to simulate a machine whose local run matches or differs from the reports.
+def _processed_run(directory: Path, run_id: str) -> Path:
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "preprocessing_metadata.json").write_text(
+        json.dumps({"generated_at_utc": run_id}), encoding="utf-8")
+    return directory
+
+
+REPORT_RUN = json.loads((REPO / "reports/evaluation_metadata.json").read_text(encoding="utf-8"))["pipeline_run_id"]
+
+
+# Checks the 'Saved results only' notice appears when the model files are missing.
+# The saved results must still be shown, clearly labelled as saved.
+@pytest.mark.parametrize("page", [DASHBOARD, COMPARISON, EXPLAIN])
+def test_saved_results_flagged_when_model_files_missing(app_env, tmp_path, page):
+    app_env(tmp_path, tmp_path)
+    at = open_page(page)
+    notice = [w.value for w in at.warning if "Saved results only" in w.value]
+    assert notice and "models/xgboost.joblib" in notice[0] and "10 of 10" in notice[0]
+    # The saved results themselves are still shown, labelled as such.
+    if page == DASHBOARD:
+        assert "Best ROC-AUC" in metrics(at)
+
+
+# Checks a notice appears when the reports come from a different preprocessing run.
+# The notice must name the run the reports came from.
+def test_saved_results_flagged_when_from_a_different_run(app_env, tmp_path):
+    app_env(_processed_run(tmp_path / "processed", "2030-01-01T00:00:00+00:00"),
+            _placeholder_models(tmp_path / "models", "2030-01-01T00:00:00+00:00"))
+    at = open_page(DASHBOARD)
+    assert any("may be out of date" in w.value and REPORT_RUN in w.value for w in at.warning)
+
+
+# Checks no notice appears when reports, models and data all come from the same run.
+# Placeholder model files stand in for the real ones.
+def test_no_notice_when_reports_match_local_models_and_data(app_env, tmp_path):
+    app_env(_processed_run(tmp_path / "processed", REPORT_RUN),
+            _placeholder_models(tmp_path / "models", REPORT_RUN))
+    at = open_page(DASHBOARD)
+    assert not any("Saved results" in w.value for w in at.warning)

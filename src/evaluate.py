@@ -46,6 +46,15 @@ from sklearn.metrics import (
     roc_curve,
 )
 
+try:
+    from src.preprocessing import completed_run_id
+    from src.train_models import require_models_from_run
+except ModuleNotFoundError as exc:  # executed as `python src/evaluate.py`
+    if exc.name != "src":
+        raise
+    from preprocessing import completed_run_id  # type: ignore[no-redef]
+    from train_models import require_models_from_run  # type: ignore[no-redef]
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
@@ -55,6 +64,8 @@ RANDOM_STATE = 42
 _DEFAULT_THRESHOLD = 0.5
 
 
+# Tries thresholds 0.00-1.00 on the validation split and keeps the best default-class F1 score.
+# Uses validation data only, so the test set stays untouched for a fair final evaluation.
 def _select_threshold_on_val(
     y_val: np.ndarray,
     val_scores: np.ndarray,
@@ -94,6 +105,8 @@ def _select_threshold_on_val(
     return best_threshold
 
 
+# Turns scores into 0/1 predictions at one threshold and computes accuracy, precision, recall, F1.
+# Also returns ROC-AUC and PR-AUC, which do not depend on the threshold.
 def _metrics_at_threshold(
     y_true: np.ndarray,
     y_scores: np.ndarray,
@@ -112,6 +125,8 @@ def _metrics_at_threshold(
     }
 
 
+# Draws the ROC and precision-recall curves of all models on the test set in one image.
+# Saves reports/evaluation/roc_pr_curves.png so the models can be compared visually.
 def _plot_roc_pr(
     y_test: np.ndarray,
     test_scores_by_model: dict[str, np.ndarray],
@@ -145,6 +160,8 @@ def _plot_roc_pr(
     plt.close(fig)
 
 
+# Plots validation F1 against every threshold for one model, marking the chosen and the 0.5 one.
+# Saves <model>_threshold_sweep.png to show why that threshold was selected.
 def _plot_threshold_sweep(
     name: str,
     y_val: np.ndarray,
@@ -173,6 +190,8 @@ def _plot_threshold_sweep(
     plt.close(fig)
 
 
+# Evaluates all ten saved models on the held-out test set and writes every evaluation report.
+# First checks preprocessing finished and all models match its run; returns metrics per model.
 def evaluate_models() -> dict[str, dict[str, object]]:
     """Evaluate every saved model on the exact same held-out test split.
 
@@ -180,7 +199,20 @@ def evaluate_models() -> dict[str, dict[str, object]]:
     X_test_pca.npy (N_test x 50).  Decision thresholds are chosen on the
     separate validation split (X_val / y_val); no test-set information is used
     during threshold selection.
+
+    Reports are written only after preprocessing has finished and every model
+    is confirmed to come from that same preprocessing run.
     """
+    names = [
+        "decision_tree",
+        "random_forest",
+        "adaboost",
+        "gradient_boosting",
+        "xgboost",
+    ]
+    run_id = completed_run_id(PROCESSED_DIR)
+    require_models_from_run(run_id, [*names, *(f"{name}_pca" for name in names)], MODELS_DIR)
+
     y_test = np.load(PROCESSED_DIR / "y_test.npy")
     X_test = sparse.load_npz(PROCESSED_DIR / "X_test.npz").tocsr()
 
@@ -212,13 +244,6 @@ def evaluate_models() -> dict[str, dict[str, object]]:
     if X_test.shape[0] != len(y_test) or X_test_pca.shape[0] != len(y_test):
         raise ValueError("Test matrices and targets contain different row counts")
 
-    names = [
-        "decision_tree",
-        "random_forest",
-        "adaboost",
-        "gradient_boosting",
-        "xgboost",
-    ]
     artifacts = [
         (name, MODELS_DIR / f"{name}.joblib", X_test, X_val)
         for name in names
@@ -236,7 +261,10 @@ def evaluate_models() -> dict[str, dict[str, object]]:
 
     test_scores_by_model: dict[str, np.ndarray] = {}
 
-    for name, artifact, test_matrix, val_matrix in artifacts:
+    # Load and check every model first, so a missing or mismatched model stops the
+    # run before any report file is overwritten (no half-old/half-new reports).
+    loaded_models: dict[str, Any] = {}
+    for name, artifact, test_matrix, _ in artifacts:
         if not artifact.exists():
             raise FileNotFoundError(f"Saved model missing: {artifact}")
         model = joblib.load(artifact)
@@ -245,6 +273,10 @@ def evaluate_models() -> dict[str, dict[str, object]]:
                 f"{name} expects {model.n_features_in_} features, "
                 f"but its test matrix has {test_matrix.shape[1]}"
             )
+        loaded_models[name] = model
+
+    for name, artifact, test_matrix, val_matrix in artifacts:
+        model = loaded_models[name]
 
         y_score = (
             model.predict_proba(test_matrix)[:, 1]
@@ -338,15 +370,10 @@ def evaluate_models() -> dict[str, dict[str, object]]:
     pd.DataFrame(comparison_rows).to_csv(
         REPORTS_DIR / "model_comparison.csv", index=False
     )
-    preprocessing_metadata_path = PROCESSED_DIR / "preprocessing_metadata.json"
-    preprocessing_metadata = (
-        json.loads(preprocessing_metadata_path.read_text(encoding="utf-8"))
-        if preprocessing_metadata_path.exists()
-        else {}
-    )
     evaluation_metadata = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "pipeline_run_id": preprocessing_metadata.get("generated_at_utc"),
+        # Verified above: the processed data and every model come from this run.
+        "pipeline_run_id": run_id,
         "python_version": platform.python_version(),
         "scikit_learn_version": sklearn.__version__,
         "train_rows": int(np.load(PROCESSED_DIR / "y_train.npy").shape[0]),

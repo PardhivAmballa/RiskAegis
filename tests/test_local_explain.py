@@ -16,11 +16,15 @@ from src.predict import RiskPredictor
 APPLICANT = pd.DataFrame([{"AMT_CREDIT": 500000, "EXT_SOURCE_2": 0.3, "CODE_GENDER": "M", "DAYS_EMPLOYED": 365243}])
 
 
+# Test fixture: loads the test-only predictor once and shares it with every test in this file.
+# Uses the synthetic artifacts built in conftest.py, never the real models.
 @pytest.fixture(scope="module")
 def predictor(synthetic_artifacts):
     return RiskPredictor(synthetic_artifacts.processed, synthetic_artifacts.models)
 
 
+# Checks the SHAP values add up to the model's real output for each tree model.
+# Also checks the scale is probability for forests and log-odds for boosting models.
 @pytest.mark.parametrize("model_key, scale", [
     ("decision_tree", "probability"), ("random_forest", "probability"),
     ("gradient_boosting", "log-odds"), ("xgboost", "log-odds"),
@@ -36,6 +40,8 @@ def test_tree_shap_reproduces_model_output(predictor, model_key, scale):
         assert explanation.output_value == pytest.approx(np.log(expected_score / (1 - expected_score)), abs=1e-6)
 
 
+# Checks contributions are grouped into the 120 application fields and sorted by size.
+# Also checks given values are shown and blank fields say 'not provided (imputed)'.
 def test_contributions_grouped_to_raw_fields(predictor):
     contrib = explain_applicant(predictor, "xgboost", APPLICANT).contributions
     assert contrib["feature"].is_unique
@@ -49,6 +55,8 @@ def test_contributions_grouped_to_raw_fields(predictor):
     assert set(contrib["direction"]) <= {"raises risk", "lowers risk"}
 
 
+# Checks AdaBoost and PCA models refuse a local explanation and give a clear reason.
+# Prevents unreliable explanations from being shown.
 @pytest.mark.parametrize("model_key, text", [("adaboost", "Kernel SHAP"), ("xgboost_pca", "principal components")])
 def test_unsupported_models_explain_why(predictor, model_key, text):
     assert text in unavailable_reason(model_key)
@@ -56,11 +64,15 @@ def test_unsupported_models_explain_why(predictor, model_key, text):
         explain_applicant(predictor, model_key, APPLICANT)
 
 
+# Checks an applicant with an invalid numeric value is not explained.
+# The error message must name the invalid value.
 def test_invalid_applicant_not_explained(predictor):
     with pytest.raises(ExplanationUnavailable, match="invalid numeric"):
         explain_applicant(predictor, "xgboost", pd.DataFrame([{"AMT_CREDIT": "abc", "EXT_SOURCE_2": 0.5}]))
 
 
+# Checks encoded column names map back to the correct application fields.
+# Covers numbers, missing-value flags, the placeholder flag and one-hot categories.
 def test_raw_feature_mapping():
     categorical = ["NAME_TYPE_SUITE", "NAME_INCOME_TYPE", "CODE_GENDER"]
     assert raw_feature_of("numerical__AMT_CREDIT", categorical) == "AMT_CREDIT"
@@ -70,6 +82,8 @@ def test_raw_feature_mapping():
     assert raw_feature_of("categorical__CODE_GENDER___MISSING__", categorical) == "CODE_GENDER"
 
 
+# Checks descriptions from the Home Credit file replace the built-in wording.
+# Also checks the built-in list is used when the file is missing.
 def test_descriptions_file_overrides_builtin(tmp_path):
     pd.DataFrame({"Table": ["application_{train|test}.csv"], "Row": ["AMT_CREDIT"],
                   "Description": ["Credit amount (from file)"], "Special": [""]}).to_csv(

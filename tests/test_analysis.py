@@ -13,6 +13,8 @@ from src.analysis import explainability
 from src.analysis.explainability import _explanation_scale, _stratified_indices
 
 
+# Checks that SHAP sample selection is repeatable and keeps both classes.
+# Also checks each model family reports the correct SHAP output scale.
 def test_explanation_background_sampling_is_reproducible_and_stratified():
     labels = np.array([0] * 90 + [1] * 10)
     first = _stratified_indices(labels, 20, 42)
@@ -25,11 +27,15 @@ def test_explanation_background_sampling_is_reproducible_and_stratified():
     assert _explanation_scale("random_forest") == "class-1 probability"
 
 
+# Checks that a sample too small to contain both classes is rejected.
+# Prevents a stratified sample from silently losing the default class.
 def test_explanation_sampling_rejects_impossible_stratified_size():
     with pytest.raises(ValueError, match="at least the number of target classes"):
         _stratified_indices(np.array([0, 1, 0, 1]), 1, 42)
 
 
+# Checks rows with no category or two categories are labelled unknown or ambiguous.
+# Ensures error analysis never gives a row a made-up category.
 def test_segment_categories_keep_unknown_and_tied_rows_explicit():
     names = [
         "categorical__CODE_GENDER_F",
@@ -49,6 +55,8 @@ def test_segment_categories_keep_unknown_and_tied_rows_explicit():
     assert labels == ["__unknown__", "__ambiguous__", "XNA"]
 
 
+# Checks the shared and model-only missed-default counts on a tiny example.
+# Also checks the Jaccard overlap is calculated correctly (1/3).
 def test_false_negative_overlap_reports_intersections_and_differences():
     overlaps = _false_negative_overlap(
         {
@@ -65,6 +73,8 @@ def test_false_negative_overlap_reports_intersections_and_differences():
     assert row["jaccard_overlap"] == pytest.approx(1 / 3)
 
 
+# Checks the PDP/ICE helper saves a non-empty plot file.
+# Uses a small decision tree so the test runs quickly.
 def test_pdp_ice_helper_saves_probability_plot(tmp_path, monkeypatch):
     rng = np.random.default_rng(42)
     samples = rng.normal(size=(40, 2))
@@ -83,6 +93,8 @@ def test_pdp_ice_helper_saves_probability_plot(tmp_path, monkeypatch):
     assert (tmp_path / filename).stat().st_size > 0
 
 
+# Checks Tree SHAP returns one value per explained row and feature.
+# Uses a separate background sample, as the real explainability script does.
 def test_tree_shap_uses_training_background():
     rng = np.random.default_rng(42)
     training = rng.normal(size=(80, 3))
@@ -96,6 +108,8 @@ def test_tree_shap_uses_training_background():
     assert values.shape == (10, 3)
 
 
+# Checks Kernel SHAP for AdaBoost returns class-1 values with the right shape.
+# AdaBoost has no exact Tree SHAP, so this approximate method is tested separately.
 def test_adaboost_kernel_shap_returns_class_one_values():
     rng = np.random.default_rng(42)
     training = rng.normal(size=(50, 3))

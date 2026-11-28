@@ -51,16 +51,22 @@ class AssessmentReport:
     n_features: int | None = None
     top_n: int = 10
 
+    # Returns the assessment date and time as text, in UTC.
+    # Printed at the top of the HTML and CSV reports.
     @property
     def timestamp(self) -> str:
         return self.assessed_at.strftime("%Y-%m-%d %H:%M UTC")
 
+    # Returns the top N feature contributions, or None if no explanation was produced.
+    # Keeps the report short while still showing the most important factors.
     def top_contributions(self) -> pd.DataFrame | None:
         if self.contributions is None or self.contributions.empty:
             return None
         return self.contributions.head(self.top_n)
 
 
+# Builds the assessment report as CSV text with section, item and value columns.
+# Includes score, metrics, contributions, optional inputs and limitations.
 def to_csv(report: AssessmentReport) -> str:
     """Flat section/item/value CSV."""
     rows: list[tuple[str, str, str]] = [
@@ -87,6 +93,8 @@ def to_csv(report: AssessmentReport) -> str:
     return pd.DataFrame(rows, columns=["section", "item", "value"]).to_csv(index=False)
 
 
+# Builds the assessment report as a self-contained, printable HTML page.
+# Every value is HTML-escaped so text in the data cannot break or inject into the page.
 def to_html(report: AssessmentReport) -> str:
     """Self-contained, printable HTML; all values are HTML-escaped."""
     e = html.escape

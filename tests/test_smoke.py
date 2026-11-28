@@ -28,6 +28,8 @@ from src.analysis.ablation import _group_indices
 # ---------------------------------------------------------------------------
 
 
+# Checks TARGET and SK_ID_CURR are removed from the model features.
+# Guards against the model learning from the label or from the applicant ID.
 def test_prepare_features_drops_target_and_id(synthetic_artifacts):
     """TARGET and SK_ID_CURR must never appear in the returned feature DataFrame."""
     labelled = synthetic_artifacts.labelled
@@ -39,6 +41,8 @@ def test_prepare_features_drops_target_and_id(synthetic_artifacts):
     assert ids is not None and list(ids) == list(labelled["SK_ID_CURR"])
 
 
+# Checks unlabelled rows can be prepared when require_target=False.
+# This is the path used when scoring new applicants.
 def test_prepare_features_without_target(synthetic_artifacts):
     """prepare_features(require_target=False) works on unlabelled DataFrames."""
     unlabelled = synthetic_artifacts.labelled.drop(columns=["TARGET"])
@@ -48,6 +52,8 @@ def test_prepare_features_without_target(synthetic_artifacts):
     assert "SK_ID_CURR" not in features.columns
 
 
+# Checks training preparation fails with a clear error when TARGET is missing.
+# Stops training from accidentally running on unlabelled data.
 def test_prepare_features_requires_target_by_default(synthetic_artifacts):
     """Omitting TARGET without require_target=False must raise ValueError."""
     unlabelled = synthetic_artifacts.labelled.drop(columns=["TARGET"])
@@ -55,6 +61,8 @@ def test_prepare_features_requires_target_by_default(synthetic_artifacts):
         prepare_features(unlabelled)
 
 
+# Checks the encoded matrix has exactly one column per saved feature name.
+# A mismatch would put feature names on the wrong columns in the reports.
 def test_preprocessor_output_shape(synthetic_artifacts):
     """Transformed matrix column count must match the number of saved feature names."""
     labelled = synthetic_artifacts.labelled
@@ -71,6 +79,8 @@ def test_preprocessor_output_shape(synthetic_artifacts):
     assert X.shape[0] == len(labelled)
 
 
+# Checks no encoded column name contains TARGET or SK_ID_CURR.
+# A second leakage guard, at the level of the fitted preprocessor.
 def test_no_target_id_in_feature_names(synthetic_artifacts):
     """No transformed column name should contain 'TARGET' or 'SK_ID_CURR'."""
     labelled = synthetic_artifacts.labelled
@@ -83,6 +93,8 @@ def test_no_target_id_in_feature_names(synthetic_artifacts):
     assert leaking == [], f"Leaking column names found: {leaking}"
 
 
+# Checks DAYS_EMPLOYED = 365243 becomes missing and the placeholder flag is set to 1.
+# Confirms the special 'no employment record' code is not treated as a real duration.
 def test_employment_placeholder_handled(synthetic_artifacts):
     """DAYS_EMPLOYED=365243 must become NaN; DAYS_EMPLOYED_IS_PLACEHOLDER must be 1."""
     row = pd.DataFrame({"DAYS_EMPLOYED": [EMPLOYMENT_PLACEHOLDER]})
@@ -96,16 +108,22 @@ def test_employment_placeholder_handled(synthetic_artifacts):
 # ---------------------------------------------------------------------------
 
 
+# Test fixture: loads the test-only predictor once and shares it with every test in this file.
+# Uses the synthetic artifacts built in conftest.py, never the real models.
 @pytest.fixture(scope="module")
 def predictor(synthetic_artifacts):
     return RiskPredictor(synthetic_artifacts.processed, synthetic_artifacts.models)
 
 
+# Test fixture: loads the synthetic applicant CSV (no TARGET column) once for this file.
+# Used as realistic input for the batch scoring tests.
 @pytest.fixture(scope="module")
 def raw_csv(synthetic_artifacts):
     return pd.read_csv(synthetic_artifacts.applicants_csv, low_memory=False)
 
 
+# Checks every row of a clean CSV is scored and every score is between 0 and 1.
+# Confirms batch scoring works without a TARGET column.
 def test_inference_scores_all_valid_rows(predictor, raw_csv):
     """Every row in a clean CSV (no TARGET) must be scored without errors."""
     result = predictor.predict(raw_csv, "xgboost")
@@ -116,6 +134,8 @@ def test_inference_scores_all_valid_rows(predictor, raw_csv):
     assert np.all((scores >= 0.0) & (scores <= 1.0)), "Scores outside [0, 1]"
 
 
+# Checks a TARGET column in the input is dropped and does not change any score.
+# Proves the label cannot leak into predictions.
 def test_target_column_ignored_not_leaked(predictor, synthetic_artifacts, raw_csv):
     """When TARGET is present it must be silently dropped, not used as a feature."""
     result_no_target = predictor.predict(raw_csv, "xgboost")
@@ -129,6 +149,8 @@ def test_target_column_ignored_not_leaked(predictor, synthetic_artifacts, raw_cs
     )
 
 
+# Checks applicant IDs are copied to the output in the same order as the input.
+# Lets users match each prediction back to the right applicant.
 def test_sk_id_carried_through(predictor, raw_csv):
     """SK_ID_CURR must appear in the output table and match the input."""
     result = predictor.predict(raw_csv, "decision_tree")
@@ -136,6 +158,8 @@ def test_sk_id_carried_through(predictor, raw_csv):
     assert (result.table["SK_ID_CURR"].values == raw_csv["SK_ID_CURR"].values).all()
 
 
+# Checks a PCA model scores all rows with valid scores between 0 and 1.
+# Confirms the extra PCA step works during prediction.
 def test_pca_model_inference(predictor, raw_csv):
     """PCA model must produce valid scores for all rows."""
     result = predictor.predict(raw_csv, "decision_tree_pca")
@@ -144,6 +168,8 @@ def test_pca_model_inference(predictor, raw_csv):
     assert np.all((scores >= 0.0) & (scores <= 1.0))
 
 
+# Checks an applicant with only three fields is still scored.
+# The other fields must be reported as missing and filled in by the pipeline.
 def test_missing_columns_imputed_not_errored(predictor):
     """A sparse applicant row (most columns absent) must be scored, not rejected."""
     result = predictor.predict_one(
@@ -157,6 +183,8 @@ def test_missing_columns_imputed_not_errored(predictor):
     assert len(result.report.missing_columns) > 100
 
 
+# Checks a row with text in a numeric column is marked invalid and left unscored.
+# The other rows in the same file must still be scored.
 def test_invalid_numeric_row_reported_not_scored(predictor, raw_csv):
     """A row with a non-numeric value in a numeric column must be marked invalid."""
     bad = raw_csv.head(3).copy()
@@ -175,6 +203,8 @@ def test_invalid_numeric_row_reported_not_scored(predictor, raw_csv):
 # ---------------------------------------------------------------------------
 
 
+# Checks AMT_REQ_CREDIT_BUREAU_* columns are not counted as 'financial' in the ablation.
+# These columns are credit-bureau enquiry counts, not money amounts.
 def test_amt_req_not_in_financial_group(synthetic_artifacts):
     """AMT_REQ_CREDIT_BUREAU_* columns must NOT appear in the 'financial' group."""
     import joblib, json
@@ -192,6 +222,8 @@ def test_amt_req_not_in_financial_group(synthetic_artifacts):
     )
 
 
+# Checks that replacing every column with its mean gives the same score for every row.
+# Shows mean-masking removes information without creating extreme, misleading inputs.
 def test_ablation_neutral_masking_does_not_inflate_scores(synthetic_artifacts):
     """Mean-imputing ALL columns must give predictions close to the training prior.
 

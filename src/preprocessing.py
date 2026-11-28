@@ -42,8 +42,18 @@ RAW_DATA_PATH = PROJECT_ROOT / "data" / "raw" / "application_train.csv"
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 RANDOM_STATE = 42
 EMPLOYMENT_PLACEHOLDER = 365243
+# Exists only while preprocess_application_data() is running (gitignored with data/processed/*).
+IN_PROGRESS_MARKER = ".preprocessing_in_progress"
+# Files every later step (training, evaluation, analysis) reads from data/processed/.
+REQUIRED_PROCESSED_FILES = (
+    "X_train.npz", "X_val.npz", "X_test.npz",
+    "y_train.npy", "y_val.npy", "y_test.npy",
+    "preprocessor.joblib", "feature_metadata.json", "preprocessing_metadata.json",
+)
 
 
+# Reads application_train.csv and checks applicant IDs are unique and TARGET is only 0 or 1.
+# Returns the full table as a DataFrame (or only the first nrows rows for a quick test run).
 def load_application_data(path: Path | None = None, nrows: int | None = None) -> pd.DataFrame:
     """Load and validate the 122-column application table.
 
@@ -70,6 +80,8 @@ def load_application_data(path: Path | None = None, nrows: int | None = None) ->
     return data
 
 
+# Splits the raw table into model features, the TARGET labels and the SK_ID_CURR applicant IDs.
+# IDs and TARGET are kept out of the features so the model can never learn from them.
 def prepare_features(
     data: pd.DataFrame,
     require_target: bool = True,
@@ -118,6 +130,8 @@ def prepare_features(
     return features, target, applicant_ids
 
 
+# Turns the DAYS_EMPLOYED = 365243 placeholder into a missing value plus a 0/1 flag column.
+# Shared by training and prediction so new applicants are treated exactly like training data.
 def apply_feature_handling(features: pd.DataFrame) -> pd.DataFrame:
     """Apply the deterministic (non-fitted) feature handling.
 
@@ -139,6 +153,8 @@ def apply_feature_handling(features: pd.DataFrame) -> pd.DataFrame:
     return features
 
 
+# Sorts the feature columns into numeric columns and text (categorical) columns.
+# Returns two lists of names, which decide how each column is imputed and encoded.
 def identify_feature_types(features: pd.DataFrame) -> tuple[list[str], list[str]]:
     """Identify numeric and categorical model columns."""
     numerical = features.select_dtypes(include=["number"]).columns.tolist()
@@ -146,6 +162,8 @@ def identify_feature_types(features: pd.DataFrame) -> tuple[list[str], list[str]
     return numerical, categorical
 
 
+# Builds the preprocessing recipe: median + scaling for numbers, 'missing' + one-hot for text.
+# Returns an unfitted ColumnTransformer; it is fitted on training rows only to avoid leakage.
 def build_preprocessor(
     numerical_features: list[str],
     categorical_features: list[str],
@@ -179,6 +197,8 @@ def build_preprocessor(
     )
 
 
+# Saves the train/validation/test matrices, labels, IDs and fitted preprocessor to data/processed/.
+# Also writes the metadata JSON files (sizes, feature names, run ID) used by later steps and the UI.
 def save_artifacts(
     preprocessor: ColumnTransformer,
     X_train: sparse.spmatrix,
@@ -288,6 +308,8 @@ def save_artifacts(
         json.dump(manifest, handle, indent=2)
 
 
+# Runs the whole preprocessing step: load, split 70/10/20, fit on train, transform and save.
+# Marks the run as 'in progress' until every file is saved; returns a summary of the split sizes.
 def preprocess_application_data(
     nrows: int | None = None,
 ) -> dict[str, object]:
@@ -302,7 +324,15 @@ def preprocess_application_data(
        rows only and then applied to val and test without refitting.
     4. The validation split is saved as X_val / y_val for threshold selection
        in evaluate.py; it is never used for model fitting.
+
+    While this runs, data/processed/.preprocessing_in_progress exists, so
+    training, evaluation and analysis refuse to start (see completed_run_id).
+    It is removed only after every artifact and the metadata have been saved.
     """
+    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    marker = PROCESSED_DIR / IN_PROGRESS_MARKER
+    marker.write_text(datetime.now(timezone.utc).isoformat(), encoding="utf-8")
+
     data = load_application_data(nrows=nrows)
     features, target, applicant_ids = prepare_features(data)
     numerical_features, categorical_features = identify_feature_types(features)
@@ -379,6 +409,8 @@ def preprocess_application_data(
         categorical_features,
         feature_names,
     )
+    # All outputs are written: later pipeline steps may now use this run.
+    marker.unlink(missing_ok=True)
 
     return {
         "train_rows": train_shape[0],
@@ -394,6 +426,41 @@ def preprocess_application_data(
     }
 
 
+# Checks that preprocessing has finished and all its output files exist before later steps run.
+# Returns the run ID (metadata timestamp), or raises an error that says how to fix the problem.
+def completed_run_id(processed_dir: Path | None = None) -> str:
+    """Return the ID of the finished preprocessing run whose files are in processed_dir.
+
+    Training, evaluation and the analysis scripts call this first so they never
+    read half-written matrices or label reports with the wrong run. The run ID is
+    preprocessing_metadata.json's ``generated_at_utc``, which save_artifacts()
+    writes after the matrices. Raises RuntimeError with the fix when preprocessing
+    is still running, failed part-way, or has not been run.
+    """
+    directory = processed_dir or PROCESSED_DIR
+    if (directory / IN_PROGRESS_MARKER).exists():
+        raise RuntimeError(
+            f"Preprocessing has not finished ({directory / IN_PROGRESS_MARKER} exists). "
+            "Wait for `python src/preprocessing.py` to complete, or re-run it if it was interrupted."
+        )
+    missing = [name for name in REQUIRED_PROCESSED_FILES if not (directory / name).exists()]
+    if missing:
+        raise RuntimeError(
+            f"Preprocessing outputs missing from {directory}: {', '.join(missing)}. "
+            "Run `python src/preprocessing.py` first."
+        )
+    metadata = json.loads((directory / "preprocessing_metadata.json").read_text(encoding="utf-8"))
+    run_id = metadata.get("generated_at_utc")
+    if not run_id:
+        raise RuntimeError(
+            "preprocessing_metadata.json has no generated_at_utc run ID. "
+            "Re-run `python src/preprocessing.py`."
+        )
+    return str(run_id)
+
+
+# Reads this script's command-line options (an optional --sample-size for quick test runs).
+# Returns the parsed options so the script can pass them to preprocess_application_data().
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Preprocess Home Credit application data")
     parser.add_argument(

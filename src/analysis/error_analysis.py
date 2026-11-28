@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import platform
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -22,6 +23,12 @@ from sklearn.metrics import confusion_matrix
 
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:  # allows `python src/analysis/error_analysis.py`
+    sys.path.insert(0, str(ROOT))
+
+from src.preprocessing import completed_run_id  # noqa: E402
+from src.train_models import require_models_from_run  # noqa: E402
+
 PROCESSED = ROOT / "data" / "processed"
 MODELS = ROOT / "models"
 OUTPUT = ROOT / "reports" / "analysis"
@@ -46,6 +53,8 @@ CATEGORICAL_SEGMENTS = (
 )
 
 
+# Splits test applicants into segments: quartiles for numbers (e.g. age), categories for text.
+# Rows with no or conflicting category are labelled '__unknown__' / '__ambiguous__', not guessed.
 def _segments(X: sparse.csr_matrix, feature_names: list[str]) -> dict[str, pd.Series]:
     """Create reproducible quartile and one-hot category segments from held-out features.
 
@@ -101,6 +110,8 @@ def _segments(X: sparse.csr_matrix, feature_names: list[str]) -> dict[str, pd.Se
     return segments
 
 
+# Counts errors inside each value of one segment, e.g. missed defaults among Q1 incomes.
+# Returns one row per segment value with error rate, false-alarm rate and missed-default rate.
 def _segment_rates(y_true: np.ndarray, y_pred: np.ndarray, group: pd.Series) -> list[dict[str, object]]:
     """Summarize errors and missed-default rate for each segment value."""
     rows = []
@@ -129,6 +140,8 @@ def _segment_rates(y_true: np.ndarray, y_pred: np.ndarray, group: pd.Series) -> 
     return rows
 
 
+# Compares every pair of models to see which missed defaults they share and which only one misses.
+# Returns a table with shared counts and Jaccard overlap (1.0 means they miss exactly the same).
 def _false_negative_overlap(
     false_negatives: dict[str, np.ndarray],
 ) -> pd.DataFrame:
@@ -154,8 +167,12 @@ def _false_negative_overlap(
     return pd.DataFrame(rows)
 
 
+# Runs error analysis for all ten models on the test set: totals, per-segment rates and overlap.
+# Writes the error CSVs, plots and metadata to reports/analysis/ after checking pipeline order.
 def run_error_analysis() -> tuple[pd.DataFrame, pd.DataFrame]:
     """Compare errors for all baseline/PCA models on the shared held-out split."""
+    run_id = completed_run_id(PROCESSED)
+    require_models_from_run(run_id, [*MODEL_NAMES, *(f"{name}_pca" for name in MODEL_NAMES)], MODELS)
     X_test = sparse.load_npz(PROCESSED / "X_test.npz").tocsr()
     X_test_pca = np.load(PROCESSED / "X_test_pca.npy", mmap_mode="r")
     y_test = np.load(PROCESSED / "y_test.npy")
@@ -246,13 +263,9 @@ def run_error_analysis() -> tuple[pd.DataFrame, pd.DataFrame]:
     fig.savefig(OUTPUT / "false_negative_overlap.png", dpi=160)
     plt.close(fig)
 
-    preprocessing_metadata_path = PROCESSED / "preprocessing_metadata.json"
-    preprocessing_metadata = json.loads(
-        preprocessing_metadata_path.read_text(encoding="utf-8")
-    )
     metadata = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "pipeline_run_id": preprocessing_metadata.get("generated_at_utc"),
+        "pipeline_run_id": run_id,
         "python_version": platform.python_version(),
         "scikit_learn_version": sklearn.__version__,
         "test_rows": int(len(y_test)),
@@ -269,6 +282,8 @@ def run_error_analysis() -> tuple[pd.DataFrame, pd.DataFrame]:
     return summary, segment_results
 
 
+# Command-line entry point: runs the error analysis and prints how many rows were saved.
+# Called when the file is run as `python src/analysis/error_analysis.py`.
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.parse_args()

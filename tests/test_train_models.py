@@ -13,6 +13,8 @@ from sklearn.decomposition import PCA
 from src import train_models
 
 
+# Checks a partial --models run refuses to overwrite PCA files built from different data.
+# Every PCA file must be byte-for-byte unchanged after the refused run.
 def test_partial_run_does_not_overwrite_unrelated_pca_artifacts(tmp_path, monkeypatch):
     processed = tmp_path / "processed"
     models = tmp_path / "models"

@@ -16,16 +16,22 @@ from src.preprocessing import EMPLOYMENT_PLACEHOLDER, PROCESSED_DIR, PROJECT_ROO
 from src.predict import ArtifactError, InputValidationError, RiskPredictor
 
 
+# Test fixture: loads the test-only predictor once and shares it with every test in this file.
+# Uses the synthetic artifacts built in conftest.py, never the real models.
 @pytest.fixture(scope="module")
 def predictor(synthetic_artifacts):
     return RiskPredictor(synthetic_artifacts.processed, synthetic_artifacts.models)
 
 
+# Test fixture: loads the synthetic applicant CSV once for all tests in this file.
+# Used as the raw input that the predictor must score.
 @pytest.fixture(scope="module")
 def raw(synthetic_artifacts):
     return pd.read_csv(synthetic_artifacts.applicants_csv, low_memory=False)
 
 
+# A copy of the old prepare_features code, kept only for comparison.
+# Lets a test prove the refactored version produces exactly the same output.
 def _original_prepare_features(data):
     """The pre-refactor implementation, kept verbatim for the equivalence test."""
     ids = data["SK_ID_CURR"].copy()
@@ -39,6 +45,8 @@ def _original_prepare_features(data):
     return features, target, ids
 
 
+# Checks the new prepare_features gives the same features, labels and IDs as the old code.
+# Proves the inference refactor did not change training behaviour.
 def test_prepare_features_unchanged_by_refactor(synthetic_artifacts):
     new = prepare_features(synthetic_artifacts.labelled)
     old = _original_prepare_features(synthetic_artifacts.labelled)
@@ -47,6 +55,8 @@ def test_prepare_features_unchanged_by_refactor(synthetic_artifacts):
     pd.testing.assert_series_equal(new[2], old[2])
 
 
+# Checks the predictor finds exactly the model files present and lists the missing ones.
+# Also checks it expects the 120 raw application columns.
 def test_model_discovery(predictor):
     assert [s.key for s in predictor.available_models()] == [
         "decision_tree", "random_forest", "adaboost", "gradient_boosting", "xgboost",
@@ -58,11 +68,15 @@ def test_model_discovery(predictor):
     }
 
 
+# Checks a clear ArtifactError is raised when preprocessor.joblib is missing.
+# The UI relies on this error to show its 'prediction unavailable' message.
 def test_missing_preprocessor_raises(tmp_path):
     with pytest.raises(ArtifactError, match="preprocessor not found"):
         RiskPredictor(tmp_path, tmp_path)
 
 
+# Checks an unreadable model file gives a clear ArtifactError instead of a crash.
+# This is what users see after a library version mismatch.
 def test_corrupt_model_raises_artifact_error(synthetic_artifacts, tmp_path):
     models = tmp_path / "models"
     models.mkdir()
@@ -72,6 +86,8 @@ def test_corrupt_model_raises_artifact_error(synthetic_artifacts, tmp_path):
         corrupt.load_model("xgboost")
 
 
+# Checks the predictor's scores and labels match running the training pipeline by hand.
+# Runs for every model, proving prediction uses exactly the same preprocessing.
 @pytest.mark.parametrize(
     "key",
     ["decision_tree", "random_forest", "adaboost", "gradient_boosting", "xgboost",
@@ -90,6 +106,8 @@ def test_predictions_equal_training_path(predictor, synthetic_artifacts, raw, ke
     np.testing.assert_array_equal(result.table["predicted_class"].to_numpy(dtype=int), model.predict(matrix))
 
 
+# Checks IDs are copied to the output and a TARGET column does not change the scores.
+# Combines the traceability and the no-leakage checks.
 def test_ids_carried_and_target_ignored(predictor, synthetic_artifacts, raw):
     plain = predictor.predict(raw, "xgboost")
     assert (plain.table["SK_ID_CURR"] == raw["SK_ID_CURR"]).all()
@@ -98,6 +116,8 @@ def test_ids_carried_and_target_ignored(predictor, synthetic_artifacts, raw):
     np.testing.assert_allclose(with_target.table["default_risk_score"], plain.table["default_risk_score"])
 
 
+# Checks a single applicant with only a few fields gets a valid score.
+# Also checks the employment placeholder becomes a missing value plus a flag of 1.
 def test_single_applicant_and_placeholder(predictor):
     result = predictor.predict_one(
         {"AMT_INCOME_TOTAL": 150000, "AMT_CREDIT": 500000, "EXT_SOURCE_2": 0.6,
@@ -113,6 +133,8 @@ def test_single_applicant_and_placeholder(predictor):
     assert features.loc[0, "DAYS_EMPLOYED_IS_PLACEHOLDER"] == 1
 
 
+# Checks text, infinity and empty rows are rejected with reasons while good rows are scored.
+# Also checks unseen categories and unknown columns are reported.
 def test_invalid_rows_are_reported_not_guessed(predictor, raw):
     bad = raw.head(5).copy()
     bad["AMT_CREDIT"] = bad["AMT_CREDIT"].astype(object)
@@ -132,6 +154,8 @@ def test_invalid_rows_are_reported_not_guessed(predictor, raw):
     assert result.report.ignored_columns == ["EXTRA_COL"]
 
 
+# Checks spaces around column names and blank cells are handled correctly.
+# Also checks a CSV read entirely as text gives the same scores.
 def test_padded_headers_blank_cells_and_text_csv(predictor, synthetic_artifacts, raw):
     padded = raw.head(3).rename(columns=lambda c: f" {c} ")
     padded[" AMT_ANNUITY "] = padded[" AMT_ANNUITY "].astype(object)
@@ -146,6 +170,8 @@ def test_padded_headers_blank_cells_and_text_csv(predictor, synthetic_artifacts,
     )
 
 
+# Checks files with no known columns, no rows or duplicate columns are rejected.
+# Runs once for each of the three bad inputs.
 @pytest.mark.parametrize(
     "frame",
     [pd.DataFrame({"foo": [1]}), pd.DataFrame({"AMT_CREDIT": []}),
@@ -166,6 +192,8 @@ REAL_FILES = [
 ]
 
 
+# With the real data and models, checks predictions from raw rows match the saved test matrix.
+# Skipped automatically when the real artifacts are not on this machine.
 @pytest.mark.skipif(
     not all(p.exists() for p in REAL_FILES),
     reason="real artifacts/dataset not present (run the README pipeline first)",

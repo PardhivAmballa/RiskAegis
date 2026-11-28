@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import platform
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -25,6 +26,12 @@ from sklearn.model_selection import train_test_split
 
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:  # allows `python src/analysis/explainability.py`
+    sys.path.insert(0, str(ROOT))
+
+from src.preprocessing import completed_run_id  # noqa: E402
+from src.train_models import require_models_from_run  # noqa: E402
+
 PROCESSED = ROOT / "data" / "processed"
 MODELS = ROOT / "models"
 OUTPUT = ROOT / "reports" / "analysis"
@@ -37,6 +44,8 @@ MODEL_NAMES = (
 )
 
 
+# Picks a reproducible sample of rows that keeps the same default / non-default mix as the split.
+# Returns sorted row positions; used for the explained rows and for the SHAP background.
 def _stratified_indices(y: np.ndarray, sample_size: int, random_state: int) -> np.ndarray:
     """Select a reproducible, stratified subset of a split."""
     if sample_size < 1:
@@ -57,6 +66,8 @@ def _stratified_indices(y: np.ndarray, sample_size: int, random_state: int) -> n
     return np.sort(selected)
 
 
+# Tells which scale a model's SHAP values are on: log-odds for boosting, probability for the rest.
+# Shown in the UI so SHAP sizes are not wrongly compared across different model types.
 def _explanation_scale(model_name: str) -> str:
     """Describe the additive output scale used by the selected explainer."""
     base_name = model_name.removesuffix("_pca")
@@ -67,6 +78,8 @@ def _explanation_scale(model_name: str) -> str:
     )
 
 
+# Converts the different shapes SHAP can return into one (rows x features) array for class 1.
+# Needed because SHAP's output format depends on the model type and the library version.
 def _positive_class_values(values: Any, rows: int, columns: int) -> np.ndarray:
     """Normalize SHAP's binary-class return formats to (rows, features)."""
     if hasattr(values, "values"):
@@ -84,6 +97,8 @@ def _positive_class_values(values: Any, rows: int, columns: int) -> np.ndarray:
     return array
 
 
+# Computes SHAP values: exact Tree SHAP for tree models, approximate Kernel SHAP for AdaBoost.
+# Uses a background sample from the training split; returns class-1 values per row and feature.
 def _compute_shap(model: Any, name: str, background: np.ndarray, samples: np.ndarray) -> np.ndarray:
     """Use Tree SHAP where supported and Kernel SHAP for AdaBoost."""
     if name.startswith("adaboost"):
@@ -106,6 +121,8 @@ def _compute_shap(model: Any, name: str, background: np.ndarray, samples: np.nda
     return _positive_class_values(values, samples.shape[0], samples.shape[1])
 
 
+# Draws partial dependence (average) and ICE (per applicant) curves for two key features.
+# Shows how changing a feature moves the default score; saves the plot and returns its file name.
 def _save_pdp_ice(
     model: Any,
     model_name: str,
@@ -147,6 +164,8 @@ def _save_pdp_ice(
     return filename
 
 
+# Explains all ten models: mean |SHAP| and built-in importance per feature, plus SHAP/PDP plots.
+# Writes feature_explanations.csv and metadata after checking the pipeline order.
 def run_explainability(
     sample_size: int = 200,
     background_size: int = 50,
@@ -158,6 +177,9 @@ def run_explainability(
     background is sampled independently from the training split, never from
     the rows being explained. PDP/ICE curves show class-1 probability changes.
     """
+    # Check every model before the loop writes per-model plots.
+    run_id = completed_run_id(PROCESSED)
+    require_models_from_run(run_id, [*MODEL_NAMES, *(f"{name}_pca" for name in MODEL_NAMES)], MODELS)
     X_train = sparse.load_npz(PROCESSED / "X_train.npz").tocsr()
     X_test = sparse.load_npz(PROCESSED / "X_test.npz").tocsr()
     X_train_pca = np.load(PROCESSED / "X_train_pca.npy", mmap_mode="r")
@@ -242,13 +264,9 @@ def run_explainability(
         ["model", "mean_abs_shap"], ascending=[True, False]
     )
     result.to_csv(OUTPUT / "feature_explanations.csv", index=False)
-    preprocessing_metadata_path = PROCESSED / "preprocessing_metadata.json"
-    preprocessing_metadata = json.loads(
-        preprocessing_metadata_path.read_text(encoding="utf-8")
-    )
     metadata = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "pipeline_run_id": preprocessing_metadata.get("generated_at_utc"),
+        "pipeline_run_id": run_id,
         "python_version": platform.python_version(),
         "scikit_learn_version": sklearn.__version__,
         "explained_split": "test",
@@ -267,6 +285,8 @@ def run_explainability(
     return result
 
 
+# Loads the transformed feature names saved by preprocessing (feature_metadata.json).
+# Needed to label SHAP values with real feature names; raises an error if the file is missing.
 def json_feature_names() -> list[str]:
     """Load transformed feature names created by the preprocessing pipeline."""
     metadata_path = PROCESSED / "feature_metadata.json"
@@ -276,6 +296,8 @@ def json_feature_names() -> list[str]:
     return list(metadata["feature_names"])
 
 
+# Command-line entry point: reads sample sizes and seed, runs explainability, prints a summary.
+# Called when the file is run as `python src/analysis/explainability.py`.
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sample-size", type=int, default=200)

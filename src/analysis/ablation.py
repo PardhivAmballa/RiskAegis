@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import platform
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -29,6 +30,12 @@ from sklearn.metrics import (
 
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:  # allows `python src/analysis/ablation.py`
+    sys.path.insert(0, str(ROOT))
+
+from src.preprocessing import completed_run_id  # noqa: E402
+from src.train_models import require_models_from_run  # noqa: E402
+
 PROCESSED = ROOT / "data" / "processed"
 MODELS = ROOT / "models"
 OUTPUT = ROOT / "reports" / "analysis"
@@ -83,6 +90,8 @@ FEATURE_GROUPS = {
 }
 
 
+# Calculates ROC-AUC, PR-AUC, F1, recall and precision for the default class on one matrix.
+# Used to score each model before and after a group of features is removed.
 def _scores(
     model: Any,
     matrix: "sparse.csr_matrix | np.ndarray",
@@ -102,6 +111,8 @@ def _scores(
     }
 
 
+# Sorts the transformed column names into readable feature groups (financial, housing, ...).
+# Returns the column positions of each group; AMT_REQ_* bureau counts are kept out of 'financial'.
 def _group_indices(feature_names: list[str]) -> dict[str, list[int]]:
     """Map transformed column names to non-overlapping human-readable groups.
 
@@ -133,6 +144,8 @@ def _group_indices(feature_names: list[str]) -> dict[str, list[int]]:
     return {name: indices for name, indices in groups.items() if indices}
 
 
+# Measures how much each model's test performance drops when one feature group is neutralised.
+# Baseline: columns set to training means; PCA: components shuffled. Writes the ablation reports.
 def run_ablation() -> pd.DataFrame:
     """Evaluate corrected group ablation on the saved test split; models are not refitted.
 
@@ -169,7 +182,9 @@ def run_ablation() -> pd.DataFrame:
     Both strategies are conceptually consistent: they remove a block's predictive
     signal while keeping the remaining data on the training distribution.
     """
-    # ----- Load artifacts -----
+    # ----- Check the pipeline order, then load artifacts -----
+    run_id = completed_run_id(PROCESSED)
+    require_models_from_run(run_id, [*MODEL_NAMES, *(f"{name}_pca" for name in MODEL_NAMES)], MODELS)
     X_test = sparse.load_npz(PROCESSED / "X_test.npz").tocsr()
     X_test_pca = np.load(PROCESSED / "X_test_pca.npy", mmap_mode="r")
     X_train = sparse.load_npz(PROCESSED / "X_train.npz").tocsr()
@@ -261,13 +276,9 @@ def run_ablation() -> pd.DataFrame:
         axis=1,
     )
     results.to_csv(OUTPUT / "feature_ablation.csv", index=False)
-    preprocessing_metadata_path = PROCESSED / "preprocessing_metadata.json"
-    preprocessing_metadata = json.loads(
-        preprocessing_metadata_path.read_text(encoding="utf-8")
-    )
     run_metadata = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "pipeline_run_id": preprocessing_metadata.get("generated_at_utc"),
+        "pipeline_run_id": run_id,
         "python_version": platform.python_version(),
         "scikit_learn_version": sklearn.__version__,
         "test_rows": int(len(y_test)),
@@ -300,6 +311,8 @@ def run_ablation() -> pd.DataFrame:
     return results
 
 
+# Command-line entry point: runs the ablation study and prints how many result rows were saved.
+# Called when the file is run as `python src/analysis/ablation.py`.
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.parse_args()

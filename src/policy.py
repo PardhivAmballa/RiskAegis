@@ -36,10 +36,14 @@ class ThresholdOutcome:
     f1: float | None = None
     false_positive_rate: float | None = None
 
+    # Converts this threshold result into a plain dictionary.
+    # Used to build one table row per threshold in threshold_sweep().
     def as_dict(self) -> dict[str, float | int | None]:
         return asdict(self)
 
 
+# Checks scores are finite numbers and that labels, if given, are 0/1 and the same length.
+# Returns them as clean NumPy arrays; raises ValueError on bad input.
 def _validate(scores: np.ndarray, y_true: np.ndarray | None) -> tuple[np.ndarray, np.ndarray | None]:
     scores = np.asarray(scores, dtype=float)
     if scores.ndim != 1 or scores.size == 0:
@@ -56,15 +60,21 @@ def _validate(scores: np.ndarray, y_true: np.ndarray | None) -> tuple[np.ndarray
     return scores, y.astype(int)
 
 
+# Labels each applicant 1 (high risk, declined) if its score is at or above the threshold, else 0.
+# This is the decision rule used throughout the Risk Policy Simulator.
 def classify(scores: np.ndarray, threshold: float) -> np.ndarray:
     """1 = high risk (declined), 0 = low risk (approved)."""
     return (np.asarray(scores, dtype=float) >= threshold).astype(int)
 
 
+# Divides two numbers but returns 0 instead of crashing when the denominator is 0.
+# Prevents errors in precision/recall when a threshold flags nobody or everybody.
 def _safe_ratio(numerator: float, denominator: float) -> float:
     return float(numerator / denominator) if denominator else 0.0
 
 
+# Counts declined and approved applicants at one threshold, plus TP/FP/TN/FN when labels exist.
+# Also returns precision, recall, F1 and false-alarm rate for the simulator to display.
 def threshold_outcome(scores: np.ndarray, threshold: float, y_true: np.ndarray | None = None) -> ThresholdOutcome:
     """Counts at one threshold, plus confusion-matrix metrics when labels are given."""
     scores, y = _validate(scores, y_true)
@@ -84,6 +94,8 @@ def threshold_outcome(scores: np.ndarray, threshold: float, y_true: np.ndarray |
                             false_positive_rate=_safe_ratio(fp, fp + tn))
 
 
+# Calculates a policy's total cost: missed defaults x FN cost + wrongly declined x FP cost.
+# Costs are illustrative relative units (e.g. 10:1), not real money; negative costs are rejected.
 def policy_cost(fn: int, fp: int, cost_fn: float, cost_fp: float) -> float:
     """Total relative cost of a policy: FN x cost_fn + FP x cost_fp."""
     if cost_fn < 0 or cost_fp < 0:
@@ -91,6 +103,8 @@ def policy_cost(fn: int, fp: int, cost_fn: float, cost_fp: float) -> float:
     return float(fn * cost_fn + fp * cost_fp)
 
 
+# Evaluates every threshold from 0.00 to 1.00 and records counts, metrics and relative cost.
+# Returns a table used for the cost and recall/precision charts and to find the cheapest threshold.
 def threshold_sweep(
     scores: np.ndarray,
     y_true: np.ndarray,
@@ -111,12 +125,16 @@ def threshold_sweep(
     return pd.DataFrame(rows)
 
 
+# Finds the threshold with the lowest total cost in a threshold sweep.
+# On ties it picks the higher threshold, which approves more applicants.
 def optimal_threshold(sweep: pd.DataFrame) -> pd.Series:
     """Lowest-cost row; ties resolved towards the higher threshold (more approvals)."""
     best = sweep["cost"].min()
     return sweep[sweep["cost"] == best].sort_values("threshold").iloc[-1]
 
 
+# Calculates the cost of two simple policies: approve everyone and decline everyone.
+# Gives a baseline to judge whether a model-based threshold actually saves cost.
 def reference_policies(y_true: np.ndarray, cost_fn: float, cost_fp: float) -> pd.DataFrame:
     """Approve-everyone and decline-everyone policies for comparison."""
     y = np.asarray(y_true).astype(int)
@@ -129,6 +147,8 @@ def reference_policies(y_true: np.ndarray, cost_fn: float, cost_fp: float) -> pd
     ])
 
 
+# Finds the cheapest threshold for several FN:FP cost ratios (from 1:1 up to 50:1).
+# Shows how the best approval policy changes as missed defaults become more expensive.
 def cost_ratio_sensitivity(
     scores: np.ndarray,
     y_true: np.ndarray,

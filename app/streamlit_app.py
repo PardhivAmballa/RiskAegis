@@ -66,6 +66,17 @@ PREDICTION_PAGE_HEADERS = {
 }
 
 
+# Shows a warning when the displayed results come from saved reports not backed by local models.
+# Stops users thinking the saved metrics were produced by model files present on this machine.
+def show_saved_results_notice() -> None:
+    """Warn when saved report results are not backed by this machine's model files and data."""
+    status = sup.saved_results_status()
+    if status["state"] != "verified":
+        st.warning(status["message"])
+
+
+# Returns the loaded predictor for a prediction page, or shows why prediction is unavailable.
+# Shows the page title and the missing-artifact message instead of a broken page.
 def require_predictor(page: str) -> RiskPredictor | None:
     """The loaded predictor, or None after showing the page title and why prediction is unavailable."""
     predictor, error = sup.get_predictor()
@@ -87,6 +98,8 @@ def require_predictor(page: str) -> RiskPredictor | None:
     return predictor
 
 
+# Shows a dropdown of the models that can actually run, defaulting to the best ROC-AUC model.
+# Returns the selected model key, e.g. 'xgboost'.
 def model_selector(predictor: RiskPredictor, key: str) -> str:
     specs = predictor.available_models()
     comparison = sup.model_comparison()
@@ -97,6 +110,8 @@ def model_selector(predictor: RiskPredictor, key: str) -> str:
             default_key = ranked.sort_values("roc_auc", ascending=False).iloc[0]["model"]
     keys = [s.key for s in specs]
 
+    # Formats one dropdown option as the model name plus its saved ROC-AUC.
+    # Helps users choose a model knowing how well it did on the test set.
     def fmt(k: str) -> str:
         label = model_display_name(k)
         if comparison is not None and k in set(comparison["model"]):
@@ -107,6 +122,8 @@ def model_selector(predictor: RiskPredictor, key: str) -> str:
     return st.selectbox("Model", keys, index=keys.index(default_key), format_func=fmt, key=key)
 
 
+# Returns one model's saved evaluation metrics from model_comparison.csv.
+# Returns None if the model is not in the report, and raises an error if it appears twice.
 def model_metrics_row(model_key: str) -> pd.Series | None:
     comparison = sup.model_comparison()
     if comparison is None or model_key not in set(comparison["model"]):
@@ -117,6 +134,8 @@ def model_metrics_row(model_key: str) -> pd.Series | None:
     return row
 
 
+# Calculates the accuracy of always predicting 'no default', from the saved test class counts.
+# Shown as a baseline so readers understand why accuracy is not the main metric.
 def majority_class_accuracy() -> float | None:
     """Test-set share of TARGET=0, from the class supports in reports/model_comparison.json."""
     evaluation = sup.evaluation_json()
@@ -131,11 +150,15 @@ def majority_class_accuracy() -> float | None:
     return float(negative) / float(negative + positive)
 
 
+# Creates a chart axis that shows every category label in full.
+# Without it, charts hide every other model or feature name when labels are long.
 def category_axis(**kwargs: Any) -> alt.Axis:
     """Axis that shows every category label in full (Vega hides overlapping labels by default)."""
     return alt.Axis(labelLimit=320, labelOverlap=False, labelFontSize=12, **kwargs)
 
 
+# Draws a horizontal bar chart of one metric for all models, coloured Baseline vs PCA.
+# Used for the ROC-AUC and PR-AUC comparison charts.
 def bar_chart(data: pd.DataFrame, metric: str, title: str, fmt: str = ".3f") -> alt.Chart:
     order = data.sort_values(metric, ascending=False)["Model"].tolist()
     return (
@@ -156,12 +179,16 @@ def bar_chart(data: pd.DataFrame, metric: str, title: str, fmt: str = ".3f") -> 
 
 
 # ===================================================================== pages
+
+# Builds the Dashboard page with four tabs: Overview, Data & EDA, rankings and risk distribution.
+# Shows the saved-results notice first if the reports are not backed by local models.
 def page_dashboard() -> None:
     sup.page_header(
         APP_TITLE,
         "Loan default risk scoring on the Home Credit Default Risk application data, "
         "with benchmarked tree and boosting models, PCA variants and explainability.",
     )
+    show_saved_results_notice()
     overview, eda, rankings, distribution = st.tabs(["Overview", "Data & EDA", "Model rankings", "Risk distribution"])
     with overview:
         _dashboard_overview()
@@ -186,6 +213,8 @@ EDA_FIGURES = {
 FINANCIAL_FEATURES = ("amt_income_total", "amt_credit", "amt_annuity", "amt_goods_price")
 
 
+# Shows the data preparation choices and the EDA figures saved by the notebook.
+# Reads values from preprocessing_metadata.json and images from reports/figures/.
 def _dashboard_eda() -> None:
     """Committed EDA figures (notebooks/01_eda_exploration.ipynb) and recorded preprocessing choices."""
     prep = sup.preprocessing_metadata()
@@ -193,6 +222,8 @@ def _dashboard_eda() -> None:
     if prep is None:
         st.warning("`data/processed/preprocessing_metadata.json` not found.")
     else:
+        # Reads one metadata value and escapes the Markdown symbols in it.
+        # Keeps names like '__MISSING__' visible instead of them being turned into bold text.
         def text(key: str) -> str:
             # Metadata strings contain e.g. "__MISSING__", which Markdown would render as bold.
             return str(prep.get(key, "")).replace("\\", "\\\\").replace("_", "\\_").replace("*", "\\*")
@@ -237,6 +268,8 @@ def _dashboard_eda() -> None:
                    "log scale is used for visualisation only.")
 
 
+# Shows models ranked by ROC-AUC, PR-AUC or both, with a scatter and a baseline-vs-PCA chart.
+# All numbers come from the saved model_comparison.csv.
 def _dashboard_rankings() -> None:
     data = sup.model_comparison()
     if data is None:
@@ -301,6 +334,8 @@ def _dashboard_rankings() -> None:
     st.caption("From reports/model_comparison.csv (held-out test set).")
 
 
+# Shows high/low-risk shares from saved confusion matrices and the test score distribution.
+# The score histogram needs local model files; otherwise an explanation is shown instead.
 def _dashboard_distribution() -> None:
     evaluation = sup.evaluation_json()
     if evaluation:
@@ -374,6 +409,8 @@ def _dashboard_distribution() -> None:
                "means a better ranking model.")
 
 
+# Shows dataset size, split, feature counts, model counts and the best saved ROC-AUC / PR-AUC.
+# Also shows the comparison table and which artifacts are present on this machine.
 def _dashboard_overview() -> None:
     prep = sup.preprocessing_metadata()
     train_meta = sup.training_metadata()
@@ -475,16 +512,22 @@ def _dashboard_overview() -> None:
         )
 
 
+# Creates a number input that starts empty, so a blank field means 'not provided'.
+# Returns the typed number, or None when the user leaves it blank.
 def _num(label: str, *, key: str, help: str | None = None, **kwargs: Any) -> float | None:
     return st.number_input(label, value=None, key=key, help=help, placeholder="Not provided", **kwargs)
 
 
+# Creates a dropdown of the category values seen in training, plus 'Not provided'.
+# Returns the chosen value, or None when the user picks 'Not provided'.
 def _cat(predictor: RiskPredictor, column: str, label: str) -> str | None:
     options = [NOT_PROVIDED] + predictor.category_levels.get(column, [])
     choice = st.selectbox(label, options, key=f"sp_{column}")
     return None if choice == NOT_PROVIDED else choice
 
 
+# Builds the Single Applicant page: the input form, prediction, explanation and report.
+# Converts age and years employed into the dataset's day-based fields; blanks stay missing.
 def page_single(predictor: RiskPredictor) -> None:
     sup.page_header("Single Applicant Prediction",
                     "Score one applicant with any trained model. Leave fields blank if unknown.")
@@ -492,6 +535,8 @@ def page_single(predictor: RiskPredictor) -> None:
 
     med = predictor.numerical_medians
 
+    # Builds the help text telling users which training median is used if a field is left blank.
+    # Returns an empty string when no median is available for that column.
     def median_help(column: str, unit: str = "") -> str:
         value = med.get(column)
         return f"If left blank: imputed with the training median ({value:,.2f}{unit})." if value is not None else ""
@@ -500,7 +545,7 @@ def page_single(predictor: RiskPredictor) -> None:
         model_key = model_selector(predictor, "single_model")
 
         st.markdown("##### 💰 Loan and income")
-        c1, c2, c3, c4 = st.columns(4)
+        c1, c2, c3, c4 = st.columns(4, vertical_alignment="bottom")
         with c1:
             income = _num("Annual income (AMT_INCOME_TOTAL)", key="sp_income", min_value=0.0, step=1000.0,
                           help=median_help("AMT_INCOME_TOTAL"))
@@ -513,14 +558,14 @@ def page_single(predictor: RiskPredictor) -> None:
         with c4:
             goods = _num("Goods price (AMT_GOODS_PRICE)", key="sp_goods", min_value=0.0, step=1000.0,
                          help=median_help("AMT_GOODS_PRICE"))
-        c1, c2 = st.columns(2)
+        c1, c2 = st.columns(2, vertical_alignment="bottom")
         with c1:
             contract = _cat(predictor, "NAME_CONTRACT_TYPE", "Contract type")
         with c2:
             suite = _cat(predictor, "NAME_TYPE_SUITE", "Accompanied by")
 
         st.markdown("##### 👤 Applicant")
-        c1, c2, c3, c4 = st.columns(4)
+        c1, c2, c3, c4 = st.columns(4, vertical_alignment="bottom")
         with c1:
             age = _num("Age (years) → DAYS_BIRTH", key="sp_age", min_value=18.0, max_value=100.0, step=1.0,
                        help="Converted to DAYS_BIRTH = −age × 365.25 (the dataset's encoding).")
@@ -530,7 +575,7 @@ def page_single(predictor: RiskPredictor) -> None:
             children = _num("Children (CNT_CHILDREN)", key="sp_children", min_value=0.0, step=1.0)
         with c4:
             family = _num("Family members (CNT_FAM_MEMBERS)", key="sp_family", min_value=1.0, step=1.0)
-        c1, c2 = st.columns(2)
+        c1, c2 = st.columns(2, vertical_alignment="bottom")
         with c1:
             family_status = _cat(predictor, "NAME_FAMILY_STATUS", "Family status")
         with c2:
@@ -550,7 +595,7 @@ def page_single(predictor: RiskPredictor) -> None:
         with c2:
             years_employed = _num("Years employed → DAYS_EMPLOYED", key="sp_years_emp", min_value=0.0,
                                   max_value=60.0, step=0.5, help="Used only when 'Employed' is selected.")
-        c1, c2, c3 = st.columns(3)
+        c1, c2, c3 = st.columns(3, vertical_alignment="bottom")
         with c1:
             income_type = _cat(predictor, "NAME_INCOME_TYPE", "Income type")
         with c2:
@@ -561,7 +606,7 @@ def page_single(predictor: RiskPredictor) -> None:
         st.markdown("##### 📊 External credit scores")
         st.caption("Normalised scores from external data sources (0–1, higher = lower risk in the data). "
                    "They were the strongest predictors in training.")
-        c1, c2, c3 = st.columns(3)
+        c1, c2, c3 = st.columns(3, vertical_alignment="bottom")
         with c1:
             ext1 = _num("EXT_SOURCE_1", key="sp_ext1", min_value=0.0, max_value=1.0, step=0.01, format="%.3f",
                         help=median_help("EXT_SOURCE_1"))
@@ -573,7 +618,7 @@ def page_single(predictor: RiskPredictor) -> None:
                         help=median_help("EXT_SOURCE_3"))
 
         st.markdown("##### 🏠 Housing and assets")
-        c1, c2, c3, c4 = st.columns(4)
+        c1, c2, c3, c4 = st.columns(4, vertical_alignment="bottom")
         with c1:
             housing = _cat(predictor, "NAME_HOUSING_TYPE", "Housing type")
         with c2:
@@ -671,6 +716,8 @@ def page_single(predictor: RiskPredictor) -> None:
     render_single_assessment(predictor, stored)
 
 
+# Shows the last prediction: score, risk badge, the model's test metrics and score caveats.
+# Kept in session state so it stays visible when the user ticks options or downloads.
 def render_single_assessment(predictor: RiskPredictor, stored: dict[str, Any]) -> None:
     """Result, local explanation and report download for the last submitted applicant."""
     model_key = stored["model_key"]
@@ -712,6 +759,8 @@ def render_single_assessment(predictor: RiskPredictor, stored: dict[str, Any]) -
     render_report_download(predictor, stored)
 
 
+# Draws the SHAP waterfall: from the average model output, each feature pushes the score up/down.
+# Shows the top 10 features plus one bar for all others, ending at this applicant's output.
 def waterfall_chart(explanation: LocalExplanation, top_n: int = 10) -> alt.LayerChart:
     """Horizontal waterfall: base value -> top contributions -> other features -> applicant output."""
     contrib = explanation.contributions
@@ -755,6 +804,8 @@ def waterfall_chart(explanation: LocalExplanation, top_n: int = 10) -> alt.Layer
     return (bars + rules).properties(height=32 * len(data) + 50)
 
 
+# Shows the 'Why this score?' section: summary text, waterfall chart and contribution table.
+# Shows an information message instead when no reliable explanation exists for the model.
 def render_local_explanation(explanation: LocalExplanation | None, note: str | None) -> None:
     st.markdown("#### Why this score?")
     if explanation is None:
@@ -784,6 +835,8 @@ def render_local_explanation(explanation: LocalExplanation | None, note: str | N
     )
 
 
+# Shows the HTML and CSV report download buttons for the current assessment.
+# Applicant input values are included only if the user ticks the checkbox.
 def render_report_download(predictor: RiskPredictor, stored: dict[str, Any]) -> None:
     st.markdown("#### Assessment report")
     include_inputs = st.checkbox(
@@ -817,6 +870,8 @@ def render_report_download(predictor: RiskPredictor, stored: dict[str, Any]) -> 
                        width="stretch", on_click="ignore", key="report_csv")
 
 
+# Builds the Batch Prediction page: upload a CSV, check it, score valid rows, download results.
+# Invalid rows are listed with reasons; TARGET and unknown columns are ignored.
 def page_batch(predictor: RiskPredictor) -> None:
     sup.page_header("Batch Prediction",
                     "Upload a CSV of applicants (Home Credit application column names). TARGET is not required.")
@@ -939,9 +994,12 @@ def page_batch(predictor: RiskPredictor) -> None:
     st.caption(SCORE_NOTE)
 
 
+# Builds the Model Comparison page from saved reports: metrics, charts, ablation and errors.
+# No metrics are calculated here; everything comes from the reports/ folder.
 def page_comparison() -> None:
     sup.page_header("Model Comparison",
                     "Held-out test-set results from reports/model_comparison.csv (no metrics are computed here).")
+    show_saved_results_notice()
     data = sup.model_comparison()
     if data is None:
         st.warning("`reports/model_comparison.csv` not found. Run `python src/evaluate.py`.")
@@ -1045,6 +1103,8 @@ SEGMENT_METRICS = {
 }
 
 
+# Shows error analysis per applicant segment, with segment, error-measure and model selectors.
+# Also shows the saved error plot and the cross-model missed-default overlap table.
 def _error_segment_section() -> None:
     """Selected analysis E: committed segment error rates from src/analysis/error_analysis.py."""
     segments = sup.error_segments()
@@ -1119,6 +1179,8 @@ def _error_segment_section() -> None:
         )
 
 
+# Shows how much ROC-AUC each model loses when a feature or PCA component group is removed.
+# Reads the saved feature_ablation.csv for the selected model.
 def _ablation_section() -> None:
     """Show the selected feature/component ablation analysis and its outputs."""
     data = sup.feature_ablation()
@@ -1190,9 +1252,12 @@ def _ablation_section() -> None:
     )
 
 
+# Builds the Explainability page: SHAP and native importance charts, plots and tables per model.
+# Warns when saved SHAP values look unreliable and explains what PCA component names mean.
 def page_explainability() -> None:
     sup.page_header("Model Explainability",
                     "Saved SHAP and native feature-importance results from src/analysis/explainability.py.")
+    show_saved_results_notice()
     data = sup.feature_explanations()
     if data is None:
         st.warning("`reports/analysis/feature_explanations.csv` not found. Run "
@@ -1300,6 +1365,8 @@ HELDOUT_SOURCE = "Saved held-out test set"
 UPLOAD_SOURCE = "Upload applicant CSV"
 
 
+# Scores an uploaded CSV for the policy simulator and keeps its TARGET labels if all are 0/1.
+# Returns (scores, labels or None), or None if no usable file has been uploaded yet.
 def _policy_upload_scores(predictor: RiskPredictor, model_key: str) -> tuple[np.ndarray, np.ndarray | None] | None:
     """Scores (and TARGET labels if fully valid) for an uploaded CSV; None if nothing usable yet."""
     uploaded = st.file_uploader("Applicant CSV (include TARGET for labelled policy metrics)", type=["csv"],
@@ -1344,6 +1411,8 @@ def _policy_upload_scores(predictor: RiskPredictor, model_key: str) -> tuple[np.
     return scores, labels
 
 
+# Builds the 2x2 confusion matrix table for the chosen threshold, coloured by error type.
+# Rows are the actual outcome; columns are the approve / decline decision.
 def confusion_table(outcome: policy.ThresholdOutcome) -> Any:
     """2x2 confusion matrix (rows: actual outcome, columns: policy decision), colour-coded by error type."""
     table = pd.DataFrame(
@@ -1358,6 +1427,8 @@ def confusion_table(outcome: policy.ThresholdOutcome) -> Any:
     return table.style.format("{:,}").apply(lambda _: colours, axis=None)
 
 
+# Builds the Risk Policy Simulator: threshold slider, confusion matrix and cost comparison.
+# Uses the saved held-out test set or an uploaded CSV; costs are relative units, not money.
 def page_policy(predictor: RiskPredictor) -> None:
     sup.page_header("Risk Policy Simulator",
                     "Explore approval thresholds and a cost-sensitive lending trade-off on labelled applicants.")
@@ -1541,6 +1612,8 @@ PAGES = {
 }
 
 
+# Draws the sidebar navigation and opens the page the user selected.
+# Prediction pages are opened only after the saved models load successfully.
 def main() -> None:
     with st.sidebar:
         st.markdown("## 🛡️ RiskAegis")

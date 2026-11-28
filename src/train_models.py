@@ -42,6 +42,13 @@ from sklearn.decomposition import PCA
 from sklearn.tree import DecisionTreeClassifier
 from xgboost import XGBClassifier
 
+try:
+    from src.preprocessing import completed_run_id
+except ModuleNotFoundError as exc:  # executed as `python src/train_models.py`
+    if exc.name != "src":
+        raise
+    from preprocessing import completed_run_id  # type: ignore[no-redef]
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
@@ -63,6 +70,8 @@ IMBALANCE_HANDLING = {
 }
 
 
+# Reads the run ID of the preprocessing output that is currently in data/processed/.
+# Saved with each model so we know which data it was trained on (None if there is no metadata).
 def _preprocessing_run_id() -> str | None:
     """Return the input matrix's preprocessing run ID when available."""
     metadata_path = PROCESSED_DIR / "preprocessing_metadata.json"
@@ -72,6 +81,8 @@ def _preprocessing_run_id() -> str | None:
         return json.load(handle).get("generated_at_utc")
 
 
+# Loads only the training matrix and labels, and checks they line up and have no missing values.
+# Returns (X_train, y_train); validation and test data are deliberately not loaded here.
 def load_training_data() -> tuple[sparse.csr_matrix, np.ndarray]:
     """Load and validate only the training split.
 
@@ -96,6 +107,8 @@ def load_training_data() -> tuple[sparse.csr_matrix, np.ndarray]:
     return X_train, y_train
 
 
+# Creates the five classifiers with fixed settings and class weighting for the ~8% default rate.
+# Returns a dict of untrained models; the same settings are reused for the PCA versions.
 def build_baseline_models(y_train: np.ndarray) -> dict[str, Any]:
     """Create fixed-seed classifiers.
 
@@ -148,6 +161,8 @@ def build_baseline_models(y_train: np.ndarray) -> dict[str, Any]:
     }
 
 
+# Trains one model, giving AdaBoost and Gradient Boosting extra weight on the rare default class.
+# Those two models have no class_weight option, so balanced sample weights are passed instead.
 def fit_model(model: Any, name: str, X: sparse.csr_matrix | np.ndarray, y: np.ndarray) -> None:
     """Fit using explicit imbalance handling where model APIs support it."""
     if name in {"adaboost", "gradient_boosting"}:
@@ -161,6 +176,8 @@ def fit_model(model: Any, name: str, X: sparse.csr_matrix | np.ndarray, y: np.nd
         model.fit(X, y)
 
 
+# Returns a matrix's shape and raises a clear error if SciPy reports no shape.
+# Small safety helper so later code can read row and column counts without type errors.
 def _matrix_shape(matrix: sparse.csr_matrix | np.ndarray) -> tuple[int, ...]:
     """Return a known matrix shape, guarding SciPy's optional shape typing."""
     shape = matrix.shape
@@ -169,6 +186,8 @@ def _matrix_shape(matrix: sparse.csr_matrix | np.ndarray) -> tuple[int, ...]:
     return shape
 
 
+# Makes a SHA-256 fingerprint of the exact training matrix used to fit PCA.
+# Lets a later run tell whether saved PCA files were built from the same training data.
 def _training_matrix_signature(X_train: sparse.csr_matrix) -> str:
     """Fingerprint the exact sparse training matrix used for PCA."""
     matrix = X_train.tocsr()
@@ -180,6 +199,8 @@ def _training_matrix_signature(X_train: sparse.csr_matrix) -> str:
     return digest.hexdigest()
 
 
+# Fits a 50-component PCA on a fixed random sample of 50,000 training rows and saves pca.joblib.
+# Sampling keeps memory use manageable; validation and test rows are never used to fit it.
 def fit_sparse_pca(X_train: sparse.csr_matrix, n_components: int = 50) -> PCA:
     """Fit randomized 50-component PCA using only 50,000 training rows.
 
@@ -201,6 +222,8 @@ def fit_sparse_pca(X_train: sparse.csr_matrix, n_components: int = 50) -> PCA:
     return pca
 
 
+# Applies a fitted PCA to a sparse matrix 10,000 rows at a time.
+# Batching avoids turning the whole matrix into a dense array at once, which needs too much RAM.
 def transform_in_batches(pca: PCA, matrix: sparse.csr_matrix, batch_size: int = 10_000) -> np.ndarray:
     """Transform sparse data in chunks to reduce peak RAM use."""
     matrix_rows = _matrix_shape(matrix)[0]
@@ -211,6 +234,8 @@ def transform_in_batches(pca: PCA, matrix: sparse.csr_matrix, batch_size: int = 
     return np.vstack(chunks)
 
 
+# Reuses saved PCA files when they match the current training data, otherwise fits PCA again.
+# Returns the PCA model and train/val/test PCA arrays; partial runs never overwrite mismatches.
 def _ensure_pca_artefacts(
     X_train: sparse.csr_matrix,
     training_signature: str,
@@ -299,6 +324,8 @@ def _ensure_pca_artefacts(
     return pca, X_train_pca, X_val_pca, X_test_pca
 
 
+# Trains the PCA version of each requested model on the 50 PCA components of the training data.
+# Saves each model and records its training time and run ID in pca_training_metadata.json.
 def train_pca_models(
     X_train: sparse.csr_matrix,
     y_train: np.ndarray,
@@ -361,8 +388,56 @@ def train_pca_models(
     return results
 
 
+# Checks every model file exists and was trained on the given preprocessing run, before reporting.
+# Raises an error listing missing or out-of-date models, so reports never mix different runs.
+def require_models_from_run(
+    run_id: str,
+    model_keys: list[str] | tuple[str, ...],
+    models_dir: Path | None = None,
+) -> None:
+    """Raise unless every requested model file exists and was trained on preprocessing run ``run_id``.
+
+    Evaluation and analysis call this before writing any report, so reports can
+    never mix models from an older preprocessing run with the current processed
+    data. Keys are baseline names (``xgboost``) or PCA names (``xgboost_pca``).
+    """
+    directory = models_dir or MODELS_DIR
+    metadata: dict[str, dict[str, Any]] = {}
+    for kind, filename in (("baseline", "training_metadata.json"), ("pca", "pca_training_metadata.json")):
+        path = directory / filename
+        metadata[kind] = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+    problems: list[str] = []
+    if any(key.endswith("_pca") for key in model_keys):
+        pca_run = metadata["pca"].get("pipeline_run_id")
+        if not (directory / "pca.joblib").exists():
+            problems.append("pca.joblib is missing")
+        elif pca_run != run_id:
+            problems.append(f"pca.joblib was fitted on preprocessing run {pca_run}")
+    for key in model_keys:
+        is_pca = key.endswith("_pca")
+        base = key.removesuffix("_pca")
+        if not (directory / f"{key}.joblib").exists():
+            problems.append(f"{key}.joblib is missing")
+            continue
+        entry = metadata["pca" if is_pca else "baseline"].get("models", {}).get(base, {})
+        trained_on = entry.get("preprocessing_run_id")
+        if trained_on != run_id:
+            problems.append(f"{key}.joblib was trained on preprocessing run {trained_on}")
+    if problems:
+        raise RuntimeError(
+            f"Saved models do not match the current preprocessing run {run_id}: "
+            + "; ".join(problems)
+            + ". Run `python src/train_models.py` after preprocessing before generating reports."
+        )
+
+
+# Main training step: trains the baseline models, saves them, then trains the PCA versions.
+# Returns the training metadata (settings, times, run ID) that is also written to models/.
 def train_models(model_names: tuple[str, ...] | list[str] | None = None) -> dict[str, Any]:
     """Train baseline models on the saved Phase 1 training matrix."""
+    # Refuse to train on half-written or missing preprocessing output.
+    completed_run_id(PROCESSED_DIR)
     X_train, y_train = load_training_data()
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -435,6 +510,8 @@ def train_models(model_names: tuple[str, ...] | list[str] | None = None) -> dict
     return results
 
 
+# Builds the command-line parser for this script (an optional --models list for partial runs).
+# Returns the parser; the allowed choices are the five known model names.
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Train baseline Home Credit classifiers"

@@ -21,6 +21,8 @@ CONTRIBUTIONS = pd.DataFrame({
 WHEN = datetime(2026, 11, 27, 14, 5, tzinfo=timezone.utc)
 
 
+# Builds a sample assessment report with fixed values for these tests.
+# Keyword arguments replace single fields so each test can try a different case.
 def make(**overrides):
     values = dict(model_label="XGBoost", score=0.6123, classification="High risk (flagged)", flagged=True,
                   assessed_at=WHEN, model_metrics={"roc_auc": 0.758, "pr_auc": 0.2467},
@@ -30,6 +32,8 @@ def make(**overrides):
     return AssessmentReport(**values)
 
 
+# Checks the HTML report has the model, score, date, metrics, contributions and limitations.
+# Also checks harmful HTML in the data is escaped, not run.
 def test_html_contains_required_sections():
     page = to_html(make())
     for text in ("XGBoost", "0.612", "High risk (flagged)", "2026-11-27 14:05 UTC", "ROC-AUC", "0.7580",
@@ -39,6 +43,8 @@ def test_html_contains_required_sections():
     assert "<script>alert(1)</script>" not in page and "&lt;script&gt;" in page
 
 
+# Checks the applicant's input values appear only when the user opted in.
+# Keeps personal data out of reports by default.
 def test_inputs_only_when_opted_in():
     assert "Applicant inputs" in to_html(make())
     page = to_html(make(inputs=None))
@@ -46,11 +52,15 @@ def test_inputs_only_when_opted_in():
     assert "applicant_input" not in to_csv(make(inputs=None))
 
 
+# Checks the report says why there is no explanation instead of showing contributions.
+# This happens for PCA and AdaBoost models.
 def test_unavailable_explanation_is_stated():
     page = to_html(make(contributions=None, explanation_note="This is a PCA model"))
     assert "This is a PCA model" in page and "+0.4200" not in page
 
 
+# Checks the CSV report can be read back with the right sections and values.
+# Confirms the score, classification, date, limitations and contribution rows.
 def test_csv_round_trip():
     table = pd.read_csv(io.StringIO(to_csv(make())))
     assert list(table.columns) == ["section", "item", "value"]
