@@ -132,6 +132,11 @@ def raw_feature_of(transformed: str, categorical_features: list[str]) -> str:
 
 
 # Creates a SHAP TreeExplainer for one saved tree model.
+# True for XGBoost models, whose predictions depend on sparse (missing) vs dense (zero) input.
+def _is_xgboost(model: Any) -> bool:
+    return type(model).__module__.split(".")[0] == "xgboost"
+
+
 # Raises ExplanationUnavailable for unsupported models or if the shap package is missing.
 def build_tree_explainer(predictor: RiskPredictor, model_key: str) -> Any:
     reason = unavailable_reason(model_key)
@@ -167,11 +172,17 @@ def explain_applicant(
     features, report = predictor.validate(applicant)
     if report.row_errors:
         raise ExplanationUnavailable("; ".join(report.row_errors[0]))
-    matrix = predictor.transform(features).toarray()
+    # The predictor scores this sparse CSR matrix, so the explained score must come from it too.
+    matrix = predictor.transform(features)
     model = predictor.load_model(model_key)
     explainer = explainer or build_tree_explainer(predictor, model_key)
 
-    values = _positive_class_values(explainer.shap_values(matrix), 1, matrix.shape[1])[0]
+    # XGBoost treats entries absent from a sparse matrix as *missing* but a dense 0.0 as a real
+    # zero, so densifying changes its prediction. It was trained and is scored on sparse input,
+    # so it is explained on that same sparse matrix. scikit-learn trees treat both alike, and
+    # their SHAP path needs a dense array.
+    shap_input = matrix if _is_xgboost(model) else matrix.toarray()
+    values = _positive_class_values(explainer.shap_values(shap_input), 1, matrix.shape[1])[0]
     base = float(np.ravel(explainer.expected_value)[-1])
     total = base + float(values.sum())
     score = float(model.predict_proba(matrix)[0, _positive_column(model)])

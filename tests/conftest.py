@@ -1,8 +1,9 @@
 """Shared test fixtures.
 
 `synthetic_artifacts` builds TEST-ONLY artifacts in pytest's temporary directory:
-synthetic rows that follow the real 120-column Home Credit schema (taken from the
-committed data/processed/preprocessing_metadata.json), passed through the
+synthetic rows that follow the project's 80 selected Home Credit input columns
+(src/feature_selection.py), typed and given category levels from the committed
+data/processed/preprocessing_metadata.json, passed through the
 project's own prepare_features / build_preprocessor / build_baseline_models code
 with tiny model sizes. They verify the inference and UI plumbing only; they are
 never written to data/ or models/ and say nothing about real model quality.
@@ -28,6 +29,7 @@ REPO = Path(__file__).resolve().parents[1]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
+from src.feature_selection import SELECTED_FEATURES  # noqa: E402
 from src.preprocessing import build_preprocessor, identify_feature_types, prepare_features  # noqa: E402
 from src.train_models import build_baseline_models, fit_model  # noqa: E402
 
@@ -44,12 +46,17 @@ class SyntheticArtifacts:
     labelled: pd.DataFrame
 
 
-# Creates fake applicant rows that follow the real 120-column Home Credit layout.
-# Used only by tests; the values are random, so results say nothing about real model quality.
+# Creates fake applicant rows with the 80 selected Home Credit input columns.
+# Column types and category levels come from the committed metadata, which lists all 80 whether
+# it was written by the 80-feature pipeline or an older run. Values are random, so results say
+# nothing about real model quality.
 def _synthetic_frame(rng: np.random.Generator) -> pd.DataFrame:
     meta = json.loads((REPO / "data/processed/preprocessing_metadata.json").read_text(encoding="utf-8"))
-    numerical = [c for c in meta["numerical_features"] if c != "DAYS_EMPLOYED_IS_PLACEHOLDER"]
-    categorical = meta["categorical_features"]
+    selected = set(SELECTED_FEATURES)
+    numerical = [c for c in meta["numerical_features"] if c in selected]
+    categorical = [c for c in meta["categorical_features"] if c in selected]
+    if set(numerical) | set(categorical) != selected:
+        raise RuntimeError("Committed preprocessing metadata does not describe all 80 selected features")
     names = meta["transformed_feature_names"]
 
     n = SYNTHETIC_ROWS

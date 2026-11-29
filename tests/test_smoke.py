@@ -19,6 +19,7 @@ from src.preprocessing import (
     identify_feature_types,
     prepare_features,
 )
+from src.feature_selection import SELECTED_FEATURES
 from src.predict import RiskPredictor
 from src.analysis.ablation import _group_indices
 
@@ -179,8 +180,9 @@ def test_missing_columns_imputed_not_errored(predictor):
     row = result.table.iloc[0]
     assert row["status"] == "scored"
     assert 0.0 <= float(row["default_risk_score"]) <= 1.0
-    # Almost all 120 input columns are absent; they should be listed as missing.
-    assert len(result.report.missing_columns) > 100
+    # Every other selected input column is absent and must be listed as missing (77 of 80).
+    supplied = {"AMT_INCOME_TOTAL", "EXT_SOURCE_2", "CODE_GENDER"}
+    assert set(result.report.missing_columns) == set(SELECTED_FEATURES) - supplied
 
 
 # Checks a row with text in a numeric column is marked invalid and left unscored.

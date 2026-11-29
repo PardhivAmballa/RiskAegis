@@ -18,6 +18,7 @@ import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
+from src.feature_selection import SELECTED_FEATURES
 from src.predict import RiskPredictor
 
 REPO = Path(__file__).resolve().parents[1]
@@ -232,7 +233,8 @@ def test_batch_prediction_flow(app_env, synthetic_artifacts, tmp_path, monkeypat
         assert not at.exception, [e.value for e in at.exception]
         shown = metrics(at)
         assert shown["Rows"] == "200" and shown["Valid rows"] == "199"
-        assert shown["Recognised features"] == "118 / 120"
+        # Two selected columns (EXT_SOURCE_1, OWN_CAR_AGE) were removed from the upload.
+        assert shown["Recognised features"] == f"{len(SELECTED_FEATURES) - 2} / {len(SELECTED_FEATURES)}"
         assert any("1 row(s) are invalid" in w.value for w in at.warning)
 
         at.selectbox(key="batch_model").set_value("xgboost_pca").run()

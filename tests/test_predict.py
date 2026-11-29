@@ -13,6 +13,7 @@ import pytest
 from scipy import sparse
 
 from src.preprocessing import EMPLOYMENT_PLACEHOLDER, PROCESSED_DIR, PROJECT_ROOT, prepare_features
+from src.feature_selection import SELECTED_FEATURES
 from src.predict import ArtifactError, InputValidationError, RiskPredictor
 
 
@@ -56,13 +57,14 @@ def test_prepare_features_unchanged_by_refactor(synthetic_artifacts):
 
 
 # Checks the predictor finds exactly the model files present and lists the missing ones.
-# Also checks it expects the 120 raw application columns.
+# Also checks it expects exactly the 80 selected application columns.
 def test_model_discovery(predictor):
     assert [s.key for s in predictor.available_models()] == [
         "decision_tree", "random_forest", "adaboost", "gradient_boosting", "xgboost",
         "decision_tree_pca", "xgboost_pca",
     ]
-    assert len(predictor.input_columns) == 120
+    assert len(predictor.input_columns) == len(SELECTED_FEATURES) == 80
+    assert set(predictor.input_columns) == set(SELECTED_FEATURES)
     assert set(predictor.missing_artifacts()) == {
         "random_forest_pca.joblib", "adaboost_pca.joblib", "gradient_boosting_pca.joblib",
     }
@@ -126,7 +128,8 @@ def test_single_applicant_and_placeholder(predictor):
     )
     row = result.table.iloc[0]
     assert row["status"] == "scored" and 0.0 <= row["default_risk_score"] <= 1.0
-    assert len(result.report.missing_columns) == 115
+    supplied = {"AMT_INCOME_TOTAL", "AMT_CREDIT", "EXT_SOURCE_2", "DAYS_EMPLOYED", "CODE_GENDER"}
+    assert set(result.report.missing_columns) == set(SELECTED_FEATURES) - supplied  # 75 of 80
 
     features, _ = predictor.validate(pd.DataFrame([{"DAYS_EMPLOYED": EMPLOYMENT_PLACEHOLDER}]))
     assert np.isnan(features.loc[0, "DAYS_EMPLOYED"])

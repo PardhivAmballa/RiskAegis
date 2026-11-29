@@ -40,7 +40,29 @@ def test_tree_shap_reproduces_model_output(predictor, model_key, scale):
         assert explanation.output_value == pytest.approx(np.log(expected_score / (1 - expected_score)), abs=1e-6)
 
 
-# Checks contributions are grouped into the 120 application fields and sorted by size.
+# Checks XGBoost is explained on the same sparse input the predictor scores.
+# XGBoost reads absent sparse entries as missing but dense zeros as 0.0, so densifying the row
+# changes its prediction; the explanation must reproduce the predictor's (sparse) score anyway.
+def test_xgboost_explanation_matches_predictor_where_dense_input_differs(predictor, synthetic_artifacts):
+    model = predictor.load_model("xgboost")
+    applicants = synthetic_artifacts.labelled.drop(columns=["TARGET"]).head(120)
+    features, _ = predictor.validate(applicants)
+    matrix = predictor.transform(features)
+    sparse_scores = model.predict_proba(matrix)[:, 1]
+    dense_scores = model.predict_proba(matrix.toarray())[:, 1]
+    differing = np.flatnonzero(np.abs(sparse_scores - dense_scores) > 1e-6)
+    if differing.size == 0:
+        pytest.skip("this XGBoost build scores dense and sparse rows identically for these applicants")
+    for position in differing[:5]:
+        row = applicants.iloc[[position]].reset_index(drop=True)
+        explanation = explain_applicant(predictor, "xgboost", row)
+        expected = predictor.predict(row, "xgboost").table.loc[0, "default_risk_score"]
+        assert explanation.score == pytest.approx(expected, abs=1e-9)
+        assert explanation.base_value + explanation.contributions["contribution"].sum() == pytest.approx(
+            np.log(expected / (1 - expected)), abs=1e-3)
+
+
+# Checks contributions are grouped into the application fields and sorted by size.
 # Also checks given values are shown and blank fields say 'not provided (imputed)'.
 def test_contributions_grouped_to_raw_fields(predictor):
     contrib = explain_applicant(predictor, "xgboost", APPLICANT).contributions
