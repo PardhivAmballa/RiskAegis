@@ -1,367 +1,367 @@
 model,feature,mean_abs_shap,model_feature_importance,sample_rows,background_rows,explanation_scale
-adaboost,numerical__EXT_SOURCE_3,15454199176.341856,0.3659637776133268,200,50,class-1 probability
-adaboost,categorical__NAME_TYPE_SUITE_Unaccompanied,15454199176.26925,0.0,200,50,class-1 probability
-adaboost,numerical__EXT_SOURCE_2,0.07247592405222986,0.34735586227071386,200,50,class-1 probability
-adaboost,numerical__EXT_SOURCE_1,0.021586366393971015,0.13223594652872955,200,50,class-1 probability
-adaboost,numerical__DAYS_EMPLOYED,0.012783070792859992,0.046586583319745224,200,50,class-1 probability
-adaboost,categorical__NAME_EDUCATION_TYPE_Higher education,0.008231167454298085,0.04547328938575456,200,50,class-1 probability
-adaboost,categorical__CODE_GENDER_M,0.00478779679112145,0.02640177526802007,200,50,class-1 probability
-adaboost,numerical__DAYS_BIRTH,0.0015856679886918723,0.019188850814845546,200,50,class-1 probability
-adaboost,numerical__FLAG_DOCUMENT_3,0.0013976318344452651,0.016793914798864665,200,50,class-1 probability
-adaboost,numerical__REGION_POPULATION_RELATIVE,0.0012026755672450134,0.0,200,50,class-1 probability
-adaboost,numerical__AMT_REQ_CREDIT_BUREAU_MON,0.000660399533572578,0.0,200,50,class-1 probability
-adaboost,numerical__LANDAREA_AVG,0.0006446065540152156,0.0,200,50,class-1 probability
-adaboost,numerical__FLAG_DOCUMENT_16,0.0006216543891599476,0.0,200,50,class-1 probability
-adaboost,categorical__NAME_TYPE_SUITE_Family,0.0006085283182161298,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_BASEMENTAREA_MEDI,0.0005805047122325315,0.0,200,50,class-1 probability
-adaboost,numerical__FLOORSMIN_MODE,0.0005798996840051671,0.0,200,50,class-1 probability
-adaboost,numerical__FLOORSMAX_AVG,0.0005406224394450968,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_YEARS_BEGINEXPLUATATION_MEDI,0.0005406032118588435,0.0,200,50,class-1 probability
-adaboost,categorical__NAME_HOUSING_TYPE_Office apartment,0.0005287825471640636,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_LANDAREA_AVG,0.0005277362174591639,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_DAY,0.0005266267682883547,0.0,200,50,class-1 probability
-adaboost,categorical__WEEKDAY_APPR_PROCESS_START_MONDAY,0.0005260929183261673,0.0,200,50,class-1 probability
-adaboost,categorical__WALLSMATERIAL_MODE_Panel,0.0005128376846639766,0.0,200,50,class-1 probability
-adaboost,categorical__NAME_EDUCATION_TYPE_Secondary / secondary special,0.0005073182876468784,0.0,200,50,class-1 probability
-adaboost,numerical__FLAG_EMP_PHONE,0.0005064087566245059,0.0,200,50,class-1 probability
-adaboost,numerical__NONLIVINGAREA_MEDI,0.0005012799877770998,0.0,200,50,class-1 probability
-adaboost,"categorical__NAME_TYPE_SUITE_Spouse, partner",0.0004933769903133462,0.0,200,50,class-1 probability
-adaboost,numerical__LIVINGAREA_MEDI,0.000492342528921501,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_Services,0.0004913126567020463,0.0,200,50,class-1 probability
-adaboost,numerical__AMT_REQ_CREDIT_BUREAU_YEAR,0.0004889925099711653,0.0,200,50,class-1 probability
-adaboost,categorical__WEEKDAY_APPR_PROCESS_START_SATURDAY,0.0004888478074643771,0.0,200,50,class-1 probability
-adaboost,numerical__FLAG_DOCUMENT_6,0.0004882912577025163,0.0,200,50,class-1 probability
-adaboost,categorical__WALLSMATERIAL_MODE_Block,0.0004836017239344289,0.0,200,50,class-1 probability
-adaboost,categorical__NAME_FAMILY_STATUS_Separated,0.0004762653026389497,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_FLOORSMAX_MODE,0.00047247168992607945,0.0,200,50,class-1 probability
-adaboost,numerical__ELEVATORS_MEDI,0.00046957195686339934,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_LIVINGAPARTMENTS_AVG,0.00046827126938660366,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_LIVINGAPARTMENTS_MODE,0.00046552277407748517,0.0,200,50,class-1 probability
-adaboost,numerical__FLOORSMIN_MEDI,0.0004605425410437872,0.0,200,50,class-1 probability
-adaboost,numerical__REG_CITY_NOT_WORK_CITY,0.000459380202484467,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_YEARS_BEGINEXPLUATATION_AVG,0.00045513634480643517,0.0,200,50,class-1 probability
-adaboost,numerical__COMMONAREA_MEDI,0.00045304640702601426,0.0,200,50,class-1 probability
-adaboost,categorical__EMERGENCYSTATE_MODE_No,0.00044603897446111504,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_FLOORSMIN_MODE,0.0004438039055833262,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_Restaurant,0.0004434677701465744,0.0,200,50,class-1 probability
-adaboost,numerical__COMMONAREA_AVG,0.0004432286698046892,0.0,200,50,class-1 probability
-adaboost,numerical__NONLIVINGAREA_MODE,0.00044255835653756836,0.0,200,50,class-1 probability
-adaboost,categorical__OCCUPATION_TYPE_Accountants,0.0004406820734270893,0.0,200,50,class-1 probability
-adaboost,numerical__AMT_INCOME_TOTAL,0.00042995834320418196,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_DAYS_EMPLOYED,0.00042552621416618524,0.0,200,50,class-1 probability
-adaboost,numerical__NONLIVINGAPARTMENTS_AVG,0.0004246799743077049,0.0,200,50,class-1 probability
-adaboost,categorical__WEEKDAY_APPR_PROCESS_START_SUNDAY,0.00042305376117596,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_LIVINGAREA_AVG,0.00041853346365082326,0.0,200,50,class-1 probability
-adaboost,numerical__NONLIVINGAREA_AVG,0.0004138979617516615,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_NONLIVINGAREA_MEDI,0.00040853991654429757,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_APARTMENTS_AVG,0.0004080018359231403,0.0,200,50,class-1 probability
-adaboost,categorical__FLAG_OWN_REALTY_N,0.0004040631013894771,0.0,200,50,class-1 probability
-adaboost,numerical__AMT_REQ_CREDIT_BUREAU_QRT,0.0003989035800700029,0.0,200,50,class-1 probability
-adaboost,numerical__OBS_30_CNT_SOCIAL_CIRCLE,0.0003921919789402104,0.0,200,50,class-1 probability
-adaboost,numerical__APARTMENTS_AVG,0.00039140385105304224,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_ELEVATORS_MODE,0.00038796316325461085,0.0,200,50,class-1 probability
-adaboost,numerical__DEF_60_CNT_SOCIAL_CIRCLE,0.0003857134366655869,0.0,200,50,class-1 probability
-adaboost,numerical__ENTRANCES_MEDI,0.0003844637864989251,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_Trade: type 7,0.0003830237577753954,0.0,200,50,class-1 probability
-adaboost,numerical__COMMONAREA_MODE,0.00038020004471133503,0.0,200,50,class-1 probability
-adaboost,numerical__AMT_GOODS_PRICE,0.0003765641215609638,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_NONLIVINGAREA_MODE,0.00037562979399976854,0.0,200,50,class-1 probability
-adaboost,numerical__AMT_ANNUITY,0.00037363784202001503,0.0,200,50,class-1 probability
-adaboost,categorical__OCCUPATION_TYPE_Laborers,0.00036824811847220443,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_BASEMENTAREA_MODE,0.00036802710082189314,0.0,200,50,class-1 probability
-adaboost,categorical__NAME_FAMILY_STATUS_Single / not married,0.0003613369118200283,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_WEEK,0.00035807552326797237,0.0,200,50,class-1 probability
-adaboost,numerical__LANDAREA_MEDI,0.00035700993155549554,0.0,200,50,class-1 probability
-adaboost,numerical__YEARS_BUILD_MODE,0.000355328323189107,0.0,200,50,class-1 probability
-adaboost,numerical__ELEVATORS_MODE,0.000354696587502514,0.0,200,50,class-1 probability
-adaboost,categorical__OCCUPATION_TYPE___MISSING__,0.00035420903470281476,0.0,200,50,class-1 probability
-adaboost,categorical__NAME_EDUCATION_TYPE_Incomplete higher,0.0003535468111325648,0.0,200,50,class-1 probability
-adaboost,categorical__NAME_EDUCATION_TYPE_Lower secondary,0.00035226524803545864,0.0,200,50,class-1 probability
-adaboost,categorical__NAME_INCOME_TYPE_Working,0.00035165060682287337,0.0,200,50,class-1 probability
-adaboost,numerical__LIVINGAPARTMENTS_AVG,0.000350849922165297,0.0,200,50,class-1 probability
-adaboost,numerical__DAYS_LAST_PHONE_CHANGE,0.00034728542914852517,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_YEARS_BEGINEXPLUATATION_MODE,0.00034687570304310763,0.0,200,50,class-1 probability
-adaboost,numerical__LANDAREA_MODE,0.0003413390655808967,0.0,200,50,class-1 probability
-adaboost,categorical__NAME_HOUSING_TYPE_Municipal apartment,0.0003406272025570306,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_COMMONAREA_MEDI,0.00033699352995983167,0.0,200,50,class-1 probability
-adaboost,categorical__FLAG_OWN_REALTY_Y,0.000334147760170364,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_MON,0.00033304283610083307,0.0,200,50,class-1 probability
-adaboost,categorical__NAME_FAMILY_STATUS_Married,0.0003323605288799583,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_FLOORSMAX_AVG,0.00033095279186824375,0.0,200,50,class-1 probability
-adaboost,numerical__CNT_FAM_MEMBERS,0.0003290660872753196,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_COMMONAREA_MODE,0.0003289958199492628,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_Construction,0.0003266778918212861,0.0,200,50,class-1 probability
-adaboost,numerical__FLOORSMIN_AVG,0.0003246898457260375,0.0,200,50,class-1 probability
-adaboost,categorical__NAME_INCOME_TYPE_Pensioner,0.00032450929953663747,0.0,200,50,class-1 probability
-adaboost,numerical__DAYS_EMPLOYED_IS_PLACEHOLDER,0.0003226884027026464,0.0,200,50,class-1 probability
-adaboost,numerical__OWN_CAR_AGE,0.00032240194609335805,0.0,200,50,class-1 probability
-adaboost,categorical__WEEKDAY_APPR_PROCESS_START_TUESDAY,0.00032172045245649816,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_NONLIVINGAREA_AVG,0.000314243726858304,0.0,200,50,class-1 probability
-adaboost,categorical__FLAG_OWN_CAR_Y,0.0003114468709085538,0.0,200,50,class-1 probability
-adaboost,numerical__NONLIVINGAPARTMENTS_MEDI,0.0003114388087572193,0.0,200,50,class-1 probability
-adaboost,numerical__NONLIVINGAPARTMENTS_MODE,0.0003061472815320416,0.0,200,50,class-1 probability
-adaboost,categorical__OCCUPATION_TYPE_Drivers,0.0003009493585595275,0.0,200,50,class-1 probability
-adaboost,categorical__FONDKAPREMONT_MODE_reg oper spec account,0.0003002442752816228,0.0,200,50,class-1 probability
-adaboost,numerical__LIVINGAPARTMENTS_MODE,0.00029944302030236367,0.0,200,50,class-1 probability
-adaboost,categorical__OCCUPATION_TYPE_Private service staff,0.0002965898158610549,0.0,200,50,class-1 probability
-adaboost,categorical__FONDKAPREMONT_MODE___MISSING__,0.0002962248368648409,0.0,200,50,class-1 probability
-adaboost,numerical__LIVE_CITY_NOT_WORK_CITY,0.0002937326357787461,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_LIVINGAPARTMENTS_MEDI,0.0002913908239778925,0.0,200,50,class-1 probability
-adaboost,"categorical__WALLSMATERIAL_MODE_Stone, brick",0.00028922938177648597,0.0,200,50,class-1 probability
-adaboost,numerical__YEARS_BUILD_AVG,0.0002885941400958202,0.0,200,50,class-1 probability
-adaboost,numerical__BASEMENTAREA_AVG,0.0002825454616733027,0.0,200,50,class-1 probability
-adaboost,numerical__LIVINGAREA_AVG,0.0002761855995266179,0.0,200,50,class-1 probability
-adaboost,categorical__NAME_FAMILY_STATUS_Civil marriage,0.00027188956694852376,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_EXT_SOURCE_3,0.00026653812357611145,0.0,200,50,class-1 probability
-adaboost,numerical__FLOORSMAX_MEDI,0.0002663771868741884,0.0,200,50,class-1 probability
-adaboost,numerical__AMT_CREDIT,0.00026370615735190895,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_EXT_SOURCE_1,0.00026301929293290186,0.0,200,50,class-1 probability
-adaboost,numerical__YEARS_BEGINEXPLUATATION_MEDI,0.00026232956635471324,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_Industry: type 9,0.00026170340278893226,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_FLOORSMIN_MEDI,0.00026085946699730644,0.0,200,50,class-1 probability
-adaboost,numerical__FLOORSMAX_MODE,0.0002582862428959442,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_Medicine,0.00025805584886571354,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_FLOORSMIN_AVG,0.00025463998150248847,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_NONLIVINGAPARTMENTS_MODE,0.0002484153868431844,0.0,200,50,class-1 probability
-adaboost,numerical__AMT_REQ_CREDIT_BUREAU_WEEK,0.0002475462958489673,0.0,200,50,class-1 probability
-adaboost,categorical__WEEKDAY_APPR_PROCESS_START_THURSDAY,0.00024510941232459875,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_LIVINGAREA_MEDI,0.00024502161662896224,0.0,200,50,class-1 probability
-adaboost,numerical__BASEMENTAREA_MODE,0.00024413316908266213,0.0,200,50,class-1 probability
-adaboost,categorical__HOUSETYPE_MODE___MISSING__,0.00024311548770392075,0.0,200,50,class-1 probability
-adaboost,numerical__REGION_RATING_CLIENT_W_CITY,0.000235222013110912,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_TOTALAREA_MODE,0.00023379653752974875,0.0,200,50,class-1 probability
-adaboost,categorical__NAME_INCOME_TYPE_Commercial associate,0.0002287480293026315,0.0,200,50,class-1 probability
-adaboost,categorical__NAME_HOUSING_TYPE_House / apartment,0.0002284522669885666,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_ELEVATORS_MEDI,0.0002276458500055246,0.0,200,50,class-1 probability
-adaboost,categorical__OCCUPATION_TYPE_Sales staff,0.000225972693415679,0.0,200,50,class-1 probability
-adaboost,numerical__APARTMENTS_MODE,0.00022282533148162804,0.0,200,50,class-1 probability
-adaboost,numerical__YEARS_BEGINEXPLUATATION_AVG,0.00022249470526882717,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_Business Entity Type 3,0.00022042288078168726,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_Business Entity Type 2,0.00021963617754982626,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_APARTMENTS_MEDI,0.00021795918610130715,0.0,200,50,class-1 probability
-adaboost,numerical__REG_CITY_NOT_LIVE_CITY,0.0002142772045870743,0.0,200,50,class-1 probability
-adaboost,numerical__ENTRANCES_MODE,0.00021250636102227024,0.0,200,50,class-1 probability
-adaboost,categorical__FONDKAPREMONT_MODE_reg oper account,0.00021038278240476089,0.0,200,50,class-1 probability
-adaboost,numerical__FLAG_PHONE,0.00020639863128582903,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_Trade: type 3,0.00020622630859884754,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_OWN_CAR_AGE,0.00020391154629343462,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_ELEVATORS_AVG,0.00019738889003293597,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_LANDAREA_MEDI,0.00019612201238546748,0.0,200,50,class-1 probability
-adaboost,numerical__DAYS_REGISTRATION,0.00019542048184986036,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_QRT,0.00019451237183374582,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_EXT_SOURCE_2,0.00019328154826077148,0.0,200,50,class-1 probability
-adaboost,categorical__NAME_CONTRACT_TYPE_Revolving loans,0.00019243134663503064,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_Other,0.00019188754514377456,0.0,200,50,class-1 probability
-adaboost,numerical__BASEMENTAREA_MEDI,0.0001910082960531397,0.0,200,50,class-1 probability
-adaboost,categorical__OCCUPATION_TYPE_Cleaning staff,0.00019079550194300615,0.0,200,50,class-1 probability
-adaboost,categorical__OCCUPATION_TYPE_Managers,0.00019055767418107576,0.0,200,50,class-1 probability
-adaboost,categorical__FONDKAPREMONT_MODE_org spec account,0.0001891954160498593,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_Emergency,0.00018847098485492216,0.0,200,50,class-1 probability
-adaboost,categorical__FLAG_OWN_CAR_N,0.00018809311385893984,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_YEARS_BUILD_MEDI,0.00018754367894215098,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_Industry: type 1,0.00018623478373754312,0.0,200,50,class-1 probability
-adaboost,categorical__OCCUPATION_TYPE_Cooking staff,0.00018584584330471498,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_NONLIVINGAPARTMENTS_MEDI,0.0001849219296740696,0.0,200,50,class-1 probability
-adaboost,categorical__NAME_INCOME_TYPE_State servant,0.00018359597692795294,0.0,200,50,class-1 probability
-adaboost,numerical__FLAG_DOCUMENT_18,0.00018353532817562797,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_NONLIVINGAPARTMENTS_AVG,0.0001833026476940179,0.0,200,50,class-1 probability
-adaboost,numerical__HOUR_APPR_PROCESS_START,0.0001818976180775703,0.0,200,50,class-1 probability
-adaboost,categorical__CODE_GENDER_F,0.0001805115210855888,0.0,200,50,class-1 probability
-adaboost,numerical__LIVE_REGION_NOT_WORK_REGION,0.00017826463156820924,0.0,200,50,class-1 probability
-adaboost,numerical__OBS_60_CNT_SOCIAL_CIRCLE,0.00017752522237790718,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_FLOORSMAX_MEDI,0.00017400699830862892,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_COMMONAREA_AVG,0.00017035068244364418,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_ENTRANCES_AVG,0.00017014763649328215,0.0,200,50,class-1 probability
-adaboost,numerical__LIVINGAPARTMENTS_MEDI,0.0001700601269654475,0.0,200,50,class-1 probability
-adaboost,numerical__LIVINGAREA_MODE,0.0001681549641664908,0.0,200,50,class-1 probability
-adaboost,categorical__WEEKDAY_APPR_PROCESS_START_FRIDAY,0.00016743639617566847,0.0,200,50,class-1 probability
-adaboost,numerical__FLAG_EMAIL,0.0001666035780685468,0.0,200,50,class-1 probability
-adaboost,numerical__REG_REGION_NOT_LIVE_REGION,0.00016538564665881714,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_Self-employed,0.00016434202862391142,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_LANDAREA_MODE,0.00016362807751093108,0.0,200,50,class-1 probability
-adaboost,categorical__WALLSMATERIAL_MODE___MISSING__,0.00016356462882243544,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_XNA,0.0001610329063247843,0.0,200,50,class-1 probability
-adaboost,numerical__DAYS_ID_PUBLISH,0.0001594761941753058,0.0,200,50,class-1 probability
-adaboost,numerical__AMT_REQ_CREDIT_BUREAU_DAY,0.00015622882063515928,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_LIVINGAREA_MODE,0.00015575410362711462,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_Government,0.00015484433656039957,0.0,200,50,class-1 probability
-adaboost,numerical__YEARS_BUILD_MEDI,0.0001541325261364735,0.0,200,50,class-1 probability
-adaboost,numerical__ENTRANCES_AVG,0.0001528491230848235,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_YEARS_BUILD_MODE,0.00015266029644587112,0.0,200,50,class-1 probability
-adaboost,categorical__NAME_FAMILY_STATUS_Widow,0.00015131397882759583,0.0,200,50,class-1 probability
-adaboost,numerical__REG_REGION_NOT_WORK_REGION,0.00014854051721048512,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_YEAR,0.00014729821756364312,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_YEARS_BUILD_AVG,0.00014332546726202866,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_Bank,0.00014314741733435123,0.0,200,50,class-1 probability
-adaboost,categorical__FONDKAPREMONT_MODE_not specified,0.00014130829544262196,0.0,200,50,class-1 probability
-adaboost,numerical__REGION_RATING_CLIENT,0.0001319082939635715,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_ENTRANCES_MEDI,0.00013070711291953983,0.0,200,50,class-1 probability
-adaboost,categorical__OCCUPATION_TYPE_Core staff,0.00012345361692022507,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_Telecom,0.00012230139049227725,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_ENTRANCES_MODE,0.00012177192029901593,0.0,200,50,class-1 probability
-adaboost,categorical__WEEKDAY_APPR_PROCESS_START_WEDNESDAY,0.00012148763653986032,0.0,200,50,class-1 probability
-adaboost,numerical__APARTMENTS_MEDI,0.00011592779560799682,0.0,200,50,class-1 probability
-adaboost,categorical__NAME_CONTRACT_TYPE_Cash loans,0.00011521067459726446,0.0,200,50,class-1 probability
-adaboost,categorical__EMERGENCYSTATE_MODE___MISSING__,0.00011099546302830262,0.0,200,50,class-1 probability
-adaboost,numerical__FLAG_DOCUMENT_8,0.00011051244519113237,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_APARTMENTS_MODE,0.00010779942651124698,0.0,200,50,class-1 probability
-adaboost,numerical__TOTALAREA_MODE,0.00010326736966780876,0.0,200,50,class-1 probability
-adaboost,numerical__ELEVATORS_AVG,9.116225153585445e-05,0.0,200,50,class-1 probability
-adaboost,numerical__YEARS_BEGINEXPLUATATION_MODE,8.772050041544489e-05,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_Military,8.661528814962613e-05,0.0,200,50,class-1 probability
-adaboost,numerical__FLAG_DOCUMENT_11,7.794641690332682e-05,0.0,200,50,class-1 probability
-adaboost,categorical__OCCUPATION_TYPE_Waiters/barmen staff,7.506305342241578e-05,0.0,200,50,class-1 probability
-adaboost,numerical__DEF_30_CNT_SOCIAL_CIRCLE,6.894543332715883e-05,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_BASEMENTAREA_AVG,6.363678204908926e-05,0.0,200,50,class-1 probability
-adaboost,numerical__FLAG_WORK_PHONE,6.308721320234751e-05,0.0,200,50,class-1 probability
-adaboost,categorical__HOUSETYPE_MODE_block of flats,5.186442828292607e-05,0.0,200,50,class-1 probability
-adaboost,numerical__CNT_CHILDREN,4.390278674662167e-05,0.0,200,50,class-1 probability
-adaboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_HOUR,4.231089810751649e-05,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_Industry: type 3,2.7041954236928018e-05,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_University,2.0885401146432353e-05,0.0,200,50,class-1 probability
-adaboost,categorical__ORGANIZATION_TYPE_Transport: type 2,1.2548226115287548e-05,0.0,200,50,class-1 probability
+adaboost,numerical__EXT_SOURCE_3,0.08159301414634601,0.3659637776133268,200,50,class-1 probability
+adaboost,numerical__EXT_SOURCE_2,0.08079103902675427,0.34735586227071386,200,50,class-1 probability
+adaboost,numerical__EXT_SOURCE_1,0.029551292315533183,0.13223594652872955,200,50,class-1 probability
+adaboost,numerical__DAYS_EMPLOYED,0.020303794746579326,0.046586583319745224,200,50,class-1 probability
+adaboost,categorical__NAME_EDUCATION_TYPE_Higher education,0.015259737025553461,0.04547328938575456,200,50,class-1 probability
+adaboost,categorical__CODE_GENDER_M,0.011283976845043085,0.02640177526802007,200,50,class-1 probability
+adaboost,numerical__FLAG_DOCUMENT_3,0.0063257064185735816,0.016793914798864665,200,50,class-1 probability
+adaboost,numerical__DAYS_BIRTH,0.005759109911052705,0.019188850814845546,200,50,class-1 probability
+adaboost,numerical__CNT_CHILDREN,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__AMT_INCOME_TOTAL,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__AMT_CREDIT,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__AMT_ANNUITY,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__AMT_GOODS_PRICE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__REGION_POPULATION_RELATIVE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__DAYS_REGISTRATION,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__DAYS_ID_PUBLISH,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__OWN_CAR_AGE,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__FLAG_MOBIL,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__FLAG_EMP_PHONE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__FLAG_WORK_PHONE,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__FLAG_CONT_MOBILE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__FLAG_PHONE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__FLAG_EMAIL,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__CNT_FAM_MEMBERS,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__REGION_RATING_CLIENT,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__REGION_RATING_CLIENT_W_CITY,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__HOUR_APPR_PROCESS_START,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__REG_REGION_NOT_LIVE_REGION,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__REG_REGION_NOT_WORK_REGION,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__LIVE_REGION_NOT_WORK_REGION,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__REG_CITY_NOT_LIVE_CITY,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__REG_CITY_NOT_WORK_CITY,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__LIVE_CITY_NOT_WORK_CITY,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__APARTMENTS_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__BASEMENTAREA_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__YEARS_BEGINEXPLUATATION_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__YEARS_BUILD_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__COMMONAREA_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__ELEVATORS_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__ENTRANCES_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__FLOORSMAX_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__FLOORSMIN_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__LANDAREA_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__LIVINGAPARTMENTS_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__LIVINGAREA_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__NONLIVINGAPARTMENTS_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__NONLIVINGAREA_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__APARTMENTS_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__BASEMENTAREA_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__YEARS_BEGINEXPLUATATION_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__YEARS_BUILD_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__COMMONAREA_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__ELEVATORS_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__ENTRANCES_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__FLOORSMAX_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__FLOORSMIN_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__LANDAREA_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__LIVINGAPARTMENTS_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__LIVINGAREA_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__NONLIVINGAPARTMENTS_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__NONLIVINGAREA_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__APARTMENTS_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__BASEMENTAREA_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__YEARS_BEGINEXPLUATATION_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__YEARS_BUILD_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__COMMONAREA_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__ELEVATORS_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__ENTRANCES_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__FLOORSMAX_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__FLOORSMIN_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__LANDAREA_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__LIVINGAPARTMENTS_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__LIVINGAREA_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__NONLIVINGAPARTMENTS_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__NONLIVINGAREA_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__TOTALAREA_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__OBS_30_CNT_SOCIAL_CIRCLE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__DEF_30_CNT_SOCIAL_CIRCLE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__OBS_60_CNT_SOCIAL_CIRCLE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__DEF_60_CNT_SOCIAL_CIRCLE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__DAYS_LAST_PHONE_CHANGE,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__FLAG_DOCUMENT_2,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__FLAG_DOCUMENT_4,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__FLAG_DOCUMENT_5,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__FLAG_DOCUMENT_6,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__FLAG_DOCUMENT_7,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__FLAG_DOCUMENT_8,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__FLAG_DOCUMENT_9,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__FLAG_DOCUMENT_10,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__FLAG_DOCUMENT_11,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__FLAG_DOCUMENT_12,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__FLAG_DOCUMENT_13,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__FLAG_DOCUMENT_14,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__FLAG_DOCUMENT_15,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__FLAG_DOCUMENT_16,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__FLAG_DOCUMENT_17,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__FLAG_DOCUMENT_18,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__FLAG_DOCUMENT_19,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__FLAG_DOCUMENT_20,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__FLAG_DOCUMENT_21,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__AMT_REQ_CREDIT_BUREAU_HOUR,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__AMT_REQ_CREDIT_BUREAU_DAY,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__AMT_REQ_CREDIT_BUREAU_WEEK,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__AMT_REQ_CREDIT_BUREAU_MON,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__AMT_REQ_CREDIT_BUREAU_QRT,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__AMT_REQ_CREDIT_BUREAU_YEAR,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__DAYS_EMPLOYED_IS_PLACEHOLDER,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__missingindicator_AMT_ANNUITY,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__missingindicator_AMT_GOODS_PRICE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_DAYS_EMPLOYED,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_OWN_CAR_AGE,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__missingindicator_CNT_FAM_MEMBERS,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_EXT_SOURCE_1,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_EXT_SOURCE_2,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_EXT_SOURCE_3,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_APARTMENTS_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_BASEMENTAREA_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_YEARS_BEGINEXPLUATATION_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_YEARS_BUILD_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_COMMONAREA_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_ELEVATORS_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_ENTRANCES_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_FLOORSMAX_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_FLOORSMIN_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_LANDAREA_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_LIVINGAPARTMENTS_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_LIVINGAREA_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_NONLIVINGAPARTMENTS_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_NONLIVINGAREA_AVG,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_APARTMENTS_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_BASEMENTAREA_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_YEARS_BEGINEXPLUATATION_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_YEARS_BUILD_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_COMMONAREA_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_ELEVATORS_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_ENTRANCES_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_FLOORSMAX_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_FLOORSMIN_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_LANDAREA_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_LIVINGAPARTMENTS_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_LIVINGAREA_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_NONLIVINGAPARTMENTS_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_NONLIVINGAREA_MODE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_APARTMENTS_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_BASEMENTAREA_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_YEARS_BEGINEXPLUATATION_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_YEARS_BUILD_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_COMMONAREA_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_ELEVATORS_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_ENTRANCES_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_FLOORSMAX_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_FLOORSMIN_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_LANDAREA_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_LIVINGAPARTMENTS_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_LIVINGAREA_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_NONLIVINGAPARTMENTS_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_NONLIVINGAREA_MEDI,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_TOTALAREA_MODE,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__missingindicator_OBS_30_CNT_SOCIAL_CIRCLE,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__missingindicator_DEF_30_CNT_SOCIAL_CIRCLE,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__missingindicator_OBS_60_CNT_SOCIAL_CIRCLE,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__missingindicator_DEF_60_CNT_SOCIAL_CIRCLE,0.0,0.0,200,50,class-1 probability
 adaboost,numerical__missingindicator_DAYS_LAST_PHONE_CHANGE,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_HOUR,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_DAY,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_WEEK,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_MON,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_QRT,0.0,0.0,200,50,class-1 probability
+adaboost,numerical__missingindicator_AMT_REQ_CREDIT_BUREAU_YEAR,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__NAME_CONTRACT_TYPE_Cash loans,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__NAME_CONTRACT_TYPE_Revolving loans,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__CODE_GENDER_F,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__CODE_GENDER_XNA,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__FLAG_OWN_CAR_N,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__FLAG_OWN_CAR_Y,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__FLAG_OWN_REALTY_N,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__FLAG_OWN_REALTY_Y,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__NAME_TYPE_SUITE_Children,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__NAME_TYPE_SUITE_Family,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__NAME_TYPE_SUITE_Group of people,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__NAME_TYPE_SUITE_Other_A,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__NAME_TYPE_SUITE_Other_B,0.0,0.0,200,50,class-1 probability
+adaboost,"categorical__NAME_TYPE_SUITE_Spouse, partner",0.0,0.0,200,50,class-1 probability
+adaboost,categorical__NAME_TYPE_SUITE_Unaccompanied,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__NAME_TYPE_SUITE___MISSING__,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__NAME_INCOME_TYPE_Businessman,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__NAME_INCOME_TYPE_Commercial associate,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__NAME_INCOME_TYPE_Maternity leave,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__NAME_INCOME_TYPE_Pensioner,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__NAME_INCOME_TYPE_State servant,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__NAME_INCOME_TYPE_Student,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__NAME_INCOME_TYPE_Unemployed,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__NAME_INCOME_TYPE_Working,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__NAME_EDUCATION_TYPE_Academic degree,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__NAME_EDUCATION_TYPE_Incomplete higher,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__NAME_EDUCATION_TYPE_Lower secondary,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__NAME_EDUCATION_TYPE_Secondary / secondary special,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__NAME_FAMILY_STATUS_Civil marriage,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__NAME_FAMILY_STATUS_Married,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__NAME_FAMILY_STATUS_Separated,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__NAME_FAMILY_STATUS_Single / not married,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__NAME_FAMILY_STATUS_Unknown,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__NAME_FAMILY_STATUS_Widow,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__NAME_HOUSING_TYPE_Co-op apartment,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__NAME_HOUSING_TYPE_House / apartment,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__NAME_HOUSING_TYPE_Municipal apartment,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__NAME_HOUSING_TYPE_Office apartment,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__NAME_HOUSING_TYPE_Rented apartment,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__NAME_HOUSING_TYPE_With parents,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__OCCUPATION_TYPE_Accountants,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__OCCUPATION_TYPE_Cleaning staff,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__OCCUPATION_TYPE_Cooking staff,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__OCCUPATION_TYPE_Core staff,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__OCCUPATION_TYPE_Drivers,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__OCCUPATION_TYPE_HR staff,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__OCCUPATION_TYPE_High skill tech staff,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__OCCUPATION_TYPE_IT staff,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__OCCUPATION_TYPE_Laborers,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__OCCUPATION_TYPE_Low-skill Laborers,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__OCCUPATION_TYPE_Managers,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__OCCUPATION_TYPE_Medicine staff,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__OCCUPATION_TYPE_Private service staff,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__OCCUPATION_TYPE_Realty agents,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__OCCUPATION_TYPE_Sales staff,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__OCCUPATION_TYPE_Secretaries,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__OCCUPATION_TYPE_Security staff,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__OCCUPATION_TYPE_Waiters/barmen staff,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__OCCUPATION_TYPE___MISSING__,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__WEEKDAY_APPR_PROCESS_START_FRIDAY,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__WEEKDAY_APPR_PROCESS_START_MONDAY,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__WEEKDAY_APPR_PROCESS_START_SATURDAY,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__WEEKDAY_APPR_PROCESS_START_SUNDAY,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__WEEKDAY_APPR_PROCESS_START_THURSDAY,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__WEEKDAY_APPR_PROCESS_START_TUESDAY,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__WEEKDAY_APPR_PROCESS_START_WEDNESDAY,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Advertising,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Agriculture,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_Bank,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Business Entity Type 1,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_Business Entity Type 2,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_Business Entity Type 3,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Cleaning,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_Construction,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Culture,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Electricity,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_Emergency,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_Government,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Hotel,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Housing,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_Industry: type 1,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Industry: type 10,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Industry: type 11,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Industry: type 12,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Industry: type 13,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Industry: type 2,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_Industry: type 3,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Industry: type 4,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Industry: type 5,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Industry: type 6,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Industry: type 7,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Industry: type 8,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_Industry: type 9,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Insurance,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Kindergarten,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Legal Services,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_Medicine,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_Military,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Mobile,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_Other,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Police,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Postal,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Realtor,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Religion,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_Restaurant,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_School,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Security,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Security Ministries,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_Self-employed,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_Services,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_Telecom,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Trade: type 1,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Trade: type 2,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_Trade: type 3,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Trade: type 4,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Trade: type 5,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Trade: type 6,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_Trade: type 7,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Transport: type 1,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_Transport: type 2,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Transport: type 3,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__ORGANIZATION_TYPE_Transport: type 4,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_University,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__ORGANIZATION_TYPE_XNA,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__FONDKAPREMONT_MODE___MISSING__,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__FONDKAPREMONT_MODE_not specified,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__FONDKAPREMONT_MODE_org spec account,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__FONDKAPREMONT_MODE_reg oper account,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__FONDKAPREMONT_MODE_reg oper spec account,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__HOUSETYPE_MODE___MISSING__,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__HOUSETYPE_MODE_block of flats,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__HOUSETYPE_MODE_specific housing,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__HOUSETYPE_MODE_terraced house,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__WALLSMATERIAL_MODE_Block,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__WALLSMATERIAL_MODE_Mixed,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__WALLSMATERIAL_MODE_Monolithic,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__WALLSMATERIAL_MODE_Others,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__WALLSMATERIAL_MODE_Panel,0.0,0.0,200,50,class-1 probability
+adaboost,"categorical__WALLSMATERIAL_MODE_Stone, brick",0.0,0.0,200,50,class-1 probability
 adaboost,categorical__WALLSMATERIAL_MODE_Wooden,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__WALLSMATERIAL_MODE___MISSING__,0.0,0.0,200,50,class-1 probability
+adaboost,categorical__EMERGENCYSTATE_MODE_No,0.0,0.0,200,50,class-1 probability
 adaboost,categorical__EMERGENCYSTATE_MODE_Yes,0.0,0.0,200,50,class-1 probability
-adaboost_pca,PC_09,0.04142535889429814,0.13241496739585526,200,50,class-1 probability
-adaboost_pca,PC_18,0.03221848914553699,0.08558815108717631,200,50,class-1 probability
-adaboost_pca,PC_34,0.025813006241899562,0.1016558969293442,200,50,class-1 probability
-adaboost_pca,PC_01,0.02322729894121392,0.11616186819356922,200,50,class-1 probability
-adaboost_pca,PC_29,0.020939473454000986,0.09215267500235508,200,50,class-1 probability
-adaboost_pca,PC_42,0.019516741597485537,0.054745343068428626,200,50,class-1 probability
-adaboost_pca,PC_06,0.0176952107338018,0.048936314038873066,200,50,class-1 probability
-adaboost_pca,PC_21,0.01644895010837786,0.0551697089309626,200,50,class-1 probability
-adaboost_pca,PC_19,0.014373965789029502,0.044097803665040194,200,50,class-1 probability
-adaboost_pca,PC_32,0.012871727414379081,0.03639347983972343,200,50,class-1 probability
-adaboost_pca,PC_44,0.012832379606013687,0.04248352154329579,200,50,class-1 probability
-adaboost_pca,PC_04,0.010955120379011328,0.050830824739279065,200,50,class-1 probability
-adaboost_pca,PC_27,0.007375198974811809,0.031165879917877868,200,50,class-1 probability
-adaboost_pca,PC_30,0.005540947987516324,0.022929692083844162,200,50,class-1 probability
-adaboost_pca,PC_31,0.00501992212537627,0.020573209475478953,200,50,class-1 probability
-adaboost_pca,PC_33,0.004612647430875418,0.0200286303893491,200,50,class-1 probability
-adaboost_pca,PC_17,0.004438648826458748,0.019555125497377514,200,50,class-1 probability
-adaboost_pca,PC_22,0.0017188459189873906,0.008542987585240124,200,50,class-1 probability
-adaboost_pca,PC_28,0.0014708572533866989,0.008575975399434624,200,50,class-1 probability
-adaboost_pca,PC_03,0.0013502167240824886,0.007997945217494954,200,50,class-1 probability
-adaboost_pca,PC_36,0.0013354854758706807,0.0,200,50,class-1 probability
-adaboost_pca,PC_15,0.0010566744647224858,0.0,200,50,class-1 probability
-adaboost_pca,PC_49,0.0010534229039549463,0.0,200,50,class-1 probability
-adaboost_pca,PC_45,0.001040000438354539,0.0,200,50,class-1 probability
-adaboost_pca,PC_37,0.0010125130247689664,0.0,200,50,class-1 probability
-adaboost_pca,PC_39,0.0009689130186228773,0.0,200,50,class-1 probability
-adaboost_pca,PC_12,0.0009643122324222541,0.0,200,50,class-1 probability
-adaboost_pca,PC_48,0.0009513404755105862,0.0,200,50,class-1 probability
-adaboost_pca,PC_38,0.0009364884077045063,0.0,200,50,class-1 probability
-adaboost_pca,PC_41,0.000933049988657163,0.0,200,50,class-1 probability
-adaboost_pca,PC_02,0.000910878286221969,0.0,200,50,class-1 probability
-adaboost_pca,PC_11,0.0009042296681054023,0.0,200,50,class-1 probability
-adaboost_pca,PC_14,0.0008310205324298536,0.0,200,50,class-1 probability
-adaboost_pca,PC_13,0.0008294211425934687,0.0,200,50,class-1 probability
-adaboost_pca,PC_47,0.0008068344762968293,0.0,200,50,class-1 probability
-adaboost_pca,PC_23,0.0008067681918934409,0.0,200,50,class-1 probability
-adaboost_pca,PC_26,0.0007728253651740643,0.0,200,50,class-1 probability
-adaboost_pca,PC_08,0.0007623306931284961,0.0,200,50,class-1 probability
-adaboost_pca,PC_46,0.0007572069953281765,0.0,200,50,class-1 probability
-adaboost_pca,PC_24,0.0006950827516162976,0.0,200,50,class-1 probability
-adaboost_pca,PC_16,0.0006899528348583429,0.0,200,50,class-1 probability
-adaboost_pca,PC_07,0.0006747975879093421,0.0,200,50,class-1 probability
-adaboost_pca,PC_43,0.0006731160624582569,0.0,200,50,class-1 probability
-adaboost_pca,PC_25,0.0006576884988911401,0.0,200,50,class-1 probability
-adaboost_pca,PC_40,0.0006529743037377718,0.0,200,50,class-1 probability
-adaboost_pca,PC_05,0.0006472652141080883,0.0,200,50,class-1 probability
-adaboost_pca,PC_50,0.0006257970185079827,0.0,200,50,class-1 probability
-adaboost_pca,PC_35,0.000621948306010913,0.0,200,50,class-1 probability
-adaboost_pca,PC_10,0.0005727137431609989,0.0,200,50,class-1 probability
-adaboost_pca,PC_20,0.00041194891581073853,0.0,200,50,class-1 probability
+adaboost,categorical__EMERGENCYSTATE_MODE___MISSING__,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_09,0.044506732895443483,0.13241496739585526,200,50,class-1 probability
+adaboost_pca,PC_18,0.03516906624840866,0.08558815108717631,200,50,class-1 probability
+adaboost_pca,PC_34,0.028592458309474836,0.1016558969293442,200,50,class-1 probability
+adaboost_pca,PC_01,0.02828961970617891,0.11616186819356922,200,50,class-1 probability
+adaboost_pca,PC_42,0.02311356491687218,0.054745343068428626,200,50,class-1 probability
+adaboost_pca,PC_29,0.023003385012653976,0.09215267500235508,200,50,class-1 probability
+adaboost_pca,PC_06,0.022030011944037673,0.048936314038873066,200,50,class-1 probability
+adaboost_pca,PC_21,0.020589920132341514,0.0551697089309626,200,50,class-1 probability
+adaboost_pca,PC_19,0.018776075959860375,0.044097803665040194,200,50,class-1 probability
+adaboost_pca,PC_44,0.01682480926773321,0.04248352154329579,200,50,class-1 probability
+adaboost_pca,PC_32,0.016743488810298156,0.03639347983972343,200,50,class-1 probability
+adaboost_pca,PC_04,0.016714640231624237,0.050830824739279065,200,50,class-1 probability
+adaboost_pca,PC_27,0.011059810705580615,0.031165879917877868,200,50,class-1 probability
+adaboost_pca,PC_30,0.009808661589561611,0.022929692083844162,200,50,class-1 probability
+adaboost_pca,PC_17,0.00839553103019428,0.019555125497377514,200,50,class-1 probability
+adaboost_pca,PC_31,0.007974041289958872,0.020573209475478953,200,50,class-1 probability
+adaboost_pca,PC_33,0.007923897652997952,0.0200286303893491,200,50,class-1 probability
+adaboost_pca,PC_28,0.004003365812512188,0.008575975399434624,200,50,class-1 probability
+adaboost_pca,PC_22,0.0039038122560844956,0.008542987585240124,200,50,class-1 probability
+adaboost_pca,PC_03,0.0009708657915663536,0.007997945217494954,200,50,class-1 probability
+adaboost_pca,PC_02,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_05,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_07,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_08,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_10,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_11,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_12,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_13,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_14,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_15,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_16,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_20,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_23,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_24,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_25,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_26,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_35,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_36,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_37,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_38,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_39,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_40,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_41,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_43,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_45,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_46,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_47,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_48,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_49,0.0,0.0,200,50,class-1 probability
+adaboost_pca,PC_50,0.0,0.0,200,50,class-1 probability
 decision_tree,numerical__EXT_SOURCE_3,0.08973441313907969,0.40273118545799025,200,50,class-1 probability
 decision_tree,numerical__EXT_SOURCE_2,0.08057876229761167,0.31115988104078457,200,50,class-1 probability
 decision_tree,numerical__EXT_SOURCE_1,0.05677128473613409,0.08305733311863517,200,50,class-1 probability

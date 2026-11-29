@@ -17,8 +17,10 @@ TARGET=1 metrics are highlighted as payment-difficulty recall/precision.
 
 from __future__ import annotations
 
+import argparse
 import json
 import platform
+import sys
 from pathlib import Path
 from datetime import datetime, timezone
 from typing import Any
@@ -47,11 +49,13 @@ from sklearn.metrics import (
 )
 
 try:
+    from src.cli_status import report_status, run_task
     from src.preprocessing import completed_run_id
     from src.train_models import require_models_from_run
 except ModuleNotFoundError as exc:  # executed as `python src/evaluate.py`
     if exc.name != "src":
         raise
+    from cli_status import report_status, run_task  # type: ignore[no-redef]
     from preprocessing import completed_run_id  # type: ignore[no-redef]
     from train_models import require_models_from_run  # type: ignore[no-redef]
 
@@ -256,6 +260,7 @@ def evaluate_models() -> dict[str, dict[str, object]]:
     )
 
     results: dict[str, dict[str, object]] = {}
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     reports_dir = REPORTS_DIR / "evaluation"
     reports_dir.mkdir(parents=True, exist_ok=True)
 
@@ -396,5 +401,54 @@ def evaluate_models() -> dict[str, dict[str, object]]:
     return results
 
 
+# Reduces the full per-model results to the headline numbers and the best model by ROC-AUC.
+# Used for the status dictionary; the full detail stays in reports/model_comparison.json.
+def summarize_evaluation(results: dict[str, dict[str, object]]) -> dict[str, Any]:
+    """Return a compact summary of an :func:`evaluate_models` result."""
+    headline = {
+        name: {
+            key: metrics.get(key)
+            for key in ("roc_auc", "pr_auc", "selected_threshold", "selected_f1", "selected_recall")
+        }
+        for name, metrics in results.items()
+    }
+    best = max(headline, key=lambda name: float(headline[name]["roc_auc"] or 0.0)) if headline else None
+    return {
+        "models_evaluated": len(results),
+        "best_model_by_roc_auc": best,
+        "best_roc_auc": headline[best]["roc_auc"] if best else None,
+        "models": headline,
+        "reports": [
+            "reports/model_comparison.json",
+            "reports/model_comparison.csv",
+            "reports/evaluation_metadata.json",
+            "reports/evaluation/",
+        ],
+    }
+
+
+# Runs evaluation and returns a status dictionary (never raises for ordinary failures).
+def run_evaluation() -> dict[str, Any]:
+    """Evaluate all saved models and return a structured success/failure status."""
+    return run_task("evaluate", evaluate_models, summarize=summarize_evaluation)
+
+
+# Command-line entry point: prints one line on success, the error and traceback on failure.
+# Returns the process exit code (0 success, 1 failure).
+def main(argv: list[str] | None = None) -> int:
+    argparse.ArgumentParser(description="Evaluate saved RiskAegis models").parse_args(argv)
+    status = run_evaluation()
+    summary = status.get("summary", {})
+    best_auc = summary.get("best_roc_auc")
+    return report_status(
+        status,
+        f"Evaluation completed: {summary.get('models_evaluated', 0)} models evaluated; "
+        f"best ROC-AUC {summary.get('best_model_by_roc_auc')} "
+        f"({best_auc:.4f}); reports -> reports/model_comparison.csv"
+        if best_auc is not None
+        else "Evaluation completed.",
+    )
+
+
 if __name__ == "__main__":
-    print(json.dumps(evaluate_models(), indent=2))
+    sys.exit(main())

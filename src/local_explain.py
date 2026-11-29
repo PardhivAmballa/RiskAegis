@@ -2,8 +2,8 @@
 
 Follows src/analysis/explainability.py: Tree SHAP for Decision Tree, Random
 Forest, Gradient Boosting and XGBoost, normalised with its _positive_class_values.
-AdaBoost (only approximate Kernel SHAP, unstable in the saved results) and PCA
-models (components are not applicant fields) are reported as unavailable.
+AdaBoost (no Tree SHAP support; its model-level results use Permutation SHAP)
+and PCA models (components are not applicant fields) are reported as unavailable.
 
 Reliability guard: an explanation is returned only if base value + sum of SHAP
 values reproduces the model's actual output for this applicant, either the
@@ -92,8 +92,8 @@ def unavailable_reason(model_key: str) -> str | None:
                 "applicant fields, so contributions cannot be attributed to individual applicant features. "
                 "Choose a baseline model for a feature-level explanation.")
     if model_key not in TREE_SHAP_MODELS:
-        return ("AdaBoost is only explainable with approximate Kernel SHAP, which produced numerically "
-                "unstable values in this project's saved analysis, so no local explanation is shown. "
+        return ("AdaBoost has no exact Tree SHAP, so no per-applicant explanation is shown here (its "
+                "model-level Permutation SHAP results are on the Explainability page). "
                 "Choose Decision Tree, Random Forest, Gradient Boosting or XGBoost for an exact Tree SHAP explanation.")
     return None
 

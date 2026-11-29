@@ -377,7 +377,7 @@ def test_single_prediction_explanation_and_report(app_env, synthetic_artifacts):
 
 # Checks AdaBoost and PCA models show a score plus the reason no explanation is given.
 # The report download must still be available.
-@pytest.mark.parametrize("model_key, text", [("adaboost", "Kernel SHAP"), ("xgboost_pca", "principal components")])
+@pytest.mark.parametrize("model_key, text", [("adaboost", "no exact Tree SHAP"), ("xgboost_pca", "principal components")])
 def test_single_prediction_explanation_unavailable(app_env, synthetic_artifacts, model_key, text):
     app_env(synthetic_artifacts.processed, synthetic_artifacts.models)
     at = _predict_single(open_page(SINGLE), model_key)
@@ -386,29 +386,12 @@ def test_single_prediction_explanation_unavailable(app_env, synthetic_artifacts,
     assert "Download report (HTML)" in _download_labels(at)
 
 
-# Checks the four Dashboard tabs exist and the ranking options work.
-# Also checks the score histogram explains that local artifacts are missing.
+# Checks the Dashboard has only the Overview and Data & EDA tabs (rankings live on Model Comparison).
 def test_dashboard_tabs_without_artifacts(app_env, tmp_path):
     app_env(tmp_path, tmp_path)
     at = open_page(DASHBOARD)
-    assert [t.label for t in at.tabs] == ["Overview", "Data & EDA", "Model rankings", "Risk distribution"]
-    for choice in ("PR-AUC", "Average of both ranks"):
-        at.radio(key="dash_rank_by").set_value(choice).run()
-        assert not at.exception
-    ranking = next(d.value for d in at.dataframe if "PR rank" in d.value.columns)
-    comparison = pd.read_csv(REPO / "reports/model_comparison.csv")
-    assert ranking["PR-AUC"].iloc[0] == pytest.approx(comparison["pr_auc"].max())
-    assert any("not available in this environment" in i.value for i in at.info)
-
-
-# Checks the score distribution appears when held-out data and models are available.
-# Uses the synthetic test artifacts.
-def test_dashboard_distribution_with_heldout(app_env, synthetic_artifacts):
-    app_env(synthetic_artifacts.processed, synthetic_artifacts.models)
-    at = open_page(DASHBOARD)
-    at.selectbox(key="dash_dist_model").set_value("random_forest").run()
-    assert not at.exception and not at.error
-    assert not any("not available in this environment" in i.value for i in at.info)
+    assert not at.exception
+    assert [t.label for t in at.tabs] == ["Overview", "Data & EDA"]
 
 
 # ================================================= PDF-backed results views

@@ -1,7 +1,7 @@
 {
   "random_state": 42,
-  "pipeline_run_id": "2026-11-28T15:55:36.362442+00:00",
-  "python_version": "3.13.1",
+  "pipeline_run_id": "2026-11-28T20:12:23.125467+00:00",
+  "python_version": "3.12.6",
   "scikit_learn_version": "1.9.1",
   "data_source": "data/processed/X_train.npz",
   "train_rows": 215257,
@@ -13,7 +13,7 @@
   "models": {
     "adaboost": {
       "status": "trained_and_loaded",
-      "duration_seconds": 199.292,
+      "duration_seconds": 164.158,
       "artifact": "models/adaboost.joblib",
       "parameters": {
         "estimator": null,
@@ -22,11 +22,11 @@
         "random_state": 42
       },
       "imbalance_handling": "class-balanced initial sample weights",
-      "preprocessing_run_id": "2026-11-28T15:55:36.362442+00:00"
+      "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
     },
     "gradient_boosting": {
       "status": "trained_and_loaded",
-      "duration_seconds": 179.529,
+      "duration_seconds": 329.834,
       "artifact": "models/gradient_boosting.joblib",
       "parameters": {
         "ccp_alpha": 0.0,
@@ -51,11 +51,11 @@
         "warm_start": false
       },
       "imbalance_handling": "inverse-frequency sample weights",
-      "preprocessing_run_id": "2026-11-28T15:55:36.362442+00:00"
+      "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
     },
     "decision_tree": {
       "status": "trained_and_loaded",
-      "duration_seconds": 40.914,
+      "duration_seconds": 34.421,
       "artifact": "models/decision_tree.joblib",
       "parameters": {
         "ccp_alpha": 0.0,
@@ -73,11 +73,11 @@
         "splitter": "best"
       },
       "imbalance_handling": "class_weight='balanced'",
-      "preprocessing_run_id": "2026-11-28T15:55:36.362442+00:00"
+      "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
     },
     "random_forest": {
       "status": "trained_and_loaded",
-      "duration_seconds": 255.823,
+      "duration_seconds": 246.472,
       "artifact": "models/random_forest.joblib",
       "parameters": {
         "bootstrap": true,
@@ -101,11 +101,11 @@
         "warm_start": false
       },
       "imbalance_handling": "class_weight='balanced_subsample'",
-      "preprocessing_run_id": "2026-11-28T15:55:36.362442+00:00"
+      "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
     },
     "xgboost": {
       "status": "trained_and_loaded",
-      "duration_seconds": 2.514,
+      "duration_seconds": 2.941,
       "artifact": "models/xgboost.joblib",
       "parameters": {
         "objective": "binary:logistic",
@@ -150,16 +150,16 @@
         "verbosity": null
       },
       "imbalance_handling": "scale_pos_weight=negative_count/positive_count",
-      "preprocessing_run_id": "2026-11-28T15:55:36.362442+00:00"
+      "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
     }
   },
-  "generated_at_utc": "2026-11-28T16:18:36.617570+00:00",
+  "generated_at_utc": "2026-11-28T20:43:18.261989+00:00",
   "pca": {
     "method": "PCA randomized",
     "n_components": 50,
     "random_state": 42,
-    "pipeline_run_id": "2026-11-28T15:55:36.362442+00:00",
-    "python_version": "3.13.1",
+    "pipeline_run_id": "2026-11-28T20:12:23.125467+00:00",
+    "python_version": "3.12.6",
     "scikit_learn_version": "1.9.1",
     "explained_variance_ratio": 0.8550198071100048,
     "training_fit_size": 50000,
@@ -167,40 +167,40 @@
     "models": {
       "adaboost": {
         "status": "trained_and_loaded",
-        "duration_seconds": 118.653,
+        "duration_seconds": 261.625,
         "artifact": "models/adaboost_pca.joblib",
         "imbalance_handling": "class-balanced initial sample weights",
-        "preprocessing_run_id": "2026-11-28T15:55:36.362442+00:00"
+        "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
       },
       "gradient_boosting": {
         "status": "trained_and_loaded",
-        "duration_seconds": 548.162,
+        "duration_seconds": 756.538,
         "artifact": "models/gradient_boosting_pca.joblib",
         "imbalance_handling": "inverse-frequency sample weights",
-        "preprocessing_run_id": "2026-11-28T15:55:36.362442+00:00"
+        "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
       },
       "decision_tree": {
         "status": "trained_and_loaded",
-        "duration_seconds": 7.047,
+        "duration_seconds": 8.062,
         "artifact": "models/decision_tree_pca.joblib",
         "imbalance_handling": "class_weight='balanced'",
-        "preprocessing_run_id": "2026-11-28T15:55:36.362442+00:00"
+        "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
       },
       "random_forest": {
         "status": "trained_and_loaded",
-        "duration_seconds": 17.841,
+        "duration_seconds": 38.669,
         "artifact": "models/random_forest_pca.joblib",
         "imbalance_handling": "class_weight='balanced_subsample'",
-        "preprocessing_run_id": "2026-11-28T15:55:36.362442+00:00"
+        "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
       },
       "xgboost": {
         "status": "trained_and_loaded",
-        "duration_seconds": 2.891,
+        "duration_seconds": 1.59,
         "artifact": "models/xgboost_pca.joblib",
         "imbalance_handling": "scale_pos_weight=negative_count/positive_count",
-        "preprocessing_run_id": "2026-11-28T15:55:36.362442+00:00"
+        "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
       }
     },
-    "generated_at_utc": "2026-11-28T16:18:36.603207+00:00"
+    "generated_at_utc": "2026-11-28T20:43:18.246935+00:00"
   }
 }

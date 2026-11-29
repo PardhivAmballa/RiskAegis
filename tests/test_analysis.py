@@ -108,16 +108,19 @@ def test_tree_shap_uses_training_background():
     assert values.shape == (10, 3)
 
 
-# Checks Kernel SHAP for AdaBoost returns class-1 values with the right shape.
-# AdaBoost has no exact Tree SHAP, so this approximate method is tested separately.
-def test_adaboost_kernel_shap_returns_class_one_values():
+# Checks Permutation SHAP for AdaBoost returns class-1 values that add up to the model output.
+# AdaBoost has no Tree SHAP support, so this model-agnostic method is tested separately.
+def test_adaboost_permutation_shap_is_additive():
     rng = np.random.default_rng(42)
     training = rng.normal(size=(50, 3))
     labels = (training[:, 0] > 0).astype(int)
     model = AdaBoostClassifier(n_estimators=5, random_state=42).fit(training, labels)
+    diagnostics: dict = {}
 
     values = explainability._compute_shap(
-        model, "adaboost", training[:20], training[20:25]
+        model, "adaboost", training[:20], training[20:25], diagnostics
     )
 
     assert values.shape == (5, 3)
+    assert np.abs(values).max() <= 1.0  # class-1 probability scale
+    assert diagnostics["max_additivity_gap"] <= explainability.ADDITIVITY_TOLERANCE

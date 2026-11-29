@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import platform
 import sys
 from datetime import datetime, timezone
@@ -29,12 +30,14 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:  # allows `python src/analysis/explainability.py`
     sys.path.insert(0, str(ROOT))
 
+from src.cli_status import configure_logging, report_status, run_task  # noqa: E402
 from src.preprocessing import completed_run_id  # noqa: E402
 from src.train_models import require_models_from_run  # noqa: E402
 
 PROCESSED = ROOT / "data" / "processed"
 MODELS = ROOT / "models"
 OUTPUT = ROOT / "reports" / "analysis"
+LOGGER = logging.getLogger("riskaegis.explainability")
 MODEL_NAMES = (
     "decision_tree",
     "random_forest",
@@ -97,20 +100,58 @@ def _positive_class_values(values: Any, rows: int, columns: int) -> np.ndarray:
     return array
 
 
-# Computes SHAP values: exact Tree SHAP for tree models, approximate Kernel SHAP for AdaBoost.
+# Names the SHAP method used for a model, as recorded in the metadata and shown in the UI.
+def _explainer_name(model_name: str) -> str:
+    """'Permutation SHAP' for AdaBoost models, 'Tree SHAP (interventional)' otherwise."""
+    return "Permutation SHAP" if model_name.startswith("adaboost") else "Tree SHAP (interventional)"
+
+
+# Largest allowed |base value + sum(SHAP) - model output| for Permutation SHAP rows.
+ADDITIVITY_TOLERANCE = 1e-6
+
+
+# Computes SHAP values: exact Tree SHAP for tree models, Permutation SHAP for AdaBoost.
 # Uses a background sample from the training split; returns class-1 values per row and feature.
-def _compute_shap(model: Any, name: str, background: np.ndarray, samples: np.ndarray) -> np.ndarray:
-    """Use Tree SHAP where supported and Kernel SHAP for AdaBoost."""
+def _compute_shap(
+    model: Any,
+    name: str,
+    background: np.ndarray,
+    samples: np.ndarray,
+    diagnostics: dict[str, Any] | None = None,
+    random_state: int = 42,
+) -> np.ndarray:
+    """Use Tree SHAP where supported and Permutation SHAP for AdaBoost.
+
+    SHAP's TreeExplainer does not support scikit-learn's AdaBoost, so AdaBoost
+    is explained model-agnostically on the class-1 probability. Permutation
+    SHAP is used rather than Kernel SHAP: Kernel SHAP's per-row weighted
+    regression (with LARS feature selection) became singular on this project's
+    collinear one-hot columns and produced mean |SHAP| values around 1e10.
+    Permutation SHAP has no regression step, so it cannot become singular, and
+    each row satisfies base value + sum(SHAP) = model output exactly. That
+    identity is checked here; a row that breaks it raises instead of being
+    saved. The largest gap is recorded in ``diagnostics["max_additivity_gap"]``.
+    """
     if name.startswith("adaboost"):
-        explainer = shap.KernelExplainer(
-            lambda values: model.predict_proba(values)[:, 1],
-            background,
+
+        def predict_class_1(values: np.ndarray) -> np.ndarray:
+            return model.predict_proba(values)[:, 1]
+
+        masker = shap.maskers.Independent(background, max_samples=len(background))
+        explainer = shap.PermutationExplainer(predict_class_1, masker, seed=random_state)
+        # 2 * features + 1 evaluations = one antithetic (forward + reverse) permutation per row.
+        explanation = explainer(samples, max_evals=2 * samples.shape[1] + 1, silent=True)
+        values = np.asarray(explanation.values)
+        gap = float(
+            np.max(np.abs(np.asarray(explanation.base_values) + values.sum(axis=1) - predict_class_1(samples)))
         )
-        values = explainer.shap_values(
-            samples,
-            nsamples=100,
-            l1_reg="num_features(20)",
-        )
+        if gap > ADDITIVITY_TOLERANCE:
+            raise RuntimeError(
+                f"{name}: Permutation SHAP values do not add up to the model output "
+                f"(max gap {gap:.3g} > {ADDITIVITY_TOLERANCE:g})"
+            )
+        if diagnostics is not None:
+            diagnostics["max_additivity_gap"] = gap
     else:
         explainer = shap.TreeExplainer(
             model,
@@ -206,6 +247,7 @@ def run_explainability(
     OUTPUT.mkdir(parents=True, exist_ok=True)
     rows: list[dict[str, object]] = []
     plot_files: dict[str, str] = {}
+    shap_quality: dict[str, dict[str, Any]] = {}
     model_names = [*MODEL_NAMES, *(f"{name}_pca" for name in MODEL_NAMES)]
     for model_name in model_names:
         is_pca = model_name.endswith("_pca")
@@ -220,11 +262,14 @@ def run_explainability(
             else feature_names
         )
 
+        shap_diagnostics: dict[str, Any] = {}
         shap_values = _compute_shap(
             model,
             model_name,
             background["pca" if is_pca else "baseline"],
             samples,
+            shap_diagnostics,
+            random_state,
         )
         native_importance = getattr(
             model, "feature_importances_", np.zeros(samples.shape[1])
@@ -232,6 +277,12 @@ def run_explainability(
         if len(native_importance) != samples.shape[1]:
             raise ValueError(f"Feature importance shape mismatch for {model_name}")
         mean_abs_shap = np.mean(np.abs(shap_values), axis=0)
+        shap_quality[model_name] = {
+            "method": _explainer_name(model_name),
+            "max_mean_abs_shap": float(np.max(mean_abs_shap)) if mean_abs_shap.size else 0.0,
+            **shap_diagnostics,
+        }
+        LOGGER.info("%s: %s done", model_name, _explainer_name(model_name))
 
         for feature, shap_importance, model_importance in zip(
             names, mean_abs_shap, native_importance
@@ -278,6 +329,7 @@ def run_explainability(
         "random_state": random_state,
         "pdp_ice_response": "predict_proba class 1",
         "pdp_ice_plots": plot_files,
+        "shap_quality": shap_quality,
     }
     (OUTPUT / "explainability_metadata.json").write_text(
         json.dumps(metadata, indent=2), encoding="utf-8"
@@ -296,19 +348,63 @@ def json_feature_names() -> list[str]:
     return list(metadata["feature_names"])
 
 
-# Command-line entry point: reads sample sizes and seed, runs explainability, prints a summary.
-# Called when the file is run as `python src/analysis/explainability.py`.
-def main() -> None:
+# Reduces the explanation table to row counts and the top SHAP feature per model.
+# Used for the status dictionary; the full table stays in reports/analysis/feature_explanations.csv.
+def summarize_explainability(result: pd.DataFrame) -> dict[str, Any]:
+    """Return a compact summary of a :func:`run_explainability` result."""
+    top_feature = {
+        str(model): str(group.loc[group["mean_abs_shap"].idxmax(), "feature"])
+        for model, group in result.groupby("model")
+    }
+    return {
+        "rows": int(len(result)),
+        "models": int(result["model"].nunique()),
+        "top_shap_feature_by_model": top_feature,
+        "reports": [
+            "reports/analysis/feature_explanations.csv",
+            "reports/analysis/explainability_metadata.json",
+            "reports/analysis/<model>_shap_summary.png",
+            "reports/analysis/<model>_pdp_ice.png",
+        ],
+    }
+
+
+# Runs explainability and returns a status dictionary (never raises for ordinary failures).
+def run_explainability_with_status(
+    sample_size: int = 200,
+    background_size: int = 50,
+    random_state: int = 42,
+) -> dict[str, Any]:
+    """Run explainability and return a structured success/failure status."""
+    return run_task(
+        "explainability",
+        run_explainability,
+        sample_size,
+        background_size,
+        random_state,
+        summarize=summarize_explainability,
+    )
+
+
+# Command-line entry point: reads sample sizes and seed, prints one line on success or the error.
+# Called when the file is run as `python src/analysis/explainability.py`; returns the exit code.
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sample-size", type=int, default=200)
     parser.add_argument("--background-size", type=int, default=50)
     parser.add_argument("--random-state", type=int, default=42)
-    args = parser.parse_args()
-    result = run_explainability(
+    args = parser.parse_args(argv)
+    configure_logging(verbose=False)
+    status = run_explainability_with_status(
         args.sample_size, args.background_size, args.random_state
     )
-    print(f"Saved {len(result)} feature/model rows to {OUTPUT}")
+    summary = status.get("summary", {})
+    return report_status(
+        status,
+        f"Explainability completed: {summary.get('rows', 0)} feature/model rows for "
+        f"{summary.get('models', 0)} models; reports -> reports/analysis/feature_explanations.csv",
+    )
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

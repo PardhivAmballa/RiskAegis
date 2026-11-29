@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:  # allows `python src/analysis/ablation.py`
     sys.path.insert(0, str(ROOT))
 
+from src.cli_status import report_status, run_task  # noqa: E402
 from src.preprocessing import completed_run_id  # noqa: E402
 from src.train_models import require_models_from_run  # noqa: E402
 
@@ -311,14 +312,49 @@ def run_ablation() -> pd.DataFrame:
     return results
 
 
-# Command-line entry point: runs the ablation study and prints how many result rows were saved.
-# Called when the file is run as `python src/analysis/ablation.py`.
-def main() -> None:
+# Reduces the ablation table to row counts and the largest ROC-AUC drop per model.
+# Used for the status dictionary; the full table stays in reports/analysis/feature_ablation.csv.
+def summarize_ablation(results: pd.DataFrame) -> dict[str, Any]:
+    """Return a compact summary of a :func:`run_ablation` result."""
+    ablated = results[results["ablation"] != "full_input"]
+    largest_drop: dict[str, dict[str, Any]] = {}
+    for model_name, group in ablated.groupby("model"):
+        worst = group.loc[group["roc_auc_change_from_full"].idxmin()]
+        largest_drop[str(model_name)] = {
+            "ablation": str(worst["ablation"]),
+            "roc_auc_change_from_full": float(worst["roc_auc_change_from_full"]),
+        }
+    return {
+        "rows": int(len(results)),
+        "models": int(results["model"].nunique()),
+        "largest_roc_auc_drop_by_model": largest_drop,
+        "reports": [
+            "reports/analysis/feature_ablation.csv",
+            "reports/analysis/ablation_metadata.json",
+            "reports/analysis/feature_ablation_roc_auc.png",
+        ],
+    }
+
+
+# Runs the ablation study and returns a status dictionary (never raises for ordinary failures).
+def run_ablation_with_status() -> dict[str, Any]:
+    """Run ablation and return a structured success/failure status."""
+    return run_task("ablation", run_ablation, summarize=summarize_ablation)
+
+
+# Command-line entry point: prints one line on success, the error and traceback on failure.
+# Called when the file is run as `python src/analysis/ablation.py`; returns the exit code.
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args()
-    results = run_ablation()
-    print(f"Saved {len(results)} ablation rows to {OUTPUT}")
+    parser.parse_args(argv)
+    status = run_ablation_with_status()
+    summary = status.get("summary", {})
+    return report_status(
+        status,
+        f"Ablation completed: {summary.get('rows', 0)} rows for {summary.get('models', 0)} "
+        "models; reports -> reports/analysis/feature_ablation.csv",
+    )
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -1,7 +1,8 @@
 """Baseline and PCA model training.
 
 Inputs: data/processed/X_train.npz and y_train.npy.
-Outputs: baseline/PCA joblib models and training JSON metadata under models/.
+Outputs: baseline/PCA joblib models and training JSON metadata under models/,
+plus a compact run summary at reports/training_summary.json.
 PCA and classifiers fit on training data only; the held-out test matrix is read
 only to create PCA-transformed test data and is never used for fitting.
 
@@ -23,7 +24,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import logging
 import platform
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -43,17 +46,26 @@ from sklearn.tree import DecisionTreeClassifier
 from xgboost import XGBClassifier
 
 try:
+    from src.cli_status import configure_logging, report_status, run_task, write_json_report
     from src.preprocessing import completed_run_id
 except ModuleNotFoundError as exc:  # executed as `python src/train_models.py`
     if exc.name != "src":
         raise
+    from cli_status import (  # type: ignore[no-redef]
+        configure_logging,
+        report_status,
+        run_task,
+        write_json_report,
+    )
     from preprocessing import completed_run_id  # type: ignore[no-redef]
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 MODELS_DIR = PROJECT_ROOT / "models"
+REPORTS_DIR = PROJECT_ROOT / "reports"
 RANDOM_STATE = 42
+LOGGER = logging.getLogger("riskaegis.train_models")
 AVAILABLE_MODELS = (
     "decision_tree",
     "random_forest",
@@ -281,12 +293,13 @@ def _ensure_pca_artefacts(
         # Validate: PCA was fitted on the same feature space.
         if saved_signature != training_signature:
             can_reuse = False
-            print("[pca] Saved PCA training-matrix fingerprint differs; refitting.")
+            LOGGER.info("Saved PCA training-matrix fingerprint differs; refitting.")
         elif getattr(pca, "n_features_in_", -1) != n_features:
             can_reuse = False
-            print(
-                f"[pca] Saved pca.joblib was fitted on {pca.n_features_in_} features "
-                f"but current X_train has {n_features}; refitting."
+            LOGGER.info(
+                "Saved pca.joblib was fitted on %s features but current X_train has %s; refitting.",
+                pca.n_features_in_,
+                n_features,
             )
         else:
             # Validate row counts of saved transformed arrays.
@@ -295,12 +308,12 @@ def _ensure_pca_artefacts(
             X_test_pca = np.load(test_pca_path, mmap_mode="r")
             if X_train_pca.shape[0] != n_train or X_val_pca.shape[0] != n_val or X_test_pca.shape[0] != n_test:
                 can_reuse = False
-                print("[pca] Saved PCA arrays have mismatched row counts; refitting.")
+                LOGGER.info("Saved PCA arrays have mismatched row counts; refitting.")
             elif any(array.shape[1] != pca.n_components_ for array in (X_train_pca, X_val_pca, X_test_pca)):
                 can_reuse = False
-                print("[pca] Saved PCA arrays have mismatched feature counts; refitting.")
+                LOGGER.info("Saved PCA arrays have mismatched feature counts; refitting.")
             else:
-                print("[pca] Reusing saved PCA artefacts (shapes match).")
+                LOGGER.info("Reusing saved PCA artefacts (shapes match).")
                 # Return full (non-mmap) arrays to avoid issues downstream.
                 return pca, np.load(train_pca_path), np.load(val_pca_path), np.load(test_pca_path)
 
@@ -312,7 +325,7 @@ def _ensure_pca_artefacts(
         )
 
     # (Re)fit PCA from scratch.
-    print("[pca] Fitting PCA on training data …")
+    LOGGER.info("Fitting PCA on training data ...")
     pca = fit_sparse_pca(X_train)
     X_train_pca = transform_in_batches(pca, X_train)
     X_val_pca = transform_in_batches(pca, X_val)
@@ -380,7 +393,7 @@ def train_pca_models(
             "imbalance_handling": IMBALANCE_HANDLING[name],
             "preprocessing_run_id": _preprocessing_run_id(),
         }
-        print(f"{name}_pca: trained and loaded in {duration:.3f} seconds -> {model_path}")
+        LOGGER.info("%s_pca: trained and loaded in %.3f seconds -> %s", name, duration, model_path)
 
     results["generated_at_utc"] = datetime.now(timezone.utc).isoformat()
     with (MODELS_DIR / "pca_training_metadata.json").open("w", encoding="utf-8") as handle:
@@ -492,10 +505,7 @@ def train_models(model_names: tuple[str, ...] | list[str] | None = None) -> dict
             "imbalance_handling": IMBALANCE_HANDLING[name],
             "preprocessing_run_id": _preprocessing_run_id(),
         }
-        print(
-            f"{name}: trained and loaded in {duration_seconds:.3f} seconds "
-            f"-> {model_path}"
-        )
+        LOGGER.info("%s: trained and loaded in %.3f seconds -> %s", name, duration_seconds, model_path)
 
     results["generated_at_utc"] = datetime.now(timezone.utc).isoformat()
     with metadata_path.open("w", encoding="utf-8") as handle:
@@ -507,7 +517,45 @@ def train_models(model_names: tuple[str, ...] | list[str] | None = None) -> dict
     with metadata_path.open("w", encoding="utf-8") as handle:
         json.dump(results, handle, indent=2, default=str)
 
+    write_training_summary(results, requested)
     return results
+
+
+# Condenses the full training metadata into a short per-model report under reports/.
+# Keeps model parameters out so the summary stays readable; models/ holds the full detail.
+def summarize_training(results: dict[str, Any], requested: list[str] | None = None) -> dict[str, Any]:
+    """Return a compact summary of a :func:`train_models` result."""
+    names = list(requested or results.get("models", {}))
+    pca = results.get("pca", {})
+
+    def _entry(entry: dict[str, Any]) -> dict[str, Any]:
+        return {key: entry.get(key) for key in ("status", "duration_seconds", "artifact")}
+
+    return {
+        "generated_at_utc": results.get("generated_at_utc"),
+        "pipeline_run_id": results.get("pipeline_run_id"),
+        "train_rows": results.get("train_rows"),
+        "train_columns": results.get("train_columns"),
+        "train_class_counts": results.get("train_class_counts"),
+        "models_trained_this_run": names,
+        "baseline_models": {
+            name: _entry(results.get("models", {}).get(name, {})) for name in names
+        },
+        "pca_models": {
+            f"{name}_pca": _entry(pca.get("models", {}).get(name, {})) for name in names
+        },
+        "pca_components": pca.get("n_components"),
+        "pca_explained_variance_ratio": pca.get("explained_variance_ratio"),
+        "full_metadata": ["models/training_metadata.json", "models/pca_training_metadata.json"],
+    }
+
+
+# Writes reports/training_summary.json (creating reports/ if needed) and returns its path.
+def write_training_summary(results: dict[str, Any], requested: list[str] | None = None) -> Path:
+    """Save the compact training summary report."""
+    return write_json_report(
+        REPORTS_DIR / "training_summary.json", summarize_training(results, requested)
+    )
 
 
 # Builds the command-line parser for this script (an optional --models list for partial runs).
@@ -523,9 +571,40 @@ def _build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Optional subset of baseline models",
     )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Print per-model progress to stderr",
+    )
     return parser
 
 
+# Runs training and returns a status dictionary (never raises for ordinary failures).
+# status["summary"] mirrors reports/training_summary.json; status["error"] is set on failure.
+def run_training(model_names: list[str] | None = None) -> dict[str, Any]:
+    """Train models and return a structured success/failure status."""
+    requested = list(model_names or AVAILABLE_MODELS)
+    return run_task(
+        "train_models",
+        train_models,
+        model_names,
+        summarize=lambda results: summarize_training(results, requested),
+    )
+
+
+# Command-line entry point: prints one line on success, the error and traceback on failure.
+# Returns the process exit code (0 success, 1 failure).
+def main(argv: list[str] | None = None) -> int:
+    args = _build_parser().parse_args(argv)
+    configure_logging(args.verbose)
+    status = run_training(args.models)
+    count = len(status.get("summary", {}).get("models_trained_this_run", []))
+    return report_status(
+        status,
+        f"All training completed: {count} baseline + {count} PCA models saved to models/; "
+        "summary -> reports/training_summary.json",
+    )
+
+
 if __name__ == "__main__":
-    args = _build_parser().parse_args()
-    print(json.dumps(train_models(args.models), indent=2, default=str))
+    sys.exit(main())

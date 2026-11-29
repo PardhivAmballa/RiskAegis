@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-11-28T16:22:11.482166+00:00",
-  "pipeline_run_id": "2026-11-28T15:55:36.362442+00:00",
-  "python_version": "3.13.1",
+  "generated_at_utc": "2026-11-28T21:33:03.924661+00:00",
+  "pipeline_run_id": "2026-11-28T20:12:23.125467+00:00",
+  "python_version": "3.12.6",
   "scikit_learn_version": "1.9.1",
   "explained_split": "test",
   "sample_rows": 200,
@@ -22,5 +22,49 @@
     "adaboost_pca": "adaboost_pca_pdp_ice.png",
     "gradient_boosting_pca": "gradient_boosting_pca_pdp_ice.png",
     "xgboost_pca": "xgboost_pca_pdp_ice.png"
+  },
+  "shap_quality": {
+    "decision_tree": {
+      "method": "Tree SHAP (interventional)",
+      "max_mean_abs_shap": 0.08973441313907969
+    },
+    "random_forest": {
+      "method": "Tree SHAP (interventional)",
+      "max_mean_abs_shap": 0.03277114115147156
+    },
+    "adaboost": {
+      "method": "Permutation SHAP",
+      "max_mean_abs_shap": 0.08159301414634601,
+      "max_additivity_gap": 8.881784197001252e-16
+    },
+    "gradient_boosting": {
+      "method": "Tree SHAP (interventional)",
+      "max_mean_abs_shap": 0.33619397683970187
+    },
+    "xgboost": {
+      "method": "Tree SHAP (interventional)",
+      "max_mean_abs_shap": 0.2060955065518849
+    },
+    "decision_tree_pca": {
+      "method": "Tree SHAP (interventional)",
+      "max_mean_abs_shap": 0.044320296918787055
+    },
+    "random_forest_pca": {
+      "method": "Tree SHAP (interventional)",
+      "max_mean_abs_shap": 0.02450407413920388
+    },
+    "adaboost_pca": {
+      "method": "Permutation SHAP",
+      "max_mean_abs_shap": 0.044506732895443483,
+      "max_additivity_gap": 9.992007221626409e-16
+    },
+    "gradient_boosting_pca": {
+      "method": "Tree SHAP (interventional)",
+      "max_mean_abs_shap": 0.1549601931795478
+    },
+    "xgboost_pca": {
+      "method": "Tree SHAP (interventional)",
+      "max_mean_abs_shap": 0.1663330436793155
+    }
   }
 }

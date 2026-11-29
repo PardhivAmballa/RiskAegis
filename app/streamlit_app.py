@@ -180,8 +180,8 @@ def bar_chart(data: pd.DataFrame, metric: str, title: str, fmt: str = ".3f") -> 
 
 # ===================================================================== pages
 
-# Builds the Dashboard page with four tabs: Overview, Data & EDA, rankings and risk distribution.
-# Shows the saved-results notice first if the reports are not backed by local models.
+# Builds the Dashboard page with two tabs: Overview and Data & EDA.
+# Model rankings live on the Model Comparison page. Shows the saved-results notice first.
 def page_dashboard() -> None:
     sup.page_header(
         APP_TITLE,
@@ -189,15 +189,11 @@ def page_dashboard() -> None:
         "with benchmarked tree and boosting models, PCA variants and explainability.",
     )
     show_saved_results_notice()
-    overview, eda, rankings, distribution = st.tabs(["Overview", "Data & EDA", "Model rankings", "Risk distribution"])
+    overview, eda = st.tabs(["Overview", "Data & EDA"])
     with overview:
         _dashboard_overview()
     with eda:
         _dashboard_eda()
-    with rankings:
-        _dashboard_rankings()
-    with distribution:
-        _dashboard_distribution()
 
 
 EDA_FIGURES = {
@@ -266,147 +262,6 @@ def _dashboard_eda() -> None:
             c2.image(str(log_path), caption="log(1 + x) scale, for visualisation only", width="stretch")
         st.caption("Extreme values are kept: the tree-based models are insensitive to monotonic scale, and the "
                    "log scale is used for visualisation only.")
-
-
-# Shows models ranked by ROC-AUC, PR-AUC or both, with a scatter and a baseline-vs-PCA chart.
-# All numbers come from the saved model_comparison.csv.
-def _dashboard_rankings() -> None:
-    data = sup.model_comparison()
-    if data is None:
-        st.warning("`reports/model_comparison.csv` not found — run `python src/evaluate.py`.")
-        return
-    ranked = data.assign(
-        roc_rank=data["roc_auc"].rank(ascending=False, method="min").astype(int),
-        pr_rank=data["pr_auc"].rank(ascending=False, method="min").astype(int),
-    )
-    ranked["mean_rank"] = (ranked["roc_rank"] + ranked["pr_rank"]) / 2
-    rank_by = st.radio("Rank by", ["ROC-AUC", "PR-AUC", "Average of both ranks"], horizontal=True,
-                       key="dash_rank_by")
-    sort_col = {"ROC-AUC": "roc_rank", "PR-AUC": "pr_rank", "Average of both ranks": "mean_rank"}[rank_by]
-    ranked = ranked.sort_values([sort_col, "roc_auc"], ascending=[True, False])
-
-    c1, c2 = st.columns([1.45, 1])
-    with c1:
-        st.dataframe(
-            ranked[["Model", "Variant", "roc_auc", "roc_rank", "pr_auc", "pr_rank", "mean_rank"]].rename(columns={
-                "roc_auc": "ROC-AUC", "roc_rank": "ROC rank", "pr_auc": "PR-AUC", "pr_rank": "PR rank",
-                "mean_rank": "Avg rank"}),
-            hide_index=True, width="stretch",
-            column_config={"ROC-AUC": st.column_config.NumberColumn(format="%.4f"),
-                           "PR-AUC": st.column_config.NumberColumn(format="%.4f"),
-                           "Avg rank": st.column_config.NumberColumn(format="%.1f")},
-        )
-    with c2:
-        legend_pick = alt.selection_point(fields=["Variant"], bind="legend")
-        scatter = (
-            alt.Chart(data, title="ROC-AUC vs PR-AUC (click legend to filter)")
-            .mark_circle(size=140)
-            .encode(
-                x=alt.X("roc_auc:Q", title="ROC-AUC", scale=alt.Scale(zero=False)),
-                y=alt.Y("pr_auc:Q", title="PR-AUC", scale=alt.Scale(zero=False)),
-                color=alt.Color("Variant:N", scale=alt.Scale(domain=list(sup.VARIANT_COLORS),
-                                                             range=list(sup.VARIANT_COLORS.values())),
-                                legend=alt.Legend(orient="bottom", title=None)),
-                opacity=alt.condition(legend_pick, alt.value(0.95), alt.value(0.15)),
-                tooltip=["Model", alt.Tooltip("roc_auc:Q", format=".4f"), alt.Tooltip("pr_auc:Q", format=".4f")],
-            )
-            .add_params(legend_pick)
-            .properties(height=300)
-        )
-        st.altair_chart(scatter, width="stretch")
-
-    st.markdown("##### Baseline vs PCA-50 (ROC-AUC)")
-    paired = data.pivot_table(index="Algorithm", columns="Variant", values="roc_auc").dropna()
-    if paired.empty or not {"Baseline", "PCA-50"}.issubset(paired.columns):
-        st.info("Baseline and PCA results are not both available.")
-        return
-    long = paired.reset_index().melt(id_vars="Algorithm", var_name="Variant", value_name="roc_auc")
-    order = paired.sort_values("Baseline", ascending=False).index.tolist()
-    line = alt.Chart(long).mark_line(color="#cbd5e1", strokeWidth=3).encode(
-        y=alt.Y("Algorithm:N", sort=order, title=None, axis=category_axis()), x=alt.X("roc_auc:Q", title="ROC-AUC", scale=alt.Scale(zero=False)),
-        detail="Algorithm:N")
-    points = alt.Chart(long).mark_circle(size=150).encode(
-        y=alt.Y("Algorithm:N", sort=order), x="roc_auc:Q",
-        color=alt.Color("Variant:N", scale=alt.Scale(domain=list(sup.VARIANT_COLORS), range=list(sup.VARIANT_COLORS.values())),
-                        legend=alt.Legend(orient="bottom", title=None)),
-        tooltip=["Algorithm", "Variant", alt.Tooltip("roc_auc:Q", format=".4f")])
-    st.altair_chart((line + points).properties(height=40 * len(order) + 40), width="stretch")
-    st.caption("From reports/model_comparison.csv (held-out test set).")
-
-
-# Shows high/low-risk shares from saved confusion matrices and the test score distribution.
-# The score histogram needs local model files; otherwise an explanation is shown instead.
-def _dashboard_distribution() -> None:
-    evaluation = sup.evaluation_json()
-    if evaluation:
-        rows = []
-        for key, values in evaluation.items():
-            (tn, fp), (fn, tp) = values["confusion_matrix"]
-            total = tn + fp + fn + tp
-            rows += [{"Model": model_display_name(key), "Class": "High risk (flagged)", "Applicants": fp + tp,
-                      "Share": (fp + tp) / total},
-                     {"Model": model_display_name(key), "Class": "Lower risk", "Applicants": tn + fn,
-                      "Share": (tn + fn) / total}]
-        shares = pd.DataFrame(rows)
-        order = (shares[shares["Class"] == "High risk (flagged)"].sort_values("Share")["Model"].tolist())
-        st.markdown("##### High-risk vs lower-risk classifications on the test set")
-        chart = (
-            alt.Chart(shares).mark_bar()
-            .encode(
-                y=alt.Y("Model:N", sort=order, title=None, axis=category_axis()),
-                x=alt.X("Share:Q", stack="normalize", axis=alt.Axis(format="%"), title="Share of test applicants"),
-                color=alt.Color("Class:N", scale=alt.Scale(domain=["High risk (flagged)", "Lower risk"],
-                                                           range=[sup.PALETTE["red"], "#cbd5e1"]),
-                                legend=alt.Legend(orient="bottom", title=None)),
-                tooltip=["Model", "Class", alt.Tooltip("Applicants:Q", format=","), alt.Tooltip("Share:Q", format=".1%")],
-            )
-            .properties(height=36 * shares["Model"].nunique() + 40)
-        )
-        st.altair_chart(chart, width="stretch")
-        st.caption("From the saved confusion matrices in reports/model_comparison.json (decision rule score ≥ 0.5).")
-    else:
-        st.warning("`reports/model_comparison.json` not found — classification shares unavailable.")
-
-    st.markdown("##### Default Risk Score distribution (held-out test set)")
-    predictor, _ = sup.get_predictor()
-    if predictor is None or not predictor.available_models():
-        st.info("Score distributions need the saved preprocessor, model files and held-out matrices "
-                "(`data/processed/X_test.npz`, `y_test.npy`), which are not available in this environment. "
-                "Nothing is estimated in their place.")
-        return
-    model_key = model_selector(predictor, "dash_dist_model")
-    ok, reason = predictor.heldout_available(model_key)
-    if not ok:
-        st.info(reason)
-        return
-    try:
-        labels, scores = sup.heldout_scores(model_key)
-    except Exception as exc:
-        st.error(f"Could not score the held-out test set ({type(exc).__name__}): {exc}")
-        return
-    frame = pd.DataFrame({"score": scores,
-                          "Actual outcome": np.where(labels == 1, "Payment difficulty (1)", "No difficulty (0)")})
-    hist = (
-        alt.Chart(frame)
-        .transform_bin(["bin", "bin_end"], "score", bin=alt.Bin(maxbins=40))
-        .transform_aggregate(count="count()", groupby=["bin", "bin_end", "Actual outcome"])
-        .transform_joinaggregate(total="sum(count)", groupby=["Actual outcome"])
-        .transform_calculate(share="datum.count / datum.total")
-        .mark_bar(opacity=0.55, binSpacing=0)
-        .encode(x=alt.X("bin:Q", bin="binned", title="Default Risk Score"), x2="bin_end:Q",
-                y=alt.Y("share:Q", stack=None, title="Share of class", axis=alt.Axis(format="%")),
-                color=alt.Color("Actual outcome:N", scale=alt.Scale(range=[sup.PALETTE["teal"], sup.PALETTE["red"]]),
-                                legend=alt.Legend(orient="bottom", title=None)),
-                tooltip=["Actual outcome", alt.Tooltip("bin:Q", format=".2f", title="from"),
-                         alt.Tooltip("bin_end:Q", format=".2f", title="to"), alt.Tooltip("share:Q", format=".1%")])
-        .properties(height=260)
-    )
-    rule = alt.Chart(pd.DataFrame({"x": [0.5]})).mark_rule(strokeDash=[4, 4], color=sup.PALETTE["navy"]).encode(x="x:Q")
-    st.altair_chart(hist + rule, width="stretch")
-    positive_rate = float(np.mean(labels == 1))
-    st.caption(f"{labels.size:,} held-out applicants scored by the saved model. Each class is normalised to 100% "
-               f"so the minority class ({positive_rate:.1%} of these applicants) remains visible; better separation "
-               "means a better ranking model.")
 
 
 # Shows dataset size, split, feature counts, model counts and the best saved ROC-AUC / PR-AUC.
@@ -496,19 +351,6 @@ def _dashboard_overview() -> None:
         )
         st.caption(
             f"Held-out test set: {int(prep['test_rows']):,} applicants." if prep else "Held-out test set."
-        )
-
-    with st.expander("Artifact status"):
-        rows = [("data/processed/preprocessor.joblib", (sup.PROCESSED_DIR / "preprocessor.joblib").exists())]
-        for name in ["pca.joblib"] + [f"{m}{s}.joblib" for s in ("", "_pca") for m in
-                                      ("decision_tree", "random_forest", "adaboost", "gradient_boosting", "xgboost")]:
-            rows.append((f"models/{name}", (sup.MODELS_DIR / name).exists()))
-        status = pd.DataFrame(rows, columns=["Artifact", "Present"])
-        status["Present"] = status["Present"].map({True: "✅ present", False: "❌ missing"})
-        st.dataframe(status, hide_index=True, width="stretch")
-        st.caption(
-            "Model binaries are not committed to git (see .gitignore). Prediction pages need the "
-            "preprocessor and at least one model file."
         )
 
 
@@ -1285,33 +1127,26 @@ def page_explainability() -> None:
         if background_rows
         else ""
     )
+    method = "Permutation SHAP" if key.startswith("adaboost") else "Tree SHAP"
     st.info(
-        f"SHAP values were computed on {sample_text}.{background_text} "
+        f"SHAP values were computed with **{method}** on {sample_text}.{background_text} "
         f"The output scale for this model is **{explanation_scale}**; compare feature rankings, "
         "not SHAP magnitudes, across model families."
     )
     if isinstance(key, str) and key.endswith("_pca"):
         st.caption("PCA models use principal components (PC_01 …), which mix many original variables; their "
                    "explanations do not map to individual applicant fields.")
-    shap_max = subset["mean_abs_shap"].abs().max()
-    shap_reliable = bool(np.isfinite(shap_max) and shap_max < 100)
-    if not shap_reliable:
-        st.warning(
-            f"The saved SHAP magnitudes for this model are numerically implausible (max mean |SHAP| ≈ {shap_max:.3g}), "
-            "so the SHAP chart is hidden. (AdaBoost is explained with approximate Kernel SHAP in "
-            "src/analysis/explainability.py.) Rely on the native feature importance below instead."
-        )
 
     c1, c2 = st.columns(2)
-    for column, metric, title, ok in (
-        (c1, "mean_abs_shap", "Mean |SHAP value|", shap_reliable),
-        (c2, "model_feature_importance", "Native model importance", True),
+    for column, metric, title in (
+        (c1, "mean_abs_shap", "Mean |SHAP value|"),
+        (c2, "model_feature_importance", "Native model importance"),
     ):
         with column:
             top = subset.nlargest(top_n, metric)
-            if not ok or top[metric].abs().sum() == 0:
+            if top[metric].abs().sum() == 0:
                 st.markdown(f"**{title}**")
-                st.caption("Not available / not reliable for this model.")
+                st.caption("Not available for this model.")
                 continue
             chart = (
                 alt.Chart(top, title=title).mark_bar(color=sup.PALETTE["blue"] if "shap" in metric else sup.PALETTE["teal"])

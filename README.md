@@ -68,6 +68,11 @@ For SHAP runtime control, `explainability.py` accepts `--sample-size`,
 200-applicant test sample and a separate stratified 50-applicant training
 background.
 
+Each pipeline script prints one success line (details go to `models/` and
+`reports/`) or, on failure, the error and traceback to stderr with exit code 1.
+`train_models.py --verbose` prints per-model progress, and training writes a
+compact summary to `reports/training_summary.json`.
+
 ## Pipeline Handoff & Artifacts
 
 - `data/processed/X_{train,val,test}.npz` are sparse CSR matrices with
@@ -92,8 +97,12 @@ background.
     while PCA component groups are permuted across held-out rows.
   - **Explainability:** `feature_explanations.csv`, model SHAP summary plots,
     and PDP/ICE plots. Background rows come from training, explained rows from
-    test. Scale is recorded per model (class-1 probability for forests and
-    AdaBoost; raw margin/log-odds for gradient boosting and XGBoost).
+    test. Tree models use exact Tree SHAP; AdaBoost (unsupported by Tree SHAP)
+    uses Permutation SHAP, whose values are checked to add up exactly to each
+    row's model output (Kernel SHAP was dropped after its regression became
+    singular on collinear one-hot columns). Scale is recorded per model
+    (class-1 probability for forests and AdaBoost; raw margin/log-odds for
+    gradient boosting and XGBoost).
   - **Error analysis:** false-positive/false-negative counts, segment rates,
     and pairwise missed-default overlap in `error_summary.csv`,
     `error_rates_by_segment.csv`, and `false_negative_overlap.csv`.
@@ -137,9 +146,12 @@ The UI loads saved artifacts and reports; it never trains models:
 .\venv\Scripts\streamlit.exe run app\streamlit_app.py
 ```
 
-The dashboard includes applicant scoring (single and batch), model/PCA
-comparison, ablation, SHAP with PDP/ICE, error and segment analysis, and a
-policy simulator. The app reads model metrics from `reports/`, transformed
+The app has six pages: **Dashboard** (dataset overview and EDA),
+**Single Applicant** and **Batch Prediction** (scoring, with a per-applicant
+Tree SHAP explanation and downloadable report), **Risk Policy Simulator**
+(cost-sensitive threshold trade-off), **Model Comparison** (model/PCA
+benchmark, ablation, error and segment analysis) and **Explainability**
+(SHAP with PDP/ICE). The app reads model metrics from `reports/`, transformed
 features and splits from `data/processed/`, and saved estimators from `models/`.
 Target-free applicant scoring uses the saved training-fitted preprocessor.
 

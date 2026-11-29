@@ -57,7 +57,7 @@ def test_contributions_grouped_to_raw_fields(predictor):
 
 # Checks AdaBoost and PCA models refuse a local explanation and give a clear reason.
 # Prevents unreliable explanations from being shown.
-@pytest.mark.parametrize("model_key, text", [("adaboost", "Kernel SHAP"), ("xgboost_pca", "principal components")])
+@pytest.mark.parametrize("model_key, text", [("adaboost", "no exact Tree SHAP"), ("xgboost_pca", "principal components")])
 def test_unsupported_models_explain_why(predictor, model_key, text):
     assert text in unavailable_reason(model_key)
     with pytest.raises(ExplanationUnavailable, match=text):

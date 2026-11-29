@@ -2,8 +2,8 @@
   "method": "PCA randomized",
   "n_components": 50,
   "random_state": 42,
-  "pipeline_run_id": "2026-11-28T15:55:36.362442+00:00",
-  "python_version": "3.13.1",
+  "pipeline_run_id": "2026-11-28T20:12:23.125467+00:00",
+  "python_version": "3.12.6",
   "scikit_learn_version": "1.9.1",
   "explained_variance_ratio": 0.8550198071100048,
   "training_fit_size": 50000,
@@ -11,39 +11,39 @@
   "models": {
     "adaboost": {
       "status": "trained_and_loaded",
-      "duration_seconds": 118.653,
+      "duration_seconds": 261.625,
       "artifact": "models/adaboost_pca.joblib",
       "imbalance_handling": "class-balanced initial sample weights",
-      "preprocessing_run_id": "2026-11-28T15:55:36.362442+00:00"
+      "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
     },
     "gradient_boosting": {
       "status": "trained_and_loaded",
-      "duration_seconds": 548.162,
+      "duration_seconds": 756.538,
       "artifact": "models/gradient_boosting_pca.joblib",
       "imbalance_handling": "inverse-frequency sample weights",
-      "preprocessing_run_id": "2026-11-28T15:55:36.362442+00:00"
+      "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
     },
     "decision_tree": {
       "status": "trained_and_loaded",
-      "duration_seconds": 7.047,
+      "duration_seconds": 8.062,
       "artifact": "models/decision_tree_pca.joblib",
       "imbalance_handling": "class_weight='balanced'",
-      "preprocessing_run_id": "2026-11-28T15:55:36.362442+00:00"
+      "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
     },
     "random_forest": {
       "status": "trained_and_loaded",
-      "duration_seconds": 17.841,
+      "duration_seconds": 38.669,
       "artifact": "models/random_forest_pca.joblib",
       "imbalance_handling": "class_weight='balanced_subsample'",
-      "preprocessing_run_id": "2026-11-28T15:55:36.362442+00:00"
+      "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
     },
     "xgboost": {
       "status": "trained_and_loaded",
-      "duration_seconds": 2.891,
+      "duration_seconds": 1.59,
       "artifact": "models/xgboost_pca.joblib",
       "imbalance_handling": "scale_pos_weight=negative_count/positive_count",
-      "preprocessing_run_id": "2026-11-28T15:55:36.362442+00:00"
+      "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
     }
   },
-  "generated_at_utc": "2026-11-28T16:18:36.603207+00:00"
+  "generated_at_utc": "2026-11-28T20:43:18.246935+00:00"
 }
