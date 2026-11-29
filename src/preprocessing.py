@@ -540,6 +540,41 @@ def preprocess_application_data(
     }
 
 
+# Rebuilds the raw (untransformed) training features in the same row order as X_train / y_train.
+# Cross-validation refits the preprocessor inside every fold, so it needs the rows before transforming.
+def load_training_features(
+    processed_dir: Path | None = None,
+) -> tuple[pd.DataFrame, pd.Series, list[str], list[str]]:
+    """Return (features, target, numerical, categorical) for the training applicants.
+
+    Rows come from the saved applicant sample (application_train_<n>.csv),
+    restricted to the 80 selected features, put through the same deterministic
+    feature handling as preprocessing (DAYS_EMPLOYED placeholder) and ordered
+    exactly like applicant_ids_train.npy. Nothing here is fitted.
+    """
+    directory = processed_dir or PROCESSED_DIR
+    metadata = json.loads((directory / "preprocessing_metadata.json").read_text(encoding="utf-8"))
+    sample_file = (metadata.get("dataset") or {}).get("sample_file")
+    if not sample_file or not (directory / sample_file).exists():
+        raise FileNotFoundError(
+            f"Applicant sample {sample_file!r} not found in {directory}. "
+            "Re-run `python src/preprocessing.py`."
+        )
+    sample = select_features(pd.read_csv(directory / sample_file, low_memory=False))
+    train_ids = np.load(directory / "applicant_ids_train.npy")
+    indexed = sample.set_index("SK_ID_CURR", drop=False)
+    missing = np.setdiff1d(train_ids, indexed.index.to_numpy())
+    if missing.size:
+        raise ValueError(f"{missing.size} training applicant IDs are not in {sample_file}")
+    rows = indexed.loc[train_ids].reset_index(drop=True)
+    features, target, _ = prepare_features(rows)
+    if target is None:
+        raise ValueError(f"{sample_file} has no TARGET column")
+    numerical = list(metadata["numerical_features"])
+    categorical = list(metadata["categorical_features"])
+    return features[numerical + categorical], target, numerical, categorical
+
+
 # Checks that preprocessing has finished and all its output files exist before later steps run.
 # Returns the run ID (metadata timestamp), or raises an error that says how to fix the problem.
 def completed_run_id(processed_dir: Path | None = None) -> str:

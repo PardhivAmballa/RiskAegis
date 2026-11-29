@@ -114,14 +114,80 @@ def test_preprocessing_samples_selects_and_splits_80_20(synthetic_artifacts, tmp
 
 # ------------------------------------------------------------ cross-validated thresholds
 
-# Checks every training row gets exactly one out-of-fold score in [0, 1].
-def test_cross_validated_scores_cover_every_training_row():
-    rng = np.random.default_rng(1)
-    X = rng.normal(size=(300, 4))
-    y = ((X[:, 0] + rng.normal(scale=0.5, size=300)) > 1.2).astype(int)
-    scores = train_models.cross_validated_scores("decision_tree", X, y, folds=3)
-    assert scores.shape == (300,)
-    assert np.all((scores >= 0) & (scores <= 1))
+# Raw (untransformed) synthetic training rows plus their labels and column types.
+def _raw_training_rows(synthetic_artifacts):
+    selected = feature_selection.select_features(synthetic_artifacts.labelled)
+    features, target, _ = preprocessing.prepare_features(selected)
+    numerical, categorical = preprocessing.identify_feature_types(features)
+    return features, target.to_numpy(), numerical, categorical
+
+
+# Checks every training row gets exactly one out-of-fold score in [0, 1], for baseline and PCA.
+def test_cross_validated_scores_cover_every_training_row(synthetic_artifacts):
+    features, y, numerical, categorical = _raw_training_rows(synthetic_artifacts)
+    scores = train_models.cross_validated_scores(
+        features, y, numerical, categorical, ["decision_tree"], folds=3
+    )
+    assert set(scores) == {"decision_tree", "decision_tree_pca"}
+    for values in scores.values():
+        assert values.shape == (len(y),)
+        assert np.all((values >= 0) & (values <= 1))
+
+
+# Checks no fold's preprocessor or PCA is ever fitted on that fold's held-out rows.
+def test_cross_validation_refits_preprocessing_and_pca_without_fold_leakage(synthetic_artifacts, monkeypatch):
+    from sklearn.model_selection import StratifiedKFold
+
+    features, y, numerical, categorical = _raw_training_rows(synthetic_artifacts)
+    preprocessor_rows: list[set[int]] = []
+    pca_rows: list[int] = []
+    real_build, real_pca = train_models.build_preprocessor, train_models._fit_pca
+
+    def spy_build(num, cat):
+        preprocessor = real_build(num, cat)
+        original = preprocessor.fit_transform
+
+        def fit_transform(X, y=None):
+            preprocessor_rows.append(set(X.index))
+            return original(X, y)
+
+        preprocessor.fit_transform = fit_transform
+        return preprocessor
+
+    def spy_pca(X, n_components=50):
+        pca_rows.append(X.shape[0])
+        return real_pca(X, n_components)
+
+    monkeypatch.setattr(train_models, "build_preprocessor", spy_build)
+    monkeypatch.setattr(train_models, "_fit_pca", spy_pca)
+    train_models.cross_validated_scores(features, y, numerical, categorical, ["decision_tree"], folds=3)
+
+    folds = list(StratifiedKFold(n_splits=3, shuffle=True, random_state=42).split(np.zeros(len(y)), y))
+    assert len(preprocessor_rows) == len(pca_rows) == 3  # a fresh fit in every fold
+    for (fit_rows, held_out_rows), fitted_on, pca_fit_size in zip(folds, preprocessor_rows, pca_rows):
+        assert fitted_on == set(features.index[fit_rows])
+        assert not fitted_on & set(features.index[held_out_rows])
+        assert pca_fit_size == len(fit_rows)
+
+
+# Checks the raw training rows rebuilt for CV line up with y_train and the saved training IDs.
+def test_load_training_features_matches_saved_training_split(synthetic_artifacts, tmp_path, monkeypatch):
+    raw = tmp_path / "raw" / "application_train.csv"
+    raw.parent.mkdir()
+    synthetic_artifacts.labelled.to_csv(raw, index=False)
+    processed = tmp_path / "processed"
+    monkeypatch.setattr(preprocessing, "RAW_DATA_PATH", raw)
+    monkeypatch.setattr(preprocessing, "PROCESSED_DIR", processed)
+    preprocessing.preprocess_application_data(n_applicants=150)
+
+    features, target, numerical, categorical = preprocessing.load_training_features(processed)
+    assert len(features) == 120
+    assert np.array_equal(target.to_numpy(), np.load(processed / "y_train.npy"))
+    assert list(features.columns) == numerical + categorical
+    # Refitting the saved recipe on these rows reproduces the saved training matrix exactly.
+    rebuilt = preprocessing.build_preprocessor(numerical, categorical).fit_transform(features)
+    saved = sparse.load_npz(processed / "X_train.npz")
+    assert abs(sparse.csr_matrix(rebuilt) - saved).max() < 1e-9
 
 
 # Checks evaluation refuses out-of-fold scores that do not match the training split size.

@@ -42,7 +42,11 @@ installments, not necessarily a confirmed charge-off.
 - Use a stratified 80/20 train/test split (160,000 / 40,000,
   `random_state=42`). Class-1 thresholds are chosen by F1 (ties prefer the
   higher threshold) on 5-fold cross-validated (out-of-fold) predictions on the
-  training rows; the held-out test set is never used for threshold selection.
+  training rows. Inside each fold, the imputers, scaler, one-hot encoder and
+  (for PCA models) the PCA are refitted on that fold's training part only, so
+  no held-out fold leaks into its own transforms. Final models are then refit
+  on all 160,000 training rows; the held-out test set is never used for
+  threshold selection.
   Evaluation also reports the default 0.5-threshold metrics.
 - Train Decision Tree, Random Forest, AdaBoost, Gradient Boosting, and
   XGBoost, plus PCA-50 variants, all on the same 160,000 training rows. PCA is

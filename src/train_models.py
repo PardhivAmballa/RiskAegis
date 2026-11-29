@@ -7,9 +7,14 @@ PCA and classifiers fit on training data only; the held-out test matrix is read
 only to create PCA-transformed test data and is never used for fitting.
 
 Threshold selection: with --cv-folds K (default 5), each model is also
-cross-validated on the training rows and its out-of-fold scores are saved to
-models/oof_scores/<model>.npy. evaluate.py picks each decision threshold from
-those scores, so the test set is never used for tuning.
+cross-validated on the training rows before its final fit. Inside every fold
+the preprocessor (imputers, scaler, one-hot encoder) and, for PCA models, the
+PCA are refitted on that fold's training part only, so held-out fold rows never
+influence the transforms used to score them. Out-of-fold scores are saved to
+models/oof_scores/<model>.npy and evaluate.py picks each decision threshold
+from them. The final models are then fitted on all training rows (with the
+preprocessor fitted on all training rows by preprocessing.py); the test set is
+used only for the final evaluation.
 
 Partial runs (--models subset)
 -------------------------------
@@ -36,6 +41,7 @@ from typing import Any
 
 import joblib
 import numpy as np
+import pandas as pd
 import sklearn
 from scipy import sparse
 from sklearn.ensemble import (
@@ -51,7 +57,7 @@ from xgboost import XGBClassifier
 
 try:
     from src.cli_status import configure_logging, report_status, run_task, write_json_report
-    from src.preprocessing import completed_run_id
+    from src.preprocessing import build_preprocessor, completed_run_id, load_training_features
 except ModuleNotFoundError as exc:  # executed as `python src/train_models.py`
     if exc.name != "src":
         raise
@@ -61,7 +67,11 @@ except ModuleNotFoundError as exc:  # executed as `python src/train_models.py`
         run_task,
         write_json_report,
     )
-    from preprocessing import completed_run_id  # type: ignore[no-redef]
+    from preprocessing import (  # type: ignore[no-redef]
+        build_preprocessor,
+        completed_run_id,
+        load_training_features,
+    )
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -216,14 +226,10 @@ def _training_matrix_signature(X_train: sparse.csr_matrix) -> str:
     return digest.hexdigest()
 
 
-# Fits a 50-component PCA on a fixed random sample of 50,000 training rows and saves pca.joblib.
-# Sampling keeps memory use manageable; validation and test rows are never used to fit it.
-def fit_sparse_pca(X_train: sparse.csr_matrix, n_components: int = 50) -> PCA:
-    """Fit randomized 50-component PCA using only 50,000 training rows.
-
-    The validation and test matrices are not used for fitting; batch
-    transformation limits peak RAM.
-    """
+# Fits a 50-component PCA on a fixed random sample of up to 50,000 rows of the matrix given.
+# Used for the final PCA and, unchanged, for each cross-validation fold's own PCA.
+def _fit_pca(X_train: sparse.csr_matrix, n_components: int = 50) -> PCA:
+    """Fit randomized PCA on up to 50,000 rows of ``X_train`` (seed 42); nothing is saved."""
     train_rows = _matrix_shape(X_train)[0]
     fit_size = min(50_000, train_rows)
     rng = np.random.default_rng(RANDOM_STATE)
@@ -235,6 +241,14 @@ def fit_sparse_pca(X_train: sparse.csr_matrix, n_components: int = 50) -> PCA:
         random_state=RANDOM_STATE,
     )
     pca.fit(X_fit)
+    return pca
+
+
+# Fits the final PCA on the training matrix and saves it as models/pca.joblib.
+# Sampling keeps memory use manageable; test rows are never used to fit it.
+def fit_sparse_pca(X_train: sparse.csr_matrix, n_components: int = 50) -> PCA:
+    """Fit randomized 50-component PCA on up to 50,000 training rows and save it."""
+    pca = _fit_pca(X_train, n_components)
     joblib.dump(pca, MODELS_DIR / "pca.joblib")
     return pca
 
@@ -338,59 +352,98 @@ def oof_scores_path(model_key: str) -> Path:
     return MODELS_DIR / "oof_scores" / f"{model_key}.npy"
 
 
-# Scores every training row with a copy of the model that never saw that row (k-fold CV).
-# evaluate.py picks each model's decision threshold from these scores, never from test rows.
+# Leakage-safe k-fold CV: every fold refits preprocessing and PCA on its own training part only.
+# Returns out-of-fold class-1 scores for every training row, for each baseline and PCA model.
 def cross_validated_scores(
-    name: str,
-    X: sparse.csr_matrix | np.ndarray,
+    features: pd.DataFrame,
     y: np.ndarray,
+    numerical: list[str],
+    categorical: list[str],
+    model_names: list[str],
     folds: int,
-) -> np.ndarray:
-    """Return out-of-fold class-1 scores for every training row.
+    include_pca: bool = True,
+) -> dict[str, np.ndarray]:
+    """Return {model_key: out-of-fold scores} computed without any fold leakage.
 
-    Each fold builds a fresh model with the same settings and the same
-    imbalance handling as the final model (class weights / sample weights /
-    scale_pos_weight recomputed from that fold's labels), fits it on the other
-    folds and scores the held-out fold. Stratified, shuffled, seed 42.
+    ``features`` are the raw (untransformed) training rows. For each stratified
+    fold (shuffled, seed 42) this:
+
+    1. fits a fresh preprocessor (median imputers + indicators, scaler,
+       one-hot encoder) on the fold's training part only;
+    2. transforms the fold's held-out part with that fitted preprocessor;
+    3. for PCA models, fits a fresh PCA (same settings as the final one) on the
+       transformed training part only and transforms the held-out part with it;
+    4. fits each model with the final model's settings and imbalance handling
+       (recomputed from the fold's labels) and scores the held-out part.
+
+    All models share the same folds and the same per-fold transforms.
     """
     if folds < 2:
         raise ValueError("Cross-validation needs at least 2 folds")
-    scores = np.full(len(y), np.nan, dtype=float)
+    if len(features) != len(y):
+        raise ValueError("Features and labels have different row counts")
+    keys = [*model_names, *(f"{name}_pca" for name in model_names if include_pca)]
+    scores = {key: np.full(len(y), np.nan, dtype=float) for key in keys}
     splitter = StratifiedKFold(n_splits=folds, shuffle=True, random_state=RANDOM_STATE)
     for fold, (fit_rows, score_rows) in enumerate(splitter.split(np.zeros(len(y)), y), start=1):
-        model = build_baseline_models(y[fit_rows])[name]
-        fit_model(model, name, X[fit_rows], y[fit_rows])
-        scores[score_rows] = model.predict_proba(X[score_rows])[:, 1]
-        LOGGER.info("%s: CV fold %d/%d done", name, fold, folds)
-    if np.isnan(scores).any():
-        raise RuntimeError(f"{name}: some training rows received no out-of-fold score")
+        preprocessor = build_preprocessor(numerical, categorical)
+        X_fit = sparse.csr_matrix(preprocessor.fit_transform(features.iloc[fit_rows]))
+        X_score = sparse.csr_matrix(preprocessor.transform(features.iloc[score_rows]))
+        y_fit = y[fit_rows]
+        matrices = {"": (X_fit, X_score)}
+        if include_pca:
+            pca = _fit_pca(X_fit)
+            matrices["_pca"] = (transform_in_batches(pca, X_fit), transform_in_batches(pca, X_score))
+        for name in model_names:
+            for suffix, (X_fold_fit, X_fold_score) in matrices.items():
+                model = build_baseline_models(y_fit)[name]
+                fit_model(model, name, X_fold_fit, y_fit)
+                scores[f"{name}{suffix}"][score_rows] = model.predict_proba(X_fold_score)[:, 1]
+        LOGGER.info("CV fold %d/%d done (%d models)", fold, folds, len(keys))
+    for key, values in scores.items():
+        if np.isnan(values).any():
+            raise RuntimeError(f"{key}: some training rows received no out-of-fold score")
     return scores
 
 
-# Runs cross-validation for one model key, saves its scores and returns the metadata entry.
-# With folds == 0 it deletes any older scores so evaluation never uses stale thresholds.
-def _threshold_cv(
-    key: str,
-    name: str,
-    X: sparse.csr_matrix | np.ndarray,
-    y: np.ndarray,
+# Runs leakage-safe CV for the requested models, saves each model's scores and returns metadata.
+# With folds == 0 it deletes older scores so evaluation never uses stale thresholds.
+def run_threshold_cv(
+    model_names: list[str],
+    y_train: np.ndarray,
     folds: int,
-) -> dict[str, Any] | None:
-    path = oof_scores_path(key)
+) -> dict[str, dict[str, Any] | None]:
+    """Return {model_key: threshold_cv metadata or None} for baseline and PCA keys."""
+    keys = [*model_names, *(f"{name}_pca" for name in model_names)]
     if folds == 0:
-        path.unlink(missing_ok=True)
-        return None
+        for key in keys:
+            oof_scores_path(key).unlink(missing_ok=True)
+        return {key: None for key in keys}
+
     start = time.perf_counter()
-    scores = cross_validated_scores(name, X, y, folds)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    np.save(path, scores)
-    return {
-        "folds": folds,
-        "random_state": RANDOM_STATE,
-        "oof_scores": path.relative_to(PROJECT_ROOT).as_posix() if path.is_relative_to(PROJECT_ROOT) else str(path),
-        "oof_roc_auc": round(float(roc_auc_score(y, scores)), 6),
-        "duration_seconds": round(time.perf_counter() - start, 3),
-    }
+    features, target, numerical, categorical = load_training_features(PROCESSED_DIR)
+    if not np.array_equal(target.to_numpy(), y_train):
+        raise ValueError("Rebuilt training rows do not match y_train.npy; re-run preprocessing.py")
+    scores = cross_validated_scores(features, y_train, numerical, categorical, model_names, folds)
+    duration = round(time.perf_counter() - start, 3)
+
+    entries: dict[str, dict[str, Any] | None] = {}
+    for key, values in scores.items():
+        path = oof_scores_path(key)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        np.save(path, values)
+        entries[key] = {
+            "folds": folds,
+            "random_state": RANDOM_STATE,
+            "procedure": (
+                "stratified k-fold; preprocessor (and PCA for _pca models) refitted on each "
+                "fold's training part only"
+            ),
+            "oof_scores": path.relative_to(PROJECT_ROOT).as_posix() if path.is_relative_to(PROJECT_ROOT) else str(path),
+            "oof_roc_auc": round(float(roc_auc_score(y_train, values)), 6),
+            "cv_duration_seconds_all_models": duration,
+        }
+    return entries
 
 
 # Trains the PCA version of each requested model on the 50 PCA components of the training data.
@@ -399,13 +452,12 @@ def train_pca_models(
     X_train: sparse.csr_matrix,
     y_train: np.ndarray,
     model_names: list[str] | None = None,
-    cv_folds: int = CV_FOLDS,
+    cv_entries: dict[str, dict[str, Any] | None] | None = None,
 ) -> dict[str, Any]:
     """Train PCA variants; fit PCA/models on train data, transform test only.
 
-    Cross-validated threshold scores for PCA models are computed on the
-    training rows' PCA components. PCA itself is fitted once on training rows;
-    it is unsupervised, so no label information reaches the held-out folds.
+    ``cv_entries`` holds the leakage-safe cross-validation metadata from
+    run_threshold_cv (each fold had its own PCA); it is only recorded here.
     """
     models = build_baseline_models(y_train)
     requested = model_names if model_names is not None else list(models)
@@ -454,7 +506,7 @@ def train_pca_models(
             "artifact": model_path.relative_to(PROJECT_ROOT).as_posix(),
             "imbalance_handling": IMBALANCE_HANDLING[name],
             "preprocessing_run_id": _preprocessing_run_id(),
-            "threshold_cv": _threshold_cv(f"{name}_pca", name, X_train_pca, y_train, cv_folds),
+            "threshold_cv": (cv_entries or {}).get(f"{name}_pca"),
         }
         LOGGER.info("%s_pca: trained and loaded in %.3f seconds -> %s", name, duration, model_path)
 
@@ -534,6 +586,9 @@ def train_models(
     if unknown:
         raise ValueError(f"Unknown model names: {unknown}")
 
+    # Leakage-safe threshold CV first (per-fold preprocessing and PCA), then the final fits.
+    cv_entries = run_threshold_cv(requested, y_train, cv_folds)
+
     model_results: dict[str, Any] = {}
     results: dict[str, Any] = {
         "random_state": RANDOM_STATE,
@@ -548,7 +603,8 @@ def train_models(
             for label, count in zip(*np.unique(y_train, return_counts=True))
         },
         "threshold_selection": (
-            f"{cv_folds}-fold stratified cross-validation on training rows (out-of-fold scores)"
+            f"{cv_folds}-fold stratified cross-validation on training rows (out-of-fold scores); "
+            "preprocessing and PCA refitted inside every fold"
             if cv_folds else "disabled (evaluation uses the 0.5 threshold)"
         ),
         "models": model_results,
@@ -582,7 +638,7 @@ def train_models(
             "parameters": model.get_params(),
             "imbalance_handling": IMBALANCE_HANDLING[name],
             "preprocessing_run_id": _preprocessing_run_id(),
-            "threshold_cv": _threshold_cv(name, name, X_train, y_train, cv_folds),
+            "threshold_cv": cv_entries[name],
         }
         LOGGER.info("%s: trained and loaded in %.3f seconds -> %s", name, duration_seconds, model_path)
 
@@ -590,7 +646,7 @@ def train_models(
     with metadata_path.open("w", encoding="utf-8") as handle:
         json.dump(results, handle, indent=2, default=str)
 
-    pca_results = train_pca_models(X_train, y_train, requested, cv_folds)
+    pca_results = train_pca_models(X_train, y_train, requested, cv_entries)
     results["pca"] = pca_results
     results["generated_at_utc"] = datetime.now(timezone.utc).isoformat()
     with metadata_path.open("w", encoding="utf-8") as handle:
@@ -611,7 +667,7 @@ def summarize_training(results: dict[str, Any], requested: list[str] | None = No
         summary = {key: entry.get(key) for key in ("status", "duration_seconds", "artifact")}
         cv = entry.get("threshold_cv") or {}
         summary["cv_oof_roc_auc"] = cv.get("oof_roc_auc")
-        summary["cv_duration_seconds"] = cv.get("duration_seconds")
+        summary["cv_duration_seconds_all_models"] = cv.get("cv_duration_seconds_all_models")
         return summary
 
     return {
