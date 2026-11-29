@@ -124,3 +124,84 @@ def test_adaboost_permutation_shap_is_additive():
     assert values.shape == (5, 3)
     assert np.abs(values).max() <= 1.0  # class-1 probability scale
     assert diagnostics["max_additivity_gap"] <= explainability.ADDITIVITY_TOLERANCE
+
+
+# ---------------------------------------------------------------- baseline XGBoost: sparse input
+
+# Trains a small XGBoost model on sparse rows where an *absent* feature 0 signals class 1, so
+# reading absent entries as dense 0.0 (instead of missing) changes its predictions.
+def _sparse_xgboost():
+    from xgboost import XGBClassifier
+
+    rng = np.random.default_rng(7)
+    n, columns = 600, 4
+    present = rng.random((n, columns)) < 0.5
+    values = np.where(present, rng.uniform(0.2, 1.0, (n, columns)) * rng.choice([-1, 1], (n, columns)), 0.0)
+    X = sparse.csr_matrix(values)  # absent entries are not stored
+    y = (~present[:, 0]).astype(int)
+    y[rng.random(n) < 0.05] ^= 1
+    model = XGBClassifier(n_estimators=20, max_depth=3, learning_rate=0.3, random_state=7).fit(X, y)
+    return model, X
+
+
+# Checks the explanation input reproduces the evaluated (sparse) predictions exactly, while the
+# old zero-filled dense input does not; scikit-learn models keep their plain dense input.
+def test_xgboost_explanation_input_reproduces_sparse_predictions():
+    model, X = _sparse_xgboost()
+    evaluated = model.predict_proba(X)[:, 1]
+    zero_dense = model.predict_proba(X.toarray())[:, 1]
+    assert np.abs(evaluated - zero_dense).max() > 0.2  # the case this fix is about
+
+    explained_input = explainability._baseline_input("xgboost", X)
+    assert np.isnan(explained_input).sum() == X.shape[0] * X.shape[1] - X.nnz  # absent -> missing
+    np.testing.assert_array_equal(model.predict_proba(explained_input)[:, 1], evaluated)
+    np.testing.assert_array_equal(explainability._baseline_input("random_forest", X), X.toarray())
+
+
+# Checks XGBoost Tree SHAP adds up to the log-odds of the sparse-input prediction, and that
+# zero-filled dense input is rejected because it explains a different prediction.
+def test_xgboost_tree_shap_reconstructs_sparse_input_predictions():
+    model, X = _sparse_xgboost()
+    rows, background = X[:40], X[100:150]
+    diagnostics: dict = {}
+    values = explainability._compute_shap(
+        model, "xgboost",
+        explainability._baseline_input("xgboost", background),
+        explainability._baseline_input("xgboost", rows),
+        diagnostics,
+        evaluated_input=rows,
+    )
+    assert values.shape == (40, 4)
+    assert diagnostics["max_additivity_gap"] <= explainability.XGBOOST_ADDITIVITY_TOLERANCE
+
+    with pytest.raises(RuntimeError, match="sparse-input model output"):
+        explainability._compute_shap(
+            model, "xgboost", background.toarray(), rows.toarray(), evaluated_input=rows
+        )
+
+
+# Checks PDP/ICE for XGBoost equals ICE computed directly on the sparse matrix (only the plotted
+# column changes; every other absent entry stays missing), including rows where dense input differs.
+def test_xgboost_pdp_ice_uses_sparse_input_semantics(tmp_path, monkeypatch):
+    from sklearn.inspection import partial_dependence
+
+    model, X = _sparse_xgboost()
+    rows = X[:60]
+    assert np.abs(model.predict_proba(rows)[:, 1] - model.predict_proba(rows.toarray())[:, 1]).max() > 0.2
+    explained_input = explainability._baseline_input("xgboost", rows)
+    result = partial_dependence(model, explained_input, [1], kind="individual",
+                                response_method="predict_proba", grid_resolution=6)
+    sparse_ice = []
+    for value in result["grid_values"][0]:
+        edited = rows.tolil()
+        edited[:, 1] = value
+        sparse_ice.append(model.predict_proba(edited.tocsr())[:, 1])
+    np.testing.assert_allclose(result["individual"][0], np.array(sparse_ice).T, rtol=0, atol=1e-7)
+
+    monkeypatch.setattr(explainability, "OUTPUT", tmp_path)
+    filename = explainability._save_pdp_ice(
+        model, "xgboost", explained_input,
+        ["numerical__EXT_SOURCE_2", "numerical__EXT_SOURCE_3", "other_a", "other_b"],
+        random_state=42,
+    )
+    assert (tmp_path / filename).stat().st_size > 0

@@ -108,6 +108,40 @@ def _explainer_name(model_name: str) -> str:
 
 # Largest allowed |base value + sum(SHAP) - model output| for Permutation SHAP rows.
 ADDITIVITY_TOLERANCE = 1e-6
+# Largest allowed |base value + sum(SHAP) - log-odds of the sparse-input score| for baseline XGBoost
+# (XGBoost computes in float32, so exact agreement is only to about 1e-6).
+XGBOOST_ADDITIVITY_TOLERANCE = 1e-4
+
+
+# True for the model whose predictions depend on sparse-vs-dense input: baseline XGBoost.
+# XGBoost reads entries absent from a sparse matrix as *missing* but a dense 0.0 as a real zero.
+# scikit-learn trees read both as 0.0; PCA models already receive dense component scores.
+def _uses_sparse_semantics(model_name: str) -> bool:
+    return model_name == "xgboost"
+
+
+# Densifies a sparse matrix while keeping XGBoost's sparse meaning: absent entries become NaN
+# (XGBoost's missing value), stored entries keep their value, including any explicit zeros.
+def _sparse_semantics_dense(matrix: sparse.spmatrix) -> np.ndarray:
+    """Dense array on which XGBoost predicts exactly as on ``matrix`` itself.
+
+    XGBoost's default ``missing`` is NaN, and an entry absent from a CSR matrix
+    is treated as missing. Filling absent entries with NaN (never with 0.0)
+    therefore preserves the evaluated model's input semantics while giving SHAP
+    and scikit-learn's PDP/ICE the dense array they need.
+    """
+    coo = sparse.coo_matrix(matrix)
+    dense = np.full(coo.shape, np.nan, dtype=float)
+    dense[coo.row, coo.col] = coo.data
+    return dense
+
+
+# Builds the explained-row / background array for one baseline model from the sparse matrix.
+def _baseline_input(model_name: str, matrix: sparse.spmatrix) -> np.ndarray:
+    """NaN-for-absent dense input for baseline XGBoost; zero-dense for the scikit-learn models."""
+    if _uses_sparse_semantics(model_name):
+        return _sparse_semantics_dense(matrix)
+    return sparse.csr_matrix(matrix).toarray()
 
 
 # Computes SHAP values: exact Tree SHAP for tree models, Permutation SHAP for AdaBoost.
@@ -119,8 +153,15 @@ def _compute_shap(
     samples: np.ndarray,
     diagnostics: dict[str, Any] | None = None,
     random_state: int = 42,
+    evaluated_input: sparse.spmatrix | None = None,
 ) -> np.ndarray:
     """Use Tree SHAP where supported and Permutation SHAP for AdaBoost.
+
+    For baseline XGBoost, ``samples`` and ``background`` must use sparse
+    semantics (see _sparse_semantics_dense), and ``evaluated_input`` is the
+    sparse matrix of the same rows that evaluation scores. Base value + sum of
+    SHAP values must then reproduce the log-odds of that sparse-input score;
+    otherwise this raises (the largest gap is saved as max_additivity_gap).
 
     SHAP's TreeExplainer does not support scikit-learn's AdaBoost, so AdaBoost
     is explained model-agnostically on the class-1 probability. Permutation
@@ -159,6 +200,21 @@ def _compute_shap(
             feature_perturbation="interventional",
         )
         values = explainer.shap_values(samples)
+        if _uses_sparse_semantics(name):
+            positive = _positive_class_values(values, samples.shape[0], samples.shape[1])
+            reference = evaluated_input if evaluated_input is not None else samples
+            score = np.clip(model.predict_proba(reference)[:, 1], 1e-12, 1 - 1e-12)
+            total = float(np.ravel(explainer.expected_value)[-1]) + positive.sum(axis=1)
+            gap = float(np.max(np.abs(total - np.log(score / (1 - score)))))
+            if gap > XGBOOST_ADDITIVITY_TOLERANCE:
+                raise RuntimeError(
+                    f"{name}: Tree SHAP values do not reproduce the sparse-input model output "
+                    f"(max log-odds gap {gap:.3g} > {XGBOOST_ADDITIVITY_TOLERANCE:g}); "
+                    "the explained rows probably lost XGBoost's missing-value semantics"
+                )
+            if diagnostics is not None:
+                diagnostics["max_additivity_gap"] = gap
+            return positive
     return _positive_class_values(values, samples.shape[0], samples.shape[1])
 
 
@@ -171,7 +227,14 @@ def _save_pdp_ice(
     feature_names: list[str],
     random_state: int,
 ) -> str:
-    """Save probability-scale PDP and ICE curves for two representative features."""
+    """Save probability-scale PDP and ICE curves for two representative features.
+
+    ``samples`` must already be in the model's input form: for baseline XGBoost
+    that is the NaN-for-absent array from _sparse_semantics_dense, on which
+    predict_proba gives exactly the sparse-input scores. PDP/ICE only replaces
+    the plotted feature's column with grid values, so every other absent entry
+    stays missing, as it is during evaluation.
+    """
     if model_name.endswith("_pca"):
         feature_indices = list(range(min(2, samples.shape[1])))
     else:
@@ -234,15 +297,14 @@ def run_explainability(
         raise ValueError("Targets and feature matrices contain different row counts")
 
     sample_indices = _stratified_indices(y_test, sample_size, random_state)
-    X_sample = X_test[sample_indices].toarray()
+    # Baseline rows stay sparse here; each model gets them in its own input form below.
+    X_sample_sparse = X_test[sample_indices]
     X_sample_pca = np.asarray(X_test_pca[sample_indices])
     background_indices = _stratified_indices(
         y_train, background_size, random_state + 1
     )
-    background = {
-        "baseline": X_train[background_indices].toarray(),
-        "pca": np.asarray(X_train_pca[background_indices]),
-    }
+    background_sparse = X_train[background_indices]
+    background_pca = np.asarray(X_train_pca[background_indices])
 
     OUTPUT.mkdir(parents=True, exist_ok=True)
     rows: list[dict[str, object]] = []
@@ -251,7 +313,11 @@ def run_explainability(
     model_names = [*MODEL_NAMES, *(f"{name}_pca" for name in MODEL_NAMES)]
     for model_name in model_names:
         is_pca = model_name.endswith("_pca")
-        samples = X_sample_pca if is_pca else X_sample
+        if is_pca:
+            samples, model_background = X_sample_pca, background_pca
+        else:
+            samples = _baseline_input(model_name, X_sample_sparse)
+            model_background = _baseline_input(model_name, background_sparse)
         model_path = MODELS / f"{model_name}.joblib"
         if not model_path.exists():
             raise FileNotFoundError(f"Required model missing: {model_path}")
@@ -266,10 +332,11 @@ def run_explainability(
         shap_values = _compute_shap(
             model,
             model_name,
-            background["pca" if is_pca else "baseline"],
+            model_background,
             samples,
             shap_diagnostics,
             random_state,
+            evaluated_input=None if is_pca else X_sample_sparse,
         )
         native_importance = getattr(
             model, "feature_importances_", np.zeros(samples.shape[1])
@@ -294,7 +361,7 @@ def run_explainability(
                     "mean_abs_shap": float(shap_importance),
                     "model_feature_importance": float(model_importance),
                     "sample_rows": len(samples),
-                    "background_rows": len(background["pca" if is_pca else "baseline"]),
+                    "background_rows": len(model_background),
                     "explanation_scale": _explanation_scale(model_name),
                 }
             )
@@ -329,6 +396,10 @@ def run_explainability(
         "random_state": random_state,
         "pdp_ice_response": "predict_proba class 1",
         "pdp_ice_plots": plot_files,
+        "baseline_xgboost_input": (
+            "dense array with NaN for entries absent from the sparse matrix (XGBoost's missing "
+            "value), so SHAP and PDP/ICE use the same input semantics as evaluation"
+        ),
         "shap_quality": shap_quality,
     }
     (OUTPUT / "explainability_metadata.json").write_text(
