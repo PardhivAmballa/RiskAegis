@@ -43,5 +43,6 @@ models/*.model
 models/*.h5
 models/*.pt
 models/*.onnx
+models/oof_scores/
 !models/.gitkeep
 reports/analysis/misclassified_applicants.csv

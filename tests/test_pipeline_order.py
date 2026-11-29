@@ -81,7 +81,7 @@ def test_preprocessing_marks_run_complete_only_at_the_end(synthetic_artifacts, t
         raise OSError("disk full")
     monkeypatch.setattr(preprocessing, "save_artifacts", failing_save)
     with pytest.raises(OSError):
-        preprocessing.preprocess_application_data()
+        preprocessing.preprocess_application_data(n_applicants=150)
     assert (processed / IN_PROGRESS_MARKER).exists()
     with pytest.raises(RuntimeError, match="has not finished"):
         completed_run_id(processed)
@@ -90,7 +90,7 @@ def test_preprocessing_marks_run_complete_only_at_the_end(synthetic_artifacts, t
     monkeypatch.undo()
     monkeypatch.setattr(preprocessing, "RAW_DATA_PATH", raw)
     monkeypatch.setattr(preprocessing, "PROCESSED_DIR", processed)
-    preprocessing.preprocess_application_data()
+    preprocessing.preprocess_application_data(n_applicants=150)
     assert not (processed / IN_PROGRESS_MARKER).exists()
     metadata = json.loads((processed / "preprocessing_metadata.json").read_text(encoding="utf-8"))
     assert completed_run_id(processed) == metadata["generated_at_utc"]

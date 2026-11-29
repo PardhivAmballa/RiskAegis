@@ -29,14 +29,25 @@ installments, not necessarily a confirmed charge-off.
 - Impute numerical values with training medians and missingness indicators;
   impute categorical values as `__MISSING__`. Fit preprocessing only on the
   training split.
-- Use a stratified 70/10/20 train/validation/test split (`random_state=42`).
-  Validation rows select class-1 thresholds by F1 (ties prefer the higher
-  threshold); the held-out test set is never used for threshold selection.
-  Evaluation also reports the default 0.5-threshold metrics. Legacy artifacts
-  without validation rows use 0.5 and are marked `default_0.5_no_val_split`.
+- Keep the full raw CSV unchanged. To cut compute while staying
+  representative, draw a TARGET-stratified sample of **200,000 applicants**
+  (`random_state=42`, saved as `data/processed/application_train_200k.csv`)
+  and keep **80 of the 120 original features** (`src/feature_selection.py`;
+  the reason for every kept group and every excluded feature is saved to
+  `data/processed/selected_features.json`). Excluded: 29 exact duplicates
+  (housing `_MODE`/`_MEDI` copies, `OBS_60_CNT_SOCIAL_CIRCLE`) and the 11
+  rarest near-constant flags. No feature is dropped for having missing values,
+  and none needed removing for leakage. One-hot encoding expands the 80
+  features to roughly 230 model columns.
+- Use a stratified 80/20 train/test split (160,000 / 40,000,
+  `random_state=42`). Class-1 thresholds are chosen by F1 (ties prefer the
+  higher threshold) on 5-fold cross-validated (out-of-fold) predictions on the
+  training rows; the held-out test set is never used for threshold selection.
+  Evaluation also reports the default 0.5-threshold metrics.
 - Train Decision Tree, Random Forest, AdaBoost, Gradient Boosting, and
-  XGBoost, plus PCA-50 variants. PCA is fit on a reproducible 50,000-row
-  training sample and transforms validation/test data in batches.
+  XGBoost, plus PCA-50 variants, all on the same 160,000 training rows. PCA is
+  fit on a reproducible 50,000-row training sample (to bound memory) and
+  transforms the training and test data in batches.
 - Handle class imbalance with class weights for Decision Tree/Random Forest,
   inverse-frequency sample weights for AdaBoost/Gradient Boosting, and
   `scale_pos_weight` for XGBoost. Scores are not calibrated probabilities.
@@ -71,25 +82,27 @@ background.
 Each pipeline script prints one success line (details go to `models/` and
 `reports/`) or, on failure, the error and traceback to stderr with exit code 1.
 `train_models.py --verbose` prints per-model progress, and training writes a
-compact summary to `reports/training_summary.json`.
+compact summary to `reports/training_summary.json`. `--cv-folds` (default 5)
+sets the folds used for threshold selection; `--cv-folds 0` skips it and
+evaluation falls back to the 0.5 threshold.
 
 ## Pipeline Handoff & Artifacts
 
-- `data/processed/X_{train,val,test}.npz` are sparse CSR matrices with
-  `y_{train,val,test}.npy` targets and matching applicant-ID arrays.
+- `data/processed/X_{train,test}.npz` are sparse CSR matrices with
+  `y_{train,test}.npy` targets and matching applicant-ID arrays.
   `preprocessor.joblib`, `preprocessing_metadata.json`,
   `feature_metadata.json`, and `artifact_manifest.json` document the fitted
   transform, feature order, shapes, split, and runtime.
 - `models/{decision_tree,random_forest,adaboost,gradient_boosting,xgboost}.joblib`
   and matching `_pca.joblib` files are the ten fitted classifiers.
-  `pca.joblib` and `X_{train,val,test}_pca.npy` contain the shared PCA
+  `pca.joblib` and `X_{train,test}_pca.npy` contain the shared PCA
   transform and matrices. Training durations, parameters, imbalance settings,
   feature counts, and preprocessing run IDs are recorded in
   `models/training_metadata.json` and `models/pca_training_metadata.json`.
 - `reports/model_comparison.csv` and `.json` report test ROC-AUC, PR-AUC,
   precision, recall, F1, confusion matrices, and classification reports.
-  Thresholds are selected on validation scores and then applied to test
-  scores. `reports/evaluation_metadata.json` records split sizes, selected
+  Thresholds are selected on out-of-fold training scores
+  (`models/oof_scores/`) and then applied to test scores. `reports/evaluation_metadata.json` records split sizes, selected
   thresholds, sklearn version, and preprocessing run ID.
 - The only selected analyses are:
   - **Ablation:** `reports/analysis/feature_ablation.csv` and
@@ -110,13 +123,13 @@ compact summary to `reports/training_summary.json`.
   interpretation. Analysis results on the held-out set are descriptive, not
   causal or fairness assessments.
 
-The fresh full-data split contains 215,257 training applicants, 30,751
-validation applicants, and 61,503 held-out test applicants, with 313
-transformed model features. See `reports/model_comparison.csv` and
-`reports/analysis/analysis_findings.md` for current benchmark metrics and
-takeaways.
+> **Stale until the pipeline is re-run.** The numbers below come from the
+> earlier full-data 70/10/20 run (215,257 / 30,751 / 61,503 applicants, all
+> 120 features, 313 transformed columns). They will change once
+> preprocessing, training and evaluation are re-run on the 200,000-applicant,
+> 80-feature setup; update this section and `analysis_findings.md` then.
 
-Current full-run snapshot (pipeline run
+Previous full-run snapshot (pipeline run
 `2026-11-27T17:33:23.221871+00:00`; test metrics use validation-selected
 thresholds):
 

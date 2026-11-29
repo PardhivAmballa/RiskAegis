@@ -1,9 +1,14 @@
 """Home Credit preprocessing.
 
-Inputs: application_train.csv. Outputs: CSR matrices, NumPy targets/IDs,
-the fitted ColumnTransformer, and JSON metadata under data/processed/.
-The preprocessing transform is fitted only on the 70% training split; the
-validation and test splits are transformed without refitting.
+Inputs: data/raw/application_train.csv (read only; never modified).
+Outputs under data/processed/: the 200,000-applicant stratified subset
+(application_train_200k.csv), selected_features.json, CSR matrices, NumPy
+targets/IDs, the fitted ColumnTransformer, and JSON metadata.
+
+Order: stratified sample of 200,000 applicants -> 80 selected original
+features (src/feature_selection.py) -> stratified 80/20 split (160,000 /
+40,000) -> preprocessor fitted on training rows only -> test rows transformed
+without refitting.
 
 Inference path
 --------------
@@ -21,6 +26,7 @@ from __future__ import annotations
 import argparse
 import json
 import platform
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -37,18 +43,45 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
+try:
+    from src.cli_status import report_status, run_task
+    from src.feature_selection import (
+        SELECTED_FEATURES,
+        select_features,
+        selection_report,
+        validate_selection,
+    )
+except ModuleNotFoundError as exc:  # executed as `python src/preprocessing.py`
+    if exc.name != "src":
+        raise
+    from cli_status import report_status, run_task  # type: ignore[no-redef]
+    from feature_selection import (  # type: ignore[no-redef]
+        SELECTED_FEATURES,
+        select_features,
+        selection_report,
+        validate_selection,
+    )
+
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 RAW_DATA_PATH = PROJECT_ROOT / "data" / "raw" / "application_train.csv"
+DESCRIPTION_FILE = "HomeCredit_columns_description.csv"
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 RANDOM_STATE = 42
+N_APPLICANTS = 200_000  # stratified applicant subset used for every model
+TEST_SIZE = 0.20  # 160,000 training / 40,000 test applicants
 EMPLOYMENT_PLACEHOLDER = 365243
 # Exists only while preprocess_application_data() is running (gitignored with data/processed/*).
 IN_PROGRESS_MARKER = ".preprocessing_in_progress"
 # Files every later step (training, evaluation, analysis) reads from data/processed/.
 REQUIRED_PROCESSED_FILES = (
-    "X_train.npz", "X_val.npz", "X_test.npz",
-    "y_train.npy", "y_val.npy", "y_test.npy",
+    "X_train.npz", "X_test.npz",
+    "y_train.npy", "y_test.npy",
     "preprocessor.joblib", "feature_metadata.json", "preprocessing_metadata.json",
+)
+# Written by the earlier 70/10/20 pipeline; removed so they are never mixed with an 80/20 run.
+STALE_VALIDATION_FILES = (
+    "X_val.npz", "y_val.npy", "applicant_ids_val.npy", "X_val_pca.npy",
 )
 
 
@@ -197,60 +230,121 @@ def build_preprocessor(
     )
 
 
-# Saves the train/validation/test matrices, labels, IDs and fitted preprocessor to data/processed/.
-# Also writes the metadata JSON files (sizes, feature names, run ID) used by later steps and the UI.
+# Names the saved applicant subset, e.g. application_train_200k.csv for 200,000 applicants.
+def sample_csv_name(n_applicants: int) -> str:
+    """File name for the saved applicant subset."""
+    size = f"{n_applicants // 1000}k" if n_applicants % 1000 == 0 else str(n_applicants)
+    return f"application_train_{size}.csv"
+
+
+# Draws a reproducible, TARGET-stratified subset of applicants (never just the first rows).
+# Returns the whole table unchanged only when the requested size equals the table size.
+def stratified_sample(data: pd.DataFrame, n_applicants: int) -> pd.DataFrame:
+    """Select ``n_applicants`` rows, stratified on TARGET with ``RANDOM_STATE``."""
+    if n_applicants > len(data):
+        raise ValueError(
+            f"Cannot sample {n_applicants:,} applicants from {len(data):,} rows"
+        )
+    if n_applicants == len(data):
+        return data.copy()
+    sample, _ = train_test_split(
+        data,
+        train_size=n_applicants,
+        stratify=data["TARGET"],
+        random_state=RANDOM_STATE,
+    )
+    if sample["SK_ID_CURR"].duplicated().any():
+        raise ValueError("Sampled applicants contain duplicate SK_ID_CURR values")
+    return sample
+
+
+# Counts and shares of TARGET = 0/1, used to show stratification was preserved at every step.
+def target_distribution(target: pd.Series) -> dict[str, object]:
+    """Return {'rows', 'counts', 'default_rate'} for a TARGET series."""
+    counts = target.value_counts().sort_index()
+    return {
+        "rows": int(len(target)),
+        "counts": {str(int(label)): int(count) for label, count in counts.items()},
+        "default_rate": round(float(target.mean()), 6),
+    }
+
+
+# Raises if a transformed matrix contains NaN or infinite values (imputation must remove them).
+def _require_finite(name: str, matrix: sparse.csr_matrix) -> None:
+    if not np.isfinite(matrix.data).all():
+        raise ValueError(f"{name} contains missing or infinite values after preprocessing")
+
+
+# Removes files from an older 70/10/20 run (validation split) so they cannot be mixed with this run.
+# Returns the names of the files it removed.
+def _remove_stale_validation_files() -> list[str]:
+    removed = []
+    for name in STALE_VALIDATION_FILES:
+        path = PROCESSED_DIR / name
+        if path.exists():
+            path.unlink()
+            removed.append(name)
+    return removed
+
+
+# Saves the train/test matrices, labels, IDs, fitted preprocessor and all metadata to data/processed/.
+# The metadata records the sampling, the 80 selected features and the split, for later steps and the UI.
 def save_artifacts(
     preprocessor: ColumnTransformer,
     X_train: sparse.spmatrix,
-    X_val: sparse.spmatrix,
     X_test: sparse.spmatrix,
     y_train: pd.Series,
-    y_val: pd.Series,
     y_test: pd.Series,
     applicant_ids_train: pd.Series,
-    applicant_ids_val: pd.Series,
     applicant_ids_test: pd.Series,
     numerical_features: list[str],
     categorical_features: list[str],
     feature_names: list[str],
+    dataset_info: dict[str, object],
+    selection: dict[str, object],
 ) -> None:
     """Persist reusable outputs.
 
-    X_train/X_val/X_test are CSR float matrices; y and applicant arrays are
-    1-D NumPy arrays; preprocessor.joblib is fitted only on training data.
-
-    Validation split (X_val / y_val) is used for threshold selection in
-    evaluate.py.  It is **never** used to fit any model or preprocessor step.
+    X_train/X_test are CSR float matrices; y and applicant arrays are 1-D
+    NumPy arrays; preprocessor.joblib is fitted only on training data.
     """
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
     sparse.save_npz(PROCESSED_DIR / "X_train.npz", sparse.csr_matrix(X_train))
-    sparse.save_npz(PROCESSED_DIR / "X_val.npz", sparse.csr_matrix(X_val))
     sparse.save_npz(PROCESSED_DIR / "X_test.npz", sparse.csr_matrix(X_test))
     np.save(PROCESSED_DIR / "y_train.npy", y_train.to_numpy())
-    np.save(PROCESSED_DIR / "y_val.npy", y_val.to_numpy())
     np.save(PROCESSED_DIR / "y_test.npy", y_test.to_numpy())
     np.save(PROCESSED_DIR / "applicant_ids_train.npy", applicant_ids_train.to_numpy())
-    np.save(PROCESSED_DIR / "applicant_ids_val.npy", applicant_ids_val.to_numpy())
     np.save(PROCESSED_DIR / "applicant_ids_test.npy", applicant_ids_test.to_numpy())
     joblib.dump(preprocessor, PROCESSED_DIR / "preprocessor.joblib")
+    (PROCESSED_DIR / "selected_features.json").write_text(
+        json.dumps(selection, indent=2), encoding="utf-8"
+    )
 
     n_transformed = int(X_train.shape[1])
-    run_metadata = {
+    train_ids = set(applicant_ids_train.tolist())
+    test_ids = set(applicant_ids_test.tolist())
+    metadata = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "python_version": platform.python_version(),
         "scikit_learn_version": sklearn.__version__,
-    }
-
-    metadata = {
-        **run_metadata,
         "random_state": RANDOM_STATE,
-        "test_size": 0.20,
-        "val_size": 0.10,
-        "val_note": (
-            "Validation split carved from training rows after test split. "
-            "Used for threshold selection in evaluate.py; never for fitting."
-        ),
+        "dataset": dataset_info,
+        "test_size": TEST_SIZE,
+        "split": {
+            "method": "stratified train/test split on TARGET (no separate validation split)",
+            "train_rows": int(X_train.shape[0]),
+            "test_rows": int(X_test.shape[0]),
+            "train_target": target_distribution(y_train),
+            "test_target": target_distribution(y_test),
+            "unique_train_ids": len(train_ids),
+            "unique_test_ids": len(test_ids),
+            "train_test_id_overlap": len(train_ids & test_ids),
+            "threshold_note": (
+                "Decision thresholds are chosen from cross-validated (out-of-fold) predictions "
+                "on the training rows in train_models.py; the test rows are never used for this."
+            ),
+        },
         "target": "TARGET",
         "target_definition": (
             "1 indicates payment difficulties in early installments; "
@@ -261,69 +355,75 @@ def save_artifacts(
         "employment_placeholder_indicator": "DAYS_EMPLOYED_IS_PLACEHOLDER",
         "numerical_imputation": "training median with missing indicators",
         "categorical_imputation": "training-fit __MISSING__ category before one-hot encoding",
+        "original_feature_count": selection["original_feature_count"],
+        "selected_feature_count": selection["selected_feature_count"],
+        "selected_features": selection["selected_features"],
+        "excluded_features": selection["excluded_features"],
+        "selected_numerical_count": len([f for f in numerical_features if f != "DAYS_EMPLOYED_IS_PLACEHOLDER"]),
+        "selected_categorical_count": len(categorical_features),
+        "derived_features": ["DAYS_EMPLOYED_IS_PLACEHOLDER"],
         "numerical_features": numerical_features,
         "categorical_features": categorical_features,
         "transformed_feature_names": feature_names,
         "train_rows": int(X_train.shape[0]),
-        "val_rows": int(X_val.shape[0]),
         "test_rows": int(X_test.shape[0]),
         "transformed_columns": n_transformed,
     }
-    with (PROCESSED_DIR / "preprocessing_metadata.json").open(
-        "w", encoding="utf-8"
-    ) as handle:
+    with (PROCESSED_DIR / "preprocessing_metadata.json").open("w", encoding="utf-8") as handle:
         json.dump(metadata, handle, indent=2)
 
     feature_metadata = {
+        "selected_original_features": selection["selected_features"],
         "numerical_features": numerical_features,
         "categorical_features": categorical_features,
         "feature_names": feature_names,
-        "excluded_features": ["SK_ID_CURR", "TARGET"],
+        "transformed_feature_count": n_transformed,
+        "excluded_features": ["SK_ID_CURR", "TARGET", *selection["excluded_features"]],
     }
-    with (PROCESSED_DIR / "feature_metadata.json").open(
-        "w", encoding="utf-8"
-    ) as handle:
+    with (PROCESSED_DIR / "feature_metadata.json").open("w", encoding="utf-8") as handle:
         json.dump(feature_metadata, handle, indent=2)
 
     # Keep artifact_manifest in sync with actual shapes.
     manifest = {
+        dataset_info["sample_file"]: (
+            f"{dataset_info['selected_rows']:,} stratified applicants, all original columns"
+        ),
+        "selected_features.json": "the 80 selected original features, groups and exclusion reasons",
         "X_train.npz": f"scipy CSR sparse matrix; shape ({X_train.shape[0]}, {n_transformed})",
-        "X_val.npz": f"scipy CSR sparse matrix; shape ({X_val.shape[0]}, {n_transformed})",
         "X_test.npz": f"scipy CSR sparse matrix; shape ({X_test.shape[0]}, {n_transformed})",
         "X_train_pca.npy": f"NumPy float array; shape ({X_train.shape[0]}, 50) — written by train_models.py",
-        "X_val_pca.npy": f"NumPy float array; shape ({X_val.shape[0]}, 50) — written by train_models.py",
         "X_test_pca.npy": f"NumPy float array; shape ({X_test.shape[0]}, 50) — written by train_models.py",
         "y_train.npy": f"NumPy int8 target; shape ({X_train.shape[0]},)",
-        "y_val.npy": f"NumPy int8 target; shape ({X_val.shape[0]},)",
         "y_test.npy": f"NumPy int8 target; shape ({X_test.shape[0]},)",
         "applicant_ids_train.npy": f"NumPy SK_ID_CURR array; shape ({X_train.shape[0]},)",
-        "applicant_ids_val.npy": f"NumPy SK_ID_CURR array; shape ({X_val.shape[0]},)",
         "applicant_ids_test.npy": f"NumPy SK_ID_CURR array; shape ({X_test.shape[0]},)",
         "preprocessor.joblib": "fitted sklearn ColumnTransformer; training data only",
-        "preprocessing_metadata.json": "split, target, placeholder, and feature metadata",
-        "feature_metadata.json": "numerical/categorical names and excluded identifiers",
+        "preprocessing_metadata.json": "sampling, split, target, placeholder, and feature metadata",
+        "feature_metadata.json": "selected/transformed feature names and excluded columns",
         "leakage_guard": "SK_ID_CURR and TARGET excluded from model inputs",
     }
     with (PROCESSED_DIR / "artifact_manifest.json").open("w", encoding="utf-8") as handle:
         json.dump(manifest, handle, indent=2)
 
 
-# Runs the whole preprocessing step: load, split 70/10/20, fit on train, transform and save.
-# Marks the run as 'in progress' until every file is saved; returns a summary of the split sizes.
+# Runs the whole preprocessing step: sample 200k applicants, keep 80 features, split 80/20,
+# fit on train only, check and save. Marks the run 'in progress' until every file is saved.
 def preprocess_application_data(
     nrows: int | None = None,
+    n_applicants: int = N_APPLICANTS,
 ) -> dict[str, object]:
     """Run Home Credit preprocessing and persist all reusable outputs.
 
-    Split strategy (leakage-safe)
-    -----------------------------
-    1. Stratified 80/20 train+val / test split.
-    2. The 80% portion is further split 10% (of original) to form a validation
-       set.  Final proportions: ~70% train, ~10% val, ~20% test.
-    3. The preprocessor (imputers + scaler + encoder) is fitted on training
-       rows only and then applied to val and test without refitting.
-    4. The validation split is saved as X_val / y_val for threshold selection
-       in evaluate.py; it is never used for model fitting.
+    Order (leakage-safe)
+    --------------------
+    1. Load the full raw table (the raw CSV is only read, never changed).
+    2. Draw ``n_applicants`` applicants by TARGET-stratified sampling (seed 42)
+       and save them to data/processed/application_train_<n>.csv.
+    3. Keep the 80 selected original features (src/feature_selection.py).
+    4. Stratified 80/20 train/test split (seed 42).
+    5. Fit the preprocessor (imputers, scaler, encoder) on training rows only;
+       transform test rows without refitting.
+    6. Check shapes, finiteness, ID uniqueness and train/test ID overlap, then save.
 
     While this runs, data/processed/.preprocessing_in_progress exists, so
     training, evaluation and analysis refuse to start (see completed_run_id).
@@ -334,94 +434,108 @@ def preprocess_application_data(
     marker.write_text(datetime.now(timezone.utc).isoformat(), encoding="utf-8")
 
     data = load_application_data(nrows=nrows)
-    features, target, applicant_ids = prepare_features(data)
+    original_rows = len(data)
+    original_features = [c for c in data.columns if c not in ("SK_ID_CURR", "TARGET")]
+    validate_selection(data.columns)
+
+    # --- Step 1: reproducible stratified sample of applicants ---
+    sample = stratified_sample(data, n_applicants)
+    sample_file = sample_csv_name(n_applicants)
+    sample.to_csv(PROCESSED_DIR / sample_file, index=False)
+
+    # --- Step 2: keep the 80 selected original features ---
+    features, target, applicant_ids = prepare_features(select_features(sample))
+    if target is None or applicant_ids is None:
+        raise ValueError("Sampled data must contain TARGET and SK_ID_CURR")
     numerical_features, categorical_features = identify_feature_types(features)
 
-    # --- Step 1: carve out final held-out test set (20%) ---
+    # --- Step 3: stratified 80/20 train/test split ---
     (
-        features_trainval,
+        features_train,
         features_test,
-        y_trainval,
+        y_train,
         y_test,
-        ids_trainval,
+        ids_train,
         ids_test,
     ) = train_test_split(
         features,
         target,
         applicant_ids,
-        test_size=0.20,
+        test_size=TEST_SIZE,
         random_state=RANDOM_STATE,
         stratify=target,
     )
+    if set(ids_train) & set(ids_test):
+        raise ValueError("Training and test sets share applicant IDs")
 
-    # --- Step 2: split remaining 80% into train (87.5% of 80% ≈ 70%) and val ---
-    # val_size relative to trainval such that val ≈ 10% of full dataset.
-    val_fraction_of_trainval = 0.10 / 0.80  # ≈ 0.125
-    (
-        features_train,
-        features_val,
-        y_train,
-        y_val,
-        ids_train,
-        ids_val,
-    ) = train_test_split(
-        features_trainval,
-        y_trainval,
-        ids_trainval,
-        test_size=val_fraction_of_trainval,
-        random_state=RANDOM_STATE,
-        stratify=y_trainval,
-    )
-
-    # --- Step 3: fit preprocessor on training rows only ---
+    # --- Step 4: fit preprocessor on training rows only ---
     preprocessor = build_preprocessor(numerical_features, categorical_features)
-    X_train = preprocessor.fit_transform(features_train)
-    X_val = preprocessor.transform(features_val)
-    X_test = preprocessor.transform(features_test)
-
-    X_train = sparse.csr_matrix(X_train)
-    X_val = sparse.csr_matrix(X_val)
-    X_test = sparse.csr_matrix(X_test)
+    X_train = sparse.csr_matrix(preprocessor.fit_transform(features_train))
+    X_test = sparse.csr_matrix(preprocessor.transform(features_test))
 
     train_shape = X_train.shape
-    val_shape = X_val.shape
     test_shape = X_test.shape
-    if train_shape is None or val_shape is None or test_shape is None:
+    if train_shape is None or test_shape is None:
         raise ValueError("Preprocessed matrices must have defined shapes")
+    if train_shape[1] != test_shape[1]:
+        raise ValueError("Training and test matrices have different feature counts")
+    _require_finite("X_train", X_train)
+    _require_finite("X_test", X_test)
 
     try:
         feature_names = preprocessor.get_feature_names_out().tolist()
     except AttributeError:
         feature_names = [f"{index}" for index in range(train_shape[1])]
 
+    dataset_info = {
+        "source_file": "data/raw/application_train.csv",
+        "original_rows": original_rows,
+        "original_feature_count": len(original_features),
+        "selected_rows": int(len(sample)),
+        "sample_file": sample_file,
+        "sampling_method": "stratified random sample without replacement (sklearn train_test_split)",
+        "sampling_target": "TARGET",
+        "random_state": RANDOM_STATE,
+        "unique_selected_ids": int(sample["SK_ID_CURR"].nunique()),
+        "target_before_sampling": target_distribution(data["TARGET"]),
+        "target_after_sampling": target_distribution(sample["TARGET"]),
+    }
+    selection = selection_report(RAW_DATA_PATH.parent / DESCRIPTION_FILE)
+
+    removed = _remove_stale_validation_files()
     save_artifacts(
         preprocessor,
         X_train,
-        X_val,
         X_test,
         y_train,
-        y_val,
         y_test,
         ids_train,
-        ids_val,
         ids_test,
         numerical_features,
         categorical_features,
         feature_names,
+        dataset_info,
+        selection,
     )
     # All outputs are written: later pipeline steps may now use this run.
     marker.unlink(missing_ok=True)
 
     return {
+        "original_rows": original_rows,
+        "selected_rows": int(len(sample)),
         "train_rows": train_shape[0],
-        "val_rows": val_shape[0],
         "test_rows": test_shape[0],
-        "transformed_columns": train_shape[1],
+        "selected_original_features": len(SELECTED_FEATURES),
         "numerical_features": len(numerical_features),
         "categorical_features": len(categorical_features),
-        "train_target_counts": y_train.value_counts().sort_index().to_dict(),
-        "val_target_counts": y_val.value_counts().sort_index().to_dict(),
-        "test_target_counts": y_test.value_counts().sort_index().to_dict(),
+        "transformed_columns": train_shape[1],
+        "default_rate": {
+            "before_sampling": dataset_info["target_before_sampling"]["default_rate"],
+            "after_sampling": dataset_info["target_after_sampling"]["default_rate"],
+            "train": float(y_train.mean()),
+            "test": float(y_test.mean()),
+        },
+        "stale_files_removed": removed,
         "output_dir": str(PROCESSED_DIR),
     }
 
@@ -459,19 +573,45 @@ def completed_run_id(processed_dir: Path | None = None) -> str:
     return str(run_id)
 
 
-# Reads this script's command-line options (an optional --sample-size for quick test runs).
+# Reads this script's command-line options (applicant count, plus --nrows for quick smoke tests).
 # Returns the parsed options so the script can pass them to preprocess_application_data().
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Preprocess Home Credit application data")
     parser.add_argument(
-        "--sample-size",
+        "--applicants",
+        type=int,
+        default=N_APPLICANTS,
+        help=f"Stratified applicant sample size (default {N_APPLICANTS:,})",
+    )
+    parser.add_argument(
+        "--nrows",
         type=int,
         default=None,
-        help="Optional row count for a smoke test",
+        help="Smoke test only: read just the first N raw rows (use with a smaller --applicants)",
     )
-    return parser.parse_args()
+    return parser.parse_args(argv)
+
+
+# Command-line entry point: prints one summary line on success, the error and traceback on failure.
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    status = run_task(
+        "preprocessing",
+        preprocess_application_data,
+        args.nrows,
+        args.applicants,
+        summarize=lambda summary: summary,
+    )
+    summary = status.get("summary", {})
+    return report_status(
+        status,
+        f"Preprocessing completed: {summary.get('selected_rows', 0):,} of "
+        f"{summary.get('original_rows', 0):,} applicants, {summary.get('selected_original_features', 0)} "
+        f"original features -> {summary.get('transformed_columns', 0)} transformed columns; "
+        f"train {summary.get('train_rows', 0):,} / test {summary.get('test_rows', 0):,}; "
+        "metadata -> data/processed/preprocessing_metadata.json",
+    )
 
 
 if __name__ == "__main__":
-    args = parse_args()
-    print(json.dumps(preprocess_application_data(args.sample_size), indent=2))
+    sys.exit(main())

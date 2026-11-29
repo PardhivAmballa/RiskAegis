@@ -1,16 +1,18 @@
 """Held-out evaluation for saved RiskAegis models.
 
-Inputs: data/processed/X_test.npz, y_test.npy, X_val.npz, y_val.npy plus
-models/*.joblib.
+Inputs: data/processed/X_test.npz, y_test.npy, y_train.npy, X_test_pca.npy,
+models/*.joblib and models/oof_scores/*.npy (out-of-fold training scores).
 Outputs: reports/model_comparison.{csv,json} and per-model classification,
 confusion-matrix, ROC/PR curve, and threshold-sweep artifacts under
 reports/evaluation/.
 
 Threshold selection
 -------------------
-Decision thresholds are chosen on the **validation split** (X_val / y_val),
-not on the test set.  For each model the threshold that maximises the
-validation F1 score for class 1 is selected and then applied to the test set.
+Decision thresholds are chosen from **cross-validated (out-of-fold) scores
+on the training rows**, written by train_models.py, never from the test set.
+For each model the threshold that maximises out-of-fold F1 for class 1 is
+selected and then applied unchanged to the test set. If a model has no
+out-of-fold scores (training ran with --cv-folds 0), 0.5 is used instead.
 The default 0.5 threshold is also reported for direct comparison.
 TARGET=1 metrics are highlighted as payment-difficulty recall/precision.
 """
@@ -68,14 +70,14 @@ RANDOM_STATE = 42
 _DEFAULT_THRESHOLD = 0.5
 
 
-# Tries thresholds 0.00-1.00 on the validation split and keeps the best default-class F1 score.
-# Uses validation data only, so the test set stays untouched for a fair final evaluation.
-def _select_threshold_on_val(
-    y_val: np.ndarray,
-    val_scores: np.ndarray,
+# Tries thresholds 0.00-1.00 on out-of-fold training scores and keeps the best default-class F1.
+# Uses training rows only (cross-validated), so the test set stays untouched for a fair evaluation.
+def _select_threshold(
+    y_true: np.ndarray,
+    scores: np.ndarray,
     n_thresholds: int = 101,
 ) -> float:
-    """Return the threshold that maximises class-1 F1 on the validation split.
+    """Return the threshold that maximises class-1 F1 on held-out-fold scores.
 
     Searches a uniform grid of ``n_thresholds`` candidate values in [0, 1].
     In the event of a tie (identical F1 at multiple thresholds) the highest
@@ -83,10 +85,11 @@ def _select_threshold_on_val(
 
     Parameters
     ----------
-    y_val:
-        Ground-truth binary labels for the validation rows.
-    val_scores:
-        Predicted class-1 probabilities for the validation rows.
+    y_true:
+        Ground-truth binary labels for the rows being tuned on (training rows).
+    scores:
+        Class-1 scores for those rows from models that never saw them
+        (out-of-fold cross-validation scores).
     n_thresholds:
         Number of candidate thresholds.
 
@@ -99,8 +102,8 @@ def _select_threshold_on_val(
     best_f1 = -1.0
     best_threshold = _DEFAULT_THRESHOLD
     for threshold in grid:
-        preds = (val_scores >= threshold).astype(int)
-        score = float(f1_score(y_val, preds, pos_label=1, zero_division=0))
+        preds = (scores >= threshold).astype(int)
+        score = float(f1_score(y_true, preds, pos_label=1, zero_division=0))
         if score > best_f1 or (
             score == best_f1 and threshold > best_threshold
         ):
@@ -164,34 +167,50 @@ def _plot_roc_pr(
     plt.close(fig)
 
 
-# Plots validation F1 against every threshold for one model, marking the chosen and the 0.5 one.
+# Plots out-of-fold training F1 against every threshold for one model, marking the chosen and 0.5.
 # Saves <model>_threshold_sweep.png to show why that threshold was selected.
 def _plot_threshold_sweep(
     name: str,
-    y_val: np.ndarray,
-    val_scores: np.ndarray,
+    y_true: np.ndarray,
+    scores: np.ndarray,
     selected_threshold: float,
     out_dir: Path,
 ) -> None:
-    """Save a validation-set F1 vs. threshold sweep plot for one model."""
+    """Save an out-of-fold (cross-validated training) F1 vs. threshold sweep plot."""
     grid = np.linspace(0.0, 1.0, 101)
     f1s = np.asarray([
-        f1_score(y_val, (val_scores >= t).astype(int), pos_label=1, zero_division=0)
+        f1_score(y_true, (scores >= t).astype(int), pos_label=1, zero_division=0)
         for t in grid
     ], dtype=float)
     fig, ax = plt.subplots(figsize=(7, 4))
-    ax.plot(grid, f1s, lw=1.5, label="Validation F1 (class 1)")
+    ax.plot(grid, f1s, lw=1.5, label="Cross-validated training F1 (class 1)")
     ax.axvline(selected_threshold, color="red", linestyle="--", lw=1.2,
                label=f"Selected threshold = {selected_threshold:.2f}")
     ax.axvline(_DEFAULT_THRESHOLD, color="grey", linestyle=":", lw=1.0,
                label="Default threshold = 0.50")
     ax.set_xlabel("Threshold")
     ax.set_ylabel("F1 score (class 1)")
-    ax.set_title(f"{name}: validation threshold sweep")
+    ax.set_title(f"{name}: out-of-fold threshold sweep")
     ax.legend(fontsize=8)
     fig.tight_layout()
     fig.savefig(out_dir / f"{name}_threshold_sweep.png", dpi=150)
     plt.close(fig)
+
+
+# Loads one model's out-of-fold training scores (written by train_models.py), or None if absent.
+# Raises if the file does not line up with the current training labels.
+def _oof_scores(model_key: str, n_train: int) -> np.ndarray | None:
+    """Return models/oof_scores/<model_key>.npy, or None when CV was skipped."""
+    path = MODELS_DIR / "oof_scores" / f"{model_key}.npy"
+    if not path.exists():
+        return None
+    scores = np.load(path)
+    if scores.shape != (n_train,):
+        raise ValueError(
+            f"{path} has {scores.shape[0]} scores but the training split has {n_train} rows; "
+            "re-run train_models.py"
+        )
+    return scores
 
 
 # Evaluates all ten saved models on the held-out test set and writes every evaluation report.
@@ -199,10 +218,10 @@ def _plot_threshold_sweep(
 def evaluate_models() -> dict[str, dict[str, object]]:
     """Evaluate every saved model on the exact same held-out test split.
 
-    Baseline models read raw 313-feature X_test; PCA models read
-    X_test_pca.npy (N_test x 50).  Decision thresholds are chosen on the
-    separate validation split (X_val / y_val); no test-set information is used
-    during threshold selection.
+    Baseline models read the transformed X_test; PCA models read
+    X_test_pca.npy (N_test x 50). Decision thresholds come from each model's
+    out-of-fold training scores; no test-set information is used during
+    threshold selection.
 
     Reports are written only after preprocessing has finished and every model
     is confirmed to come from that same preprocessing run.
@@ -220,41 +239,32 @@ def evaluate_models() -> dict[str, dict[str, object]]:
     y_test = np.load(PROCESSED_DIR / "y_test.npy")
     X_test = sparse.load_npz(PROCESSED_DIR / "X_test.npz").tocsr()
 
-    # Validation split for threshold selection.
-    val_npz = PROCESSED_DIR / "X_val.npz"
-    val_npy = PROCESSED_DIR / "y_val.npy"
-    has_val = val_npz.exists() and val_npy.exists()
-    if has_val:
-        y_val = np.load(val_npy)
-        X_val = sparse.load_npz(val_npz).tocsr()
-    else:
-        # Fallback: when this code is run against artifacts from before the
-        # validation-split change, report only default-threshold metrics and
-        # note that threshold selection was skipped.
-        y_val = None
-        X_val = None
+    # Training labels pair with each model's out-of-fold training scores for thresholds.
+    y_train = np.load(PROCESSED_DIR / "y_train.npy")
 
     pca_test_path = PROCESSED_DIR / "X_test_pca.npy"
-    pca_val_path = PROCESSED_DIR / "X_val_pca.npy"
     if not pca_test_path.exists():
         raise FileNotFoundError(
             f"Required PCA test matrix missing: {pca_test_path}. "
             "Run train_models.py after preprocessing."
         )
     X_test_pca = np.load(pca_test_path)
-    has_val_pca = pca_val_path.exists() and has_val
-    X_val_pca = np.load(pca_val_path) if has_val_pca else None
 
     if X_test.shape[0] != len(y_test) or X_test_pca.shape[0] != len(y_test):
         raise ValueError("Test matrices and targets contain different row counts")
 
     artifacts = [
-        (name, MODELS_DIR / f"{name}.joblib", X_test, X_val)
+        (name, MODELS_DIR / f"{name}.joblib", X_test, _oof_scores(name, len(y_train)))
         for name in names
     ]
     artifacts.extend(
         [
-            (f"{name}_pca", MODELS_DIR / f"{name}_pca.joblib", X_test_pca, X_val_pca)
+            (
+                f"{name}_pca",
+                MODELS_DIR / f"{name}_pca.joblib",
+                X_test_pca,
+                _oof_scores(f"{name}_pca", len(y_train)),
+            )
             for name in names
         ]
     )
@@ -280,7 +290,7 @@ def evaluate_models() -> dict[str, dict[str, object]]:
             )
         loaded_models[name] = model
 
-    for name, artifact, test_matrix, val_matrix in artifacts:
+    for name, artifact, test_matrix, oof_scores in artifacts:
         model = loaded_models[name]
 
         y_score = (
@@ -290,19 +300,14 @@ def evaluate_models() -> dict[str, dict[str, object]]:
         )
         test_scores_by_model[name] = y_score
 
-        # --- Threshold selection on validation split ---
-        if y_val is not None and val_matrix is not None:
-            val_score = (
-                model.predict_proba(val_matrix)[:, 1]
-                if hasattr(model, "predict_proba")
-                else model.predict(val_matrix).astype(float)
-            )
-            selected_threshold = _select_threshold_on_val(y_val, val_score)
-            threshold_source = "val_f1_maximisation"
-            _plot_threshold_sweep(name, y_val, val_score, selected_threshold, reports_dir)
+        # --- Threshold selection on out-of-fold training scores (never test rows) ---
+        if oof_scores is not None:
+            selected_threshold = _select_threshold(y_train, oof_scores)
+            threshold_source = "train_cv_oof_f1_maximisation"
+            _plot_threshold_sweep(name, y_train, oof_scores, selected_threshold, reports_dir)
         else:
             selected_threshold = _DEFAULT_THRESHOLD
-            threshold_source = "default_0.5_no_val_split"
+            threshold_source = "default_0.5_no_cv_scores"
 
         # --- Test-set metrics at both thresholds ---
         metrics_default = _metrics_at_threshold(y_test, y_score, _DEFAULT_THRESHOLD)
@@ -382,11 +387,13 @@ def evaluate_models() -> dict[str, dict[str, object]]:
         "python_version": platform.python_version(),
         "scikit_learn_version": sklearn.__version__,
         "train_rows": int(np.load(PROCESSED_DIR / "y_train.npy").shape[0]),
-        "validation_rows": int(len(y_val)) if y_val is not None else 0,
         "test_rows": int(len(y_test)),
         "transformed_features": int(X_test.shape[1]),
         "pca_components": int(X_test_pca.shape[1]),
-        "threshold_selection": "validation F1 maximization; default 0.5 only when validation data is absent",
+        "threshold_selection": (
+            "class-1 F1 maximisation on out-of-fold (cross-validated) training scores; "
+            "default 0.5 only when a model has no out-of-fold scores"
+        ),
         "models": {
             name: {
                 "threshold_source": metrics["threshold_source"],

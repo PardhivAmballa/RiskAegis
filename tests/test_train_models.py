@@ -26,12 +26,10 @@ def test_partial_run_does_not_overwrite_unrelated_pca_artifacts(tmp_path, monkey
     X_train = sparse.csr_matrix(
         np.array([[0.0, 1.0], [1.0, 0.0], [2.0, 1.0], [3.0, 0.0]])
     )
-    sparse.save_npz(processed / "X_val.npz", X_train[:2])
     sparse.save_npz(processed / "X_test.npz", X_train[2:])
     pca = PCA(n_components=1, random_state=42).fit(X_train.toarray())
     joblib.dump(pca, models / "pca.joblib")
     np.save(processed / "X_train_pca.npy", pca.transform(X_train.toarray()))
-    np.save(processed / "X_val_pca.npy", pca.transform(X_train[:2].toarray()))
     np.save(processed / "X_test_pca.npy", pca.transform(X_train[2:].toarray()))
     metadata = models / "pca_training_metadata.json"
     metadata.write_text(json.dumps({"training_matrix_sha256": "unrelated"}), encoding="utf-8")
@@ -39,7 +37,6 @@ def test_partial_run_does_not_overwrite_unrelated_pca_artifacts(tmp_path, monkey
     paths = [
         models / "pca.joblib",
         processed / "X_train_pca.npy",
-        processed / "X_val_pca.npy",
         processed / "X_test_pca.npy",
         metadata,
     ]
