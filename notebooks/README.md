@@ -10,6 +10,7 @@ The original EDA notebook has been reorganized into focused notebooks. Run them 
 | `03_bivariate_relationships.ipynb` | Explore feature relationships with `TARGET` | Category/quantile target-rate plots and Spearman correlations |
 | `04_financial_outlier_analysis.ipynb` | Inspect financial ranges and skewness | Quantile summaries and log-distribution plots |
 | `05_leakage_audit.ipynb` | Check when each selected feature is recorded and screen for leaked features (needs `src/preprocessing.py` to have run) | Timing table, borderline-column review and `leakage_single_feature_auc.png` |
+| `06_feature_selection_reproducibility.ipynb` | Reproduce 80-from-120 feature selection, recompute redundancy rhos & rare flags, compare 80 vs 120 features with XGBoost | Redundancy correlations table, rare flags counts, 80-vs-120 comparison table, `feature_selection_80_vs_120.png` |
 
 ## Before running
 

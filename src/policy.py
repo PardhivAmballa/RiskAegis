@@ -133,6 +133,22 @@ def optimal_threshold(sweep: pd.DataFrame) -> pd.Series:
     return sweep[sweep["cost"] == best].sort_values("threshold").iloc[-1]
 
 
+# Selects the cost-minimising decision threshold using out-of-fold training data.
+# Ensures threshold tuning is performed strictly on cross-validated training predictions,
+# keeping the held-out test set untouched for unbiased evaluation.
+def select_cost_threshold(
+    oof_scores: np.ndarray,
+    y_train: np.ndarray,
+    cost_fn: float,
+    cost_fp: float,
+    thresholds: np.ndarray = DEFAULT_THRESHOLDS,
+) -> float:
+    """Cost-minimising threshold tuned strictly on out-of-fold cross-validation scores."""
+    sweep = threshold_sweep(oof_scores, y_train, cost_fn, cost_fp, thresholds)
+    best = optimal_threshold(sweep)
+    return float(best["threshold"])
+
+
 # Calculates the cost of two simple policies: approve everyone and decline everyone.
 # Gives a baseline to judge whether a model-based threshold actually saves cost.
 def reference_policies(y_true: np.ndarray, cost_fn: float, cost_fp: float) -> pd.DataFrame:

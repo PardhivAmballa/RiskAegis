@@ -1,0 +1,10 @@
+feature,raw_feature_name,true_positives_median,false_negatives_median,true_negatives_median,fn_vs_tp_pattern
+EXT_SOURCE_1,EXT_SOURCE_1,0.240,0.445,0.546,Higher (looks prime/safe)
+EXT_SOURCE_2,EXT_SOURCE_2,0.265,0.539,0.595,Higher (looks prime/safe)
+EXT_SOURCE_3,EXT_SOURCE_3,0.242,0.497,0.574,Higher (looks prime/safe)
+Age (Years),DAYS_BIRTH,35.5,42.0,44.4,Higher (looks prime/safe)
+Employment Length (Years),DAYS_EMPLOYED,2.5,4.3,5.1,Comparable
+AMT_CREDIT,AMT_CREDIT,"450,173.2","528,633.0","526,491.0",Comparable
+AMT_INCOME_TOTAL,AMT_INCOME_TOTAL,"135,000.0","144,000.0","157,500.0",Comparable
+AMT_ANNUITY,AMT_ANNUITY,"25,051.5","25,384.5","24,939.0",Comparable
+AMT_REQ_CREDIT_BUREAU_YEAR,AMT_REQ_CREDIT_BUREAU_YEAR,2.0,2.0,1.0,Comparable

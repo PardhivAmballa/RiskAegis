@@ -1,4 +1,27 @@
-"""Held-out feature-group ablation for baseline and PCA models."""
+"""Inference-time feature-replacement (perturbation) ablation for baseline and PCA models.
+
+IMPORTANT METHODOLOGICAL QUALIFICATION:
+---------------------------------------
+This analysis is strictly an **inference-time feature replacement (mean substitution/
+permutation) perturbation experiment** on already-fitted models. It is **NOT**
+equivalent to retraining models from scratch without each feature group.
+
+Key distinctions and limitations:
+1. Retraining without a feature group allows models (especially gradient boosting)
+   to adapt, finding alternate split paths and reallocating tree capacity to correlated
+   surrogate features. Inference-time mean replacement tests the fixed model's sensitivity
+   to sudden feature neutralization at inference time.
+2. In baseline sparse inputs, replacing columns with training means creates synthetic
+   fractional values across mutually exclusive one-hot dummy variables (e.g., 85
+   employment/organization columns simultaneously taking small non-zero values),
+   producing out-of-distribution feature states.
+3. In XGBoost, mean imputation alters split traversal compared to native missing/default
+   branch routing. Furthermore, because decision thresholds (e.g., 0.64 for XGBoost)
+   are held fixed from unperturbed cross-validation, the resulting downward compression
+   in predicted probability scores causes positive-class recall to collapse sharply
+   (e.g., falling to 0.004 in employment/organization), reflecting threshold rigidity
+   under distribution shift rather than purely an absence of predictive ranking power.
+"""
 
 from __future__ import annotations
 
@@ -152,40 +175,39 @@ def _group_indices(feature_names: list[str]) -> dict[str, list[int]]:
 # Measures how much each model's test performance drops when one feature group is neutralised.
 # Baseline: columns set to training means; PCA: components shuffled. Writes the ablation reports.
 def run_ablation() -> pd.DataFrame:
-    """Evaluate corrected group ablation on the saved test split; models are not refitted.
+    """Evaluate inference-time feature-replacement perturbation on the saved test split; models are not refitted.
 
-    Ablation methodology
-    --------------------
-    **Previous (incorrect) approach — zero-masking**
-    Setting ablated columns to 0 in the already-scaled/PCA space places every
-    masked value at the scaler's zero point, which is below the feature mean for
-    all positive-valued columns.  This creates out-of-distribution inputs: the
-    model sees a row where every financial or demographic feature is simultaneously
-    at an extreme low value.  For many tree ensembles this triggers the high-risk
-    branch unconditionally, pushing class-1 recall artificially toward 1.0 and
-    making the resulting ROC-AUC drop look larger than it really is.
-
-    **Corrected approach**
+    Ablation methodology & qualifications
+    -------------------------------------
+    **Inference-time feature replacement (not model retraining)**
+    This function performs an inference-time perturbation experiment by replacing
+    target feature groups in the held-out test matrix while keeping model parameters
+    fixed. It is NOT equivalent to retraining models from scratch without those features.
+    In true retraining, tree ensembles adapt by discovering surrogate splits on correlated
+    features; in contrast, this experiment measures the sensitivity and fragility of
+    the fixed model when specific split paths are neutralized.
 
     *Baseline models (sparse CSR input):*
     Each ablated column is replaced with its **training-set column mean**
-    (computed from ``X_train``, never from ``X_test`` — no data leakage).
-    Setting a column to its training mean removes that column's predictive
-    *variance* across rows while keeping the input distribution intact.  Trees
-    whose splits on the ablated feature no longer separate any rows still produce
-    well-calibrated predictions on the remaining features, so the measured
-    performance drop is attributable solely to the loss of information in the
-    removed group.
+    (computed from ``X_train``, never from ``X_test`` — strictly preventing data leakage).
+    Setting a column to its training mean removes that column's predictive variance
+    across rows. However, for categorical groups (such as ``employment_and_organization``),
+    replacing one-hot dummy columns with fractional means forces all mutually exclusive
+    categories to take non-zero values simultaneously. For XGBoost, this produces
+    out-of-distribution inputs and alters split routing relative to default sparsity paths.
+    Combined with fixed decision thresholds (e.g. 0.64 for XGBoost), this causes raw
+    scores to compress downward, driving class-1 recall down to very low levels
+    (e.g. 0.004 in employment).
 
     *PCA models (dense input):*
     Each PCA component is a linear projection of *all* original features, so
-    "masking a source group" in PCA space is ill-posed.  Instead we use
+    "masking a source group" in PCA space is ill-posed. Instead we use
     **permutation ablation**: the values in the target component block are
     shuffled randomly across test rows using a fixed seed, destroying the
     signal in those components without introducing out-of-distribution values.
 
-    Both strategies are conceptually consistent: they remove a block's predictive
-    signal while keeping the remaining data on the training distribution.
+    Both strategies measure post-training model dependence on input representations,
+    not causal attribution or refitted model performance.
     """
     # ----- Check the pipeline order, then load artifacts -----
     run_id = completed_run_id(PROCESSED)

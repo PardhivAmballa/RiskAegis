@@ -1437,7 +1437,9 @@ def page_policy(predictor: RiskPredictor) -> None:
     )
     st.caption("Thresholds are searched in steps of 0.01 (FP cost fixed at 1). The more a missed default costs "
                "relative to a declined good applicant, the lower the threshold and the fewer approvals. All costs "
-               "are relative units, not financial losses.")
+               "are relative units, not financial losses. In production lending pipelines, the optimal cost threshold "
+               "is tuned strictly on out-of-fold cross-validation training predictions (via `policy.select_cost_threshold`) "
+               "to prevent test-set data snooping.")
 
 
 # ==================================================================== layout

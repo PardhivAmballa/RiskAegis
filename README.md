@@ -152,10 +152,18 @@ evaluation falls back to the 0.5 threshold.
     gradient boosting and XGBoost).
   - **Error analysis:** false-positive/false-negative counts, segment rates,
     and pairwise missed-default overlap in `error_summary.csv`,
-    `error_rates_by_segment.csv`, and `false_negative_overlap.csv`.
+    `error_rates_by_segment.csv`, and `false_negative_overlap.csv`. Deepened false-negative
+    profiling and score distribution breakdown in `false_negative_profile.csv` and
+    `reports/figures/false_negative_score_distribution.png`.
+  - **Cost-sensitive policy:** Out-of-fold cross-validated threshold selection in
+    `src/policy.py` (`select_cost_threshold`) and evaluation summary in
+    `reports/analysis/cost_sensitive_threshold_comparison.csv`.
+  - **Executive Memo:** Standalone one-page memorandum for the Head of Risk in
+    `reports/head_of_risk_memo.md`.
 - `reports/analysis/analysis_findings.md` holds the written results and
-  interpretation of the benchmark and all three analyses for the current
-  run. Analysis results on the held-out set are descriptive, not causal or
+  interpretation of the benchmark and all analyses for the current
+  run (including feature selection reproducibility, ablation qualification, PCA explained variance,
+  hyperparameter tuning curves, and cost-sensitive threshold selection). Analysis results on the held-out set are descriptive, not causal or
   fairness assessments.
 
 ## Results

@@ -87,6 +87,14 @@ def test_optimal_threshold_moves_with_cost_ratio():
     assert table.loc["10:1", "recall"] == 1.0
 
 
+# Checks select_cost_threshold finds the cost-minimising threshold on training/OOF scores.
+def test_select_cost_threshold():
+    th_10 = policy.select_cost_threshold(SCORES, LABELS, cost_fn=10, cost_fp=1)
+    assert th_10 == pytest.approx(0.40)
+    th_1 = policy.select_cost_threshold(SCORES, LABELS, cost_fn=1, cost_fp=1)
+    assert th_1 == pytest.approx(0.90)
+
+
 # Checks the cost of approving everyone (20) and declining everyone (4) on the example.
 # These baseline policies are shown in the simulator.
 def test_reference_policies():
