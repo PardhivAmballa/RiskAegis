@@ -105,7 +105,47 @@ def test_predictions_equal_training_path(predictor, synthetic_artifacts, raw, ke
     result = predictor.predict(raw, key)
     assert (result.table["status"] == "scored").all()
     np.testing.assert_allclose(result.table["default_risk_score"], model.predict_proba(matrix)[:, 1])
-    np.testing.assert_array_equal(result.table["predicted_class"].to_numpy(dtype=int), model.predict(matrix))
+    # The synthetic project has no reports/evaluation_metadata.json, so the 0.5 fallback applies.
+    assert predictor.threshold_for(key) == 0.5
+    expected = (model.predict_proba(matrix)[:, 1] >= 0.5).astype(int)
+    np.testing.assert_array_equal(result.table["predicted_class"].to_numpy(dtype=int), expected)
+
+
+# Checks labels follow the cross-validation-selected threshold saved by evaluate.py.
+# Copies the synthetic models next to a reports/ folder holding evaluation_metadata.json.
+def test_predictions_use_selected_threshold(synthetic_artifacts, raw, tmp_path):
+    import json
+    import shutil
+
+    models = tmp_path / "models"
+    shutil.copytree(synthetic_artifacts.models, models)
+    (tmp_path / "reports").mkdir()
+    (tmp_path / "reports" / "evaluation_metadata.json").write_text(json.dumps(
+        {"pipeline_run_id": "test", "models": {"xgboost": {"selected_threshold": 0.73}}}
+    ), encoding="utf-8")
+
+    thresholded = RiskPredictor(synthetic_artifacts.processed, models)
+    assert thresholded.threshold_for("xgboost") == 0.73
+    assert thresholded.threshold_for("decision_tree") == 0.5  # missing entry -> fallback
+    table = thresholded.predict(raw, "xgboost").table
+    expected = (table["default_risk_score"] >= 0.73).astype(int)
+    np.testing.assert_array_equal(table["predicted_class"].to_numpy(dtype=int), expected.to_numpy())
+
+
+# Checks the analyses refuse thresholds that are missing or come from another pipeline run.
+def test_load_selected_thresholds_requires_matching_run(tmp_path):
+    import json
+
+    from src.thresholds import load_selected_thresholds
+
+    with pytest.raises(FileNotFoundError):
+        load_selected_thresholds(tmp_path)
+    (tmp_path / "evaluation_metadata.json").write_text(json.dumps(
+        {"pipeline_run_id": "run-a", "models": {"xgboost": {"selected_threshold": 0.64}}}
+    ), encoding="utf-8")
+    assert load_selected_thresholds(tmp_path, "run-a") == {"xgboost": 0.64}
+    with pytest.raises(ValueError):
+        load_selected_thresholds(tmp_path, "run-b")
 
 
 # Checks IDs are copied to the output and a TARGET column does not change the scores.

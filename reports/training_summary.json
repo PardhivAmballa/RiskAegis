@@ -1,12 +1,13 @@
 {
-  "generated_at_utc": "2026-11-28T20:43:18.261989+00:00",
-  "pipeline_run_id": "2026-11-28T20:12:23.125467+00:00",
-  "train_rows": 215257,
-  "train_columns": 313,
+  "generated_at_utc": "2026-11-29T09:36:15.886204+00:00",
+  "pipeline_run_id": "2026-11-29T08:50:23.799395+00:00",
+  "train_rows": 160000,
+  "train_columns": 244,
   "train_class_counts": {
-    "0": 197879,
-    "1": 17378
+    "0": 147083,
+    "1": 12917
   },
+  "threshold_selection": "5-fold stratified cross-validation on training rows (out-of-fold scores); preprocessing and PCA refitted inside every fold",
   "models_trained_this_run": [
     "decision_tree",
     "random_forest",
@@ -17,59 +18,79 @@
   "baseline_models": {
     "decision_tree": {
       "status": "trained_and_loaded",
-      "duration_seconds": 34.421,
-      "artifact": "models/decision_tree.joblib"
+      "duration_seconds": 7.252,
+      "artifact": "models/decision_tree.joblib",
+      "cv_oof_roc_auc": 0.704474,
+      "cv_duration_seconds_all_models": 2059.674
     },
     "random_forest": {
       "status": "trained_and_loaded",
-      "duration_seconds": 246.472,
-      "artifact": "models/random_forest.joblib"
+      "duration_seconds": 170.344,
+      "artifact": "models/random_forest.joblib",
+      "cv_oof_roc_auc": 0.733032,
+      "cv_duration_seconds_all_models": 2059.674
     },
     "adaboost": {
       "status": "trained_and_loaded",
-      "duration_seconds": 164.158,
-      "artifact": "models/adaboost.joblib"
+      "duration_seconds": 87.479,
+      "artifact": "models/adaboost.joblib",
+      "cv_oof_roc_auc": 0.728487,
+      "cv_duration_seconds_all_models": 2059.674
     },
     "gradient_boosting": {
       "status": "trained_and_loaded",
-      "duration_seconds": 329.834,
-      "artifact": "models/gradient_boosting.joblib"
+      "duration_seconds": 79.505,
+      "artifact": "models/gradient_boosting.joblib",
+      "cv_oof_roc_auc": 0.751123,
+      "cv_duration_seconds_all_models": 2059.674
     },
     "xgboost": {
       "status": "trained_and_loaded",
-      "duration_seconds": 2.941,
-      "artifact": "models/xgboost.joblib"
+      "duration_seconds": 1.166,
+      "artifact": "models/xgboost.joblib",
+      "cv_oof_roc_auc": 0.750674,
+      "cv_duration_seconds_all_models": 2059.674
     }
   },
   "pca_models": {
     "decision_tree_pca": {
       "status": "trained_and_loaded",
-      "duration_seconds": 8.062,
-      "artifact": "models/decision_tree_pca.joblib"
+      "duration_seconds": 5.309,
+      "artifact": "models/decision_tree_pca.joblib",
+      "cv_oof_roc_auc": 0.665953,
+      "cv_duration_seconds_all_models": 2059.674
     },
     "random_forest_pca": {
       "status": "trained_and_loaded",
-      "duration_seconds": 38.669,
-      "artifact": "models/random_forest_pca.joblib"
+      "duration_seconds": 13.957,
+      "artifact": "models/random_forest_pca.joblib",
+      "cv_oof_roc_auc": 0.723097,
+      "cv_duration_seconds_all_models": 2059.674
     },
     "adaboost_pca": {
       "status": "trained_and_loaded",
-      "duration_seconds": 261.625,
-      "artifact": "models/adaboost_pca.joblib"
+      "duration_seconds": 82.572,
+      "artifact": "models/adaboost_pca.joblib",
+      "cv_oof_roc_auc": 0.704187,
+      "cv_duration_seconds_all_models": 2059.674
     },
     "gradient_boosting_pca": {
       "status": "trained_and_loaded",
-      "duration_seconds": 756.538,
-      "artifact": "models/gradient_boosting_pca.joblib"
+      "duration_seconds": 207.934,
+      "artifact": "models/gradient_boosting_pca.joblib",
+      "cv_oof_roc_auc": 0.731244,
+      "cv_duration_seconds_all_models": 2059.674
     },
     "xgboost_pca": {
       "status": "trained_and_loaded",
-      "duration_seconds": 1.59,
-      "artifact": "models/xgboost_pca.joblib"
+      "duration_seconds": 1.293,
+      "artifact": "models/xgboost_pca.joblib",
+      "cv_oof_roc_auc": 0.727982,
+      "cv_duration_seconds_all_models": 2059.674
     }
   },
   "pca_components": 50,
-  "pca_explained_variance_ratio": 0.8550198071100048,
+  "pca_explained_variance_ratio": 0.8666034122576824,
   "full_metadata": [
     "models/training_metadata.json",
     "models/pca_training_metadata.json"

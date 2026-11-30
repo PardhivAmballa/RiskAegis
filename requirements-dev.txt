@@ -1,2 +1,4 @@
 -r requirements.txt
 pytest>=7.0,<10.0
+nbconvert>=7.0,<8.0
+ipykernel>=6.0,<8.0

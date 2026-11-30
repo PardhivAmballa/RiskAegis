@@ -124,7 +124,7 @@ def load_csv(path_str: str) -> pd.DataFrame | None:
 
 
 # Loads reports/model_comparison.csv and adds display columns (Model, Algorithm, Variant).
-# Also maps the default-threshold metric columns to the simple names the pages expect.
+# Also maps the selected-threshold metric columns (falling back to default 0.5) to the simple names the pages expect.
 def model_comparison() -> pd.DataFrame | None:
     """Load comparison metrics with stable UI columns across evaluation schemas."""
     data = load_csv(str(REPORTS_DIR / "model_comparison.csv"))
@@ -138,7 +138,7 @@ def model_comparison() -> pd.DataFrame | None:
         model_keys.append(model_key)
     for metric in ("accuracy", "precision", "recall", "f1"):
         if metric not in data:
-            for source in (f"default_{metric}", f"selected_{metric}"):
+            for source in (f"selected_{metric}", f"default_{metric}"):
                 if source in data:
                     data[metric] = data[source]
                     break

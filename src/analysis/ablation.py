@@ -35,11 +35,13 @@ if str(ROOT) not in sys.path:  # allows `python src/analysis/ablation.py`
 
 from src.cli_status import report_status, run_task  # noqa: E402
 from src.preprocessing import completed_run_id  # noqa: E402
+from src.thresholds import apply_threshold, load_selected_thresholds  # noqa: E402
 from src.train_models import require_models_from_run  # noqa: E402
 
 PROCESSED = ROOT / "data" / "processed"
 MODELS = ROOT / "models"
-OUTPUT = ROOT / "reports" / "analysis"
+REPORTS = ROOT / "reports"
+OUTPUT = REPORTS / "analysis"
 MODEL_NAMES = (
     "decision_tree",
     "random_forest",
@@ -93,14 +95,16 @@ FEATURE_GROUPS = {
 
 # Calculates ROC-AUC, PR-AUC, F1, recall and precision for the default class on one matrix.
 # Used to score each model before and after a group of features is removed.
+# Hard labels use the model's evaluation-selected threshold, kept fixed across ablations.
 def _scores(
     model: Any,
     matrix: "sparse.csr_matrix | np.ndarray",
     y_true: np.ndarray,
+    threshold: float,
 ) -> dict[str, float]:
     """Return positive-class metrics for a held-out matrix."""
-    prediction = model.predict(matrix)
     probability = model.predict_proba(matrix)[:, 1]
+    prediction = apply_threshold(probability, threshold)
     return {
         "roc_auc": float(roc_auc_score(y_true, probability)),
         "pr_auc": float(average_precision_score(y_true, probability)),
@@ -186,6 +190,7 @@ def run_ablation() -> pd.DataFrame:
     # ----- Check the pipeline order, then load artifacts -----
     run_id = completed_run_id(PROCESSED)
     require_models_from_run(run_id, [*MODEL_NAMES, *(f"{name}_pca" for name in MODEL_NAMES)], MODELS)
+    thresholds = load_selected_thresholds(REPORTS, run_id)
     X_test = sparse.load_npz(PROCESSED / "X_test.npz").tocsr()
     X_test_pca = np.load(PROCESSED / "X_test_pca.npy", mmap_mode="r")
     X_train = sparse.load_npz(PROCESSED / "X_train.npz").tocsr()
@@ -224,6 +229,7 @@ def run_ablation() -> pd.DataFrame:
                 raise FileNotFoundError(f"Required model missing: {model_path}")
 
             model = joblib.load(model_path)
+            threshold = thresholds[model_name + suffix]
             matrix = X_test_pca if is_pca else X_test
             ablation_groups = pca_groups if is_pca else groups
             group_kind = "pca_component_group" if is_pca else "feature_group"
@@ -234,7 +240,8 @@ def run_ablation() -> pd.DataFrame:
                     "model": model_name + suffix,
                     "ablation": "full_input",
                     "removed_columns": 0,
-                    **_scores(model, matrix, y_test),
+                    "threshold": threshold,
+                    **_scores(model, matrix, y_test, threshold),
                 }
             )
 
@@ -265,7 +272,8 @@ def run_ablation() -> pd.DataFrame:
                         "ablation": group_name,
                         "ablation_type": group_kind,
                         "removed_columns": len(indices),
-                        **_scores(model, ablated, y_test),
+                        "threshold": threshold,
+                        **_scores(model, ablated, y_test, threshold),
                     }
                 )
 
@@ -285,7 +293,11 @@ def run_ablation() -> pd.DataFrame:
         "test_rows": int(len(y_test)),
         "transformed_features": int(X_test.shape[1]),
         "pca_components": int(X_test_pca.shape[1]),
-        "decision_rule": "saved estimator.predict() hard labels (default model threshold)",
+        "decision_rule": (
+            "class-1 score >= the model's cross-validation-selected threshold from "
+            "reports/evaluation_metadata.json, held fixed across every ablation"
+        ),
+        "thresholds": {name: thresholds[name] for name in sorted(thresholds)},
         "baseline_ablation": "replace source columns with training-split column means",
         "pca_ablation": "permute component columns across held-out rows",
     }

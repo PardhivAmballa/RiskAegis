@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "2026-11-28T21:33:03.924661+00:00",
-  "pipeline_run_id": "2026-11-28T20:12:23.125467+00:00",
+  "generated_at_utc": "2026-11-29T09:44:19.957244+00:00",
+  "pipeline_run_id": "2026-11-29T08:50:23.799395+00:00",
   "python_version": "3.12.6",
   "scikit_learn_version": "1.9.1",
   "explained_split": "test",
@@ -23,48 +23,50 @@
     "gradient_boosting_pca": "gradient_boosting_pca_pdp_ice.png",
     "xgboost_pca": "xgboost_pca_pdp_ice.png"
   },
+  "baseline_xgboost_input": "dense array with NaN for entries absent from the sparse matrix (XGBoost's missing value), so SHAP and PDP/ICE use the same input semantics as evaluation",
   "shap_quality": {
     "decision_tree": {
       "method": "Tree SHAP (interventional)",
-      "max_mean_abs_shap": 0.08973441313907969
+      "max_mean_abs_shap": 0.09446895266827202
     },
     "random_forest": {
       "method": "Tree SHAP (interventional)",
-      "max_mean_abs_shap": 0.03277114115147156
+      "max_mean_abs_shap": 0.04042003530433124
     },
     "adaboost": {
       "method": "Permutation SHAP",
-      "max_mean_abs_shap": 0.08159301414634601,
-      "max_additivity_gap": 8.881784197001252e-16
+      "max_mean_abs_shap": 0.08001536071080124,
+      "max_additivity_gap": 7.771561172376096e-16
     },
     "gradient_boosting": {
       "method": "Tree SHAP (interventional)",
-      "max_mean_abs_shap": 0.33619397683970187
+      "max_mean_abs_shap": 0.31672413973901414
     },
     "xgboost": {
       "method": "Tree SHAP (interventional)",
-      "max_mean_abs_shap": 0.2060955065518849
+      "max_mean_abs_shap": 0.33004368129851935,
+      "max_additivity_gap": 7.397321311053418e-07
     },
     "decision_tree_pca": {
       "method": "Tree SHAP (interventional)",
-      "max_mean_abs_shap": 0.044320296918787055
+      "max_mean_abs_shap": 0.04216481167573944
     },
     "random_forest_pca": {
       "method": "Tree SHAP (interventional)",
-      "max_mean_abs_shap": 0.02450407413920388
+      "max_mean_abs_shap": 0.031230348891519818
     },
     "adaboost_pca": {
       "method": "Permutation SHAP",
-      "max_mean_abs_shap": 0.044506732895443483,
-      "max_additivity_gap": 9.992007221626409e-16
+      "max_mean_abs_shap": 0.04158774839596105,
+      "max_additivity_gap": 7.771561172376096e-16
     },
     "gradient_boosting_pca": {
       "method": "Tree SHAP (interventional)",
-      "max_mean_abs_shap": 0.1549601931795478
+      "max_mean_abs_shap": 0.1919865670283093
     },
     "xgboost_pca": {
       "method": "Tree SHAP (interventional)",
-      "max_mean_abs_shap": 0.1663330436793155
+      "max_mean_abs_shap": 0.20828427578221895
     }
   }
 }

@@ -18,7 +18,8 @@ import pandas as pd
 LIMITATIONS = [
     "The Default Risk Score is an uncalibrated model score from a class-weighted model. It ranks "
     "applicants by relative risk and is not a probability of default.",
-    "The classification uses the model's own decision rule (score ≥ 0.5), the same rule behind the "
+    "The classification flags scores at or above the model's decision threshold (chosen by 5-fold "
+    "cross-validation on the training data), the same rule behind the "
     "reported test-set recall and precision.",
     "TARGET = 1 in the training data means payment difficulties on early instalments, not necessarily "
     "a confirmed default or charge-off.",
@@ -107,7 +108,7 @@ def to_html(report: AssessmentReport) -> str:
             for k, v in report.model_metrics.items()
         )
         metrics_html = (f"<h2>Model test-set performance</h2><table><tr><th>Metric</th><th>Value</th></tr>"
-                        f"{cells}</table><p class='note'>Held-out test set, decision rule score ≥ 0.5.</p>")
+                        f"{cells}</table><p class='note'>Held-out test set, model's cross-validation-selected threshold.</p>")
 
     top = report.top_contributions()
     if top is not None:

@@ -27,11 +27,13 @@ if str(ROOT) not in sys.path:  # allows `python src/analysis/error_analysis.py`
     sys.path.insert(0, str(ROOT))
 
 from src.preprocessing import completed_run_id  # noqa: E402
+from src.thresholds import apply_threshold, load_selected_thresholds  # noqa: E402
 from src.train_models import require_models_from_run  # noqa: E402
 
 PROCESSED = ROOT / "data" / "processed"
 MODELS = ROOT / "models"
-OUTPUT = ROOT / "reports" / "analysis"
+REPORTS = ROOT / "reports"
+OUTPUT = REPORTS / "analysis"
 MODEL_NAMES = (
     "decision_tree",
     "random_forest",
@@ -173,6 +175,7 @@ def run_error_analysis() -> tuple[pd.DataFrame, pd.DataFrame]:
     """Compare errors for all baseline/PCA models on the shared held-out split."""
     run_id = completed_run_id(PROCESSED)
     require_models_from_run(run_id, [*MODEL_NAMES, *(f"{name}_pca" for name in MODEL_NAMES)], MODELS)
+    thresholds = load_selected_thresholds(REPORTS, run_id)
     X_test = sparse.load_npz(PROCESSED / "X_test.npz").tocsr()
     X_test_pca = np.load(PROCESSED / "X_test_pca.npy", mmap_mode="r")
     y_test = np.load(PROCESSED / "y_test.npy")
@@ -201,12 +204,15 @@ def run_error_analysis() -> tuple[pd.DataFrame, pd.DataFrame]:
                 f"{model_name} expects {model.n_features_in_} features, "
                 f"but its test matrix has {matrix.shape[1]}"
             )
-        prediction = model.predict(matrix)
+        # Same decision rule as reports/model_comparison.csv: score >= selected threshold.
+        threshold = thresholds[model_name]
+        prediction = apply_threshold(model.predict_proba(matrix)[:, 1], threshold)
         false_negatives[model_name] = (y_test == 1) & (prediction == 0)
         tn, fp, fn, tp = confusion_matrix(y_test, prediction, labels=[0, 1]).ravel()
         summary_rows.append(
             {
                 "model": model_name,
+                "threshold": threshold,
                 "rows": len(y_test),
                 "true_negatives": int(tn),
                 "false_positives": int(fp),
@@ -271,7 +277,11 @@ def run_error_analysis() -> tuple[pd.DataFrame, pd.DataFrame]:
         "test_rows": int(len(y_test)),
         "transformed_features": int(X_test.shape[1]),
         "pca_components": int(X_test_pca.shape[1]),
-        "decision_rule": "saved estimator.predict() hard labels",
+        "decision_rule": (
+            "class-1 score >= the model's cross-validation-selected threshold "
+            "from reports/evaluation_metadata.json"
+        ),
+        "thresholds": {name: thresholds[name] for name in sorted(thresholds)},
         "unknown_category_label": "__unknown__",
         "tied_category_label": "__ambiguous__",
         "false_negative_overlap_rows": int(len(overlap)),

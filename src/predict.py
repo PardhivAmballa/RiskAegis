@@ -11,8 +11,10 @@ and then the saved ColumnTransformer, so missing fields are imputed exactly as
 during training (training medians + missing indicators, "__MISSING__" category).
 
 Scores are predict_proba(class 1) of class-weighted models. They rank risk but
-are NOT calibrated default probabilities; the classification uses each model's
-own predict(), i.e. the same decision rule as reports/model_comparison.csv.
+are NOT calibrated default probabilities. The classification flags a row when its
+score is >= the model's cross-validation-selected threshold (from
+reports/evaluation_metadata.json), i.e. the same decision rule as
+reports/model_comparison.csv; 0.5 is used only if that file is unavailable.
 
 CLI: python src/predict.py --input applicants.csv --model xgboost --output scored.csv
 """
@@ -37,6 +39,7 @@ try:
         PROCESSED_DIR,
         apply_feature_handling,
     )
+    from src.thresholds import DEFAULT_THRESHOLD, apply_threshold, thresholds_or_default
     from src.train_models import AVAILABLE_MODELS, MODELS_DIR, transform_in_batches
 except ModuleNotFoundError as exc:  # executed as `python src/predict.py`
     if exc.name != "src":
@@ -46,6 +49,7 @@ except ModuleNotFoundError as exc:  # executed as `python src/predict.py`
         PROCESSED_DIR,
         apply_feature_handling,
     )
+    from thresholds import DEFAULT_THRESHOLD, apply_threshold, thresholds_or_default  # type: ignore[no-redef]
     from train_models import AVAILABLE_MODELS, MODELS_DIR, transform_in_batches  # type: ignore[no-redef]
 
 
@@ -182,6 +186,8 @@ class RiskPredictor:
         self._models: dict[str, Any] = {}
         self._pca: Any = None
         self._lock = threading.Lock()
+        # Thresholds saved by evaluate.py next to models/ (i.e. <project>/reports/).
+        self.thresholds: dict[str, float] = thresholds_or_default(self.models_dir.parent / "reports")
 
         preprocessor_path = self.processed_dir / PREPROCESSOR_FILE
         if not preprocessor_path.exists():
@@ -403,6 +409,10 @@ class RiskPredictor:
 
     # -------------------------------------------------------------- prediction
 
+    # Returns the score cut-off used to flag a row as high risk for this model.
+    def threshold_for(self, model_key: str) -> float:
+        return self.thresholds.get(model_key, DEFAULT_THRESHOLD)
+
     # Scores every valid row with the chosen model and gives a risk score and a high/low risk label.
     # Invalid rows stay in the output table with their reasons and no score.
     def predict(self, data: pd.DataFrame, model_key: str) -> PredictionResult:
@@ -418,7 +428,7 @@ class RiskPredictor:
             matrix = self.transform(features.iloc[valid])
             model_input = transform_in_batches(self._load_pca(), matrix) if spec.uses_pca else matrix
             scores[valid] = model.predict_proba(model_input)[:, _positive_column(model)]
-            labels.iloc[valid] = np.asarray(model.predict(model_input)).astype(int)
+            labels.iloc[valid] = apply_threshold(scores[valid], self.threshold_for(model_key))
 
         table = pd.DataFrame({"row": np.arange(1, report.n_rows + 1)})
         id_source = next((c for c in data.columns if str(c).strip() == ID_COLUMN), None)

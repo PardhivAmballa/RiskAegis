@@ -2,48 +2,88 @@
   "method": "PCA randomized",
   "n_components": 50,
   "random_state": 42,
-  "pipeline_run_id": "2026-11-28T20:12:23.125467+00:00",
+  "pipeline_run_id": "2026-11-29T08:50:23.799395+00:00",
   "python_version": "3.12.6",
   "scikit_learn_version": "1.9.1",
-  "explained_variance_ratio": 0.8550198071100048,
+  "explained_variance_ratio": 0.8666034122576824,
   "training_fit_size": 50000,
-  "training_matrix_sha256": "bb488c2f4b3d7f1c5930ca85012db0f50d296d1fb9e09f522331766a81a656d0",
+  "training_matrix_sha256": "04196f059fc6cc849e6925c96484a9e898e87a232673ed6a205158f88d69ea90",
   "models": {
     "adaboost": {
       "status": "trained_and_loaded",
-      "duration_seconds": 261.625,
+      "duration_seconds": 82.572,
       "artifact": "models/adaboost_pca.joblib",
       "imbalance_handling": "class-balanced initial sample weights",
-      "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
+      "preprocessing_run_id": "2026-11-29T08:50:23.799395+00:00",
+      "threshold_cv": {
+        "folds": 5,
+        "random_state": 42,
+        "procedure": "stratified k-fold; preprocessor (and PCA for _pca models) refitted on each fold's training part only",
+        "oof_scores": "models/oof_scores/adaboost_pca.npy",
+        "oof_roc_auc": 0.704187,
+        "cv_duration_seconds_all_models": 2059.674
+      }
     },
     "gradient_boosting": {
       "status": "trained_and_loaded",
-      "duration_seconds": 756.538,
+      "duration_seconds": 207.934,
       "artifact": "models/gradient_boosting_pca.joblib",
       "imbalance_handling": "inverse-frequency sample weights",
-      "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
+      "preprocessing_run_id": "2026-11-29T08:50:23.799395+00:00",
+      "threshold_cv": {
+        "folds": 5,
+        "random_state": 42,
+        "procedure": "stratified k-fold; preprocessor (and PCA for _pca models) refitted on each fold's training part only",
+        "oof_scores": "models/oof_scores/gradient_boosting_pca.npy",
+        "oof_roc_auc": 0.731244,
+        "cv_duration_seconds_all_models": 2059.674
+      }
     },
     "decision_tree": {
       "status": "trained_and_loaded",
-      "duration_seconds": 8.062,
+      "duration_seconds": 5.309,
       "artifact": "models/decision_tree_pca.joblib",
       "imbalance_handling": "class_weight='balanced'",
-      "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
+      "preprocessing_run_id": "2026-11-29T08:50:23.799395+00:00",
+      "threshold_cv": {
+        "folds": 5,
+        "random_state": 42,
+        "procedure": "stratified k-fold; preprocessor (and PCA for _pca models) refitted on each fold's training part only",
+        "oof_scores": "models/oof_scores/decision_tree_pca.npy",
+        "oof_roc_auc": 0.665953,
+        "cv_duration_seconds_all_models": 2059.674
+      }
     },
     "random_forest": {
       "status": "trained_and_loaded",
-      "duration_seconds": 38.669,
+      "duration_seconds": 13.957,
       "artifact": "models/random_forest_pca.joblib",
       "imbalance_handling": "class_weight='balanced_subsample'",
-      "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
+      "preprocessing_run_id": "2026-11-29T08:50:23.799395+00:00",
+      "threshold_cv": {
+        "folds": 5,
+        "random_state": 42,
+        "procedure": "stratified k-fold; preprocessor (and PCA for _pca models) refitted on each fold's training part only",
+        "oof_scores": "models/oof_scores/random_forest_pca.npy",
+        "oof_roc_auc": 0.723097,
+        "cv_duration_seconds_all_models": 2059.674
+      }
     },
     "xgboost": {
       "status": "trained_and_loaded",
-      "duration_seconds": 1.59,
+      "duration_seconds": 1.293,
       "artifact": "models/xgboost_pca.joblib",
       "imbalance_handling": "scale_pos_weight=negative_count/positive_count",
-      "preprocessing_run_id": "2026-11-28T20:12:23.125467+00:00"
+      "preprocessing_run_id": "2026-11-29T08:50:23.799395+00:00",
+      "threshold_cv": {
+        "folds": 5,
+        "random_state": 42,
+        "procedure": "stratified k-fold; preprocessor (and PCA for _pca models) refitted on each fold's training part only",
+        "oof_scores": "models/oof_scores/xgboost_pca.npy",
+        "oof_roc_auc": 0.727982,
+        "cv_duration_seconds_all_models": 2059.674
+      }
     }
   },
-  "generated_at_utc": "2026-11-28T20:43:18.246935+00:00"
+  "generated_at_utc": "2026-11-29T09:36:15.874207+00:00"
 }

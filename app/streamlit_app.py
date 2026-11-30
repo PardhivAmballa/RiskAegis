@@ -53,8 +53,9 @@ SCORE_NOTE = (
     "The **Default Risk Score** is the model's class-1 score (`predict_proba`). The models were "
     "trained with class re-weighting to counter the 8% default rate, so scores are shifted upward "
     "and are **not calibrated probabilities** — use them to rank applicants, not as a literal "
-    "chance of default. The classification uses the estimator's native `predict()` decision rule "
-    "(normally the 0.5 cutoff; exact ties follow the estimator)."
+    "chance of default. An applicant is classified as high risk when the score is at or above the "
+    "model's decision threshold, chosen by 5-fold cross-validation on the training data (the same "
+    "rule behind the reported test-set recall and precision)."
 )
 
 
@@ -212,7 +213,7 @@ FINANCIAL_FEATURES = ("amt_income_total", "amt_credit", "amt_annuity", "amt_good
 # Shows the data preparation choices and the EDA figures saved by the notebook.
 # Reads values from preprocessing_metadata.json and images from reports/figures/.
 def _dashboard_eda() -> None:
-    """Committed EDA figures (notebooks/01_eda_exploration.ipynb) and recorded preprocessing choices."""
+    """EDA figures saved by notebooks/01-04 and recorded preprocessing choices."""
     prep = sup.preprocessing_metadata()
     st.markdown("##### Data preparation (from data/processed/preprocessing_metadata.json)")
     if prep is None:
@@ -242,7 +243,7 @@ def _dashboard_eda() -> None:
     st.markdown("##### Exploratory figures (reports/figures)")
     available = {name: spec for name, spec in EDA_FIGURES.items() if (figures_dir / spec[0]).exists()}
     if not available:
-        st.info("No EDA figures found in `reports/figures/`. Run notebooks/01_eda_exploration.ipynb.")
+        st.info("No EDA figures found in `reports/figures/`. Run the EDA notebooks in notebooks/ (01-04).")
         return
     columns = st.columns(len(available))
     for column, (name, (filename, caption)) in zip(columns, available.items()):
@@ -574,7 +575,8 @@ def render_single_assessment(predictor: RiskPredictor, stored: dict[str, Any]) -
         st.markdown("**Risk classification**")
         css = "high" if flagged else "low"
         st.markdown(f'<span class="ra-badge {css}">{stored["classification"]}</span>', unsafe_allow_html=True)
-        st.caption("Decision rule: model.predict() (score ≥ 0.5).")
+        st.caption(f"Decision rule: score ≥ {predictor.threshold_for(model_key):.2f} "
+                   "(threshold selected by 5-fold cross-validation).")
     with c3:
         metrics = model_metrics_row(model_key)
         if metrics is not None:
@@ -817,7 +819,7 @@ def page_batch(predictor: RiskPredictor) -> None:
                 y=alt.Y("count():Q", title="Applicants"))
         .properties(height=220, title="Score distribution")
     )
-    rule = alt.Chart(pd.DataFrame({"x": [0.5]})).mark_rule(color=sup.PALETTE["red"], strokeDash=[4, 4]).encode(x="x:Q")
+    rule = alt.Chart(pd.DataFrame({"x": [predictor.threshold_for(model_key)]})).mark_rule(color=sup.PALETTE["red"], strokeDash=[4, 4]).encode(x="x:Q")
     st.altair_chart(hist + rule, width="stretch")
 
     st.dataframe(
@@ -862,9 +864,9 @@ def page_comparison() -> None:
         if majority is not None else "below the accuracy of always predicting 'no default'"
     )
     st.caption(
-        "Recall, precision, F1 and accuracy refer to the default class (TARGET = 1) at the explicit ≥0.5 "
-        "probability threshold "
-        f"rule. Class re-weighting trades accuracy for recall, so accuracy is {baseline_text} — ROC-AUC and "
+        "Recall, precision, F1 and accuracy refer to the default class (TARGET = 1) at each model's "
+        "decision threshold, chosen by maximising F1 on 5-fold cross-validated training scores (never on "
+        f"the test set). Class re-weighting trades accuracy for recall, so accuracy is {baseline_text} — ROC-AUC and "
         "PR-AUC are the primary comparison metrics."
     )
 
@@ -987,8 +989,8 @@ def _error_segment_section() -> None:
     )
     st.altair_chart(chart, width="stretch")
     st.caption(
-        "From reports/analysis/error_rates_by_segment.csv (held-out test set, each estimator's native "
-        "`predict()` hard-label rule). "
+        "From reports/analysis/error_rates_by_segment.csv (held-out test set, each model's "
+        "cross-validation-selected threshold). "
         "These are descriptive error rates: small segments can be unstable (hover for row counts), and they are "
         "not a causal or fairness assessment."
     )
@@ -1089,8 +1091,8 @@ def _ablation_section() -> None:
     )
     st.caption(
         "Baseline features are replaced by training-column means; PCA components are "
-        "permuted across held-out rows. Metrics use each estimator's default hard-label "
-        "rule. See `reports/analysis/analysis_findings.md` for interpretations."
+        "permuted across held-out rows. F1, recall and precision use each model's "
+        "cross-validation-selected threshold, held fixed across ablations. See `reports/analysis/analysis_findings.md` for interpretations."
     )
 
 
@@ -1300,9 +1302,11 @@ def page_policy(predictor: RiskPredictor) -> None:
     st.markdown("##### Policy settings")
     c1, c2, c3 = st.columns([2, 1, 1])
     with c1:
-        threshold = st.slider("Decline applicants with Default Risk Score ≥", 0.0, 1.0, 0.5, 0.01,
+        selected = predictor.threshold_for(model_key)
+        threshold = st.slider("Decline applicants with Default Risk Score ≥", 0.0, 1.0, selected, 0.01,
                               key="policy_threshold",
-                              help=                              "0.50 approximates the model's default rule; exact probability ties may follow estimator-specific handling.")
+                              help=f"Starts at {selected:.2f}, this model's F1-maximising threshold from "
+                                   "5-fold cross-validation.")
     with c2:
         cost_fn = st.number_input("Cost of a missed default (FN)", min_value=0.0, value=10.0, step=1.0,
                                   key="policy_cost_fn")

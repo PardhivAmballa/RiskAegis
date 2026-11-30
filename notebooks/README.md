@@ -9,6 +9,7 @@ The original EDA notebook has been reorganized into focused notebooks. Run them 
 | `02_univariate_exploration.ipynb` | Explore individual numeric/categorical features and target distribution | Target, employment and financial distribution plots |
 | `03_bivariate_relationships.ipynb` | Explore feature relationships with `TARGET` | Category/quantile target-rate plots and Spearman correlations |
 | `04_financial_outlier_analysis.ipynb` | Inspect financial ranges and skewness | Quantile summaries and log-distribution plots |
+| `05_leakage_audit.ipynb` | Check when each selected feature is recorded and screen for leaked features (needs `src/preprocessing.py` to have run) | Timing table, borderline-column review and `leakage_single_feature_auc.png` |
 
 ## Before running
 
@@ -26,4 +27,8 @@ The original EDA notebook has been reorganized into focused notebooks. Run them 
 - Bivariate rates and correlations are descriptive associations, not causal conclusions or a fairness audit.
 - These notebooks perform EDA only. Model preprocessing and train/test splitting remain in `src/preprocessing.py`.
 
-The original `01_eda_exploration.ipynb` is retained as a reference copy. The new notebooks are the recommended organized workflow.
+The notebooks are saved with their outputs. To re-run all of them from the project root:
+
+```powershell
+.\venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace notebooks\0*.ipynb
+```
