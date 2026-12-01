@@ -289,9 +289,9 @@ h1, h2, h3 {{ color: {PALETTE['navy']}; letter-spacing: -0.01em; }}
 .ra-badge.high {{ background: #fee2e2; color: {PALETTE['red']}; border: 1px solid #fecaca; }}
 .ra-badge.low {{ background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }}
 .ra-note {{ color: {PALETTE['muted']}; font-size: 0.88rem; }}
-/* Loan annuity field (key "sp_annuity"): inside a form Streamlit draws "Press Enter to submit form"
-   inside the box on focus, over the "Not provided" placeholder. Hide that hint; Enter still submits. */
-.st-key-sp_annuity [data-testid="InputInstructions"] {{ display: none; }}
+/* Inside a form Streamlit draws "Press Enter to submit form" inside every input box on focus,
+   over the "Not provided" placeholder. Hide that hint for all form inputs; Enter still submits. */
+[data-testid="stForm"] [data-testid="InputInstructions"] {{ display: none; }}
 </style>
 """
 
